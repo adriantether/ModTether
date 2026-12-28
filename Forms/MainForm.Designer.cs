@@ -53,6 +53,7 @@ namespace ModTether.Forms
             this.menuStrongbox = new System.Windows.Forms.ToolStripMenuItem();
             this.menuLoadOrder = new System.Windows.Forms.ToolStripMenuItem();
             this.menuWorkshop = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuFlashback = new System.Windows.Forms.ToolStripMenuItem();
             this.menuTheme = new System.Windows.Forms.ToolStripMenuItem();
             this.menuThemeScrapyard = new System.Windows.Forms.ToolStripMenuItem();
             this.menuThemeBlue = new System.Windows.Forms.ToolStripMenuItem();
@@ -264,6 +265,7 @@ namespace ModTether.Forms
             // 
             this.menuSettings.Text = "&Settings";
             this.menuSettings.Name = "menuSettings";
+            this.menuSettings.DropDownOpening += new System.EventHandler(this.menuSettings_DropDownOpening);
             this.menuSettings.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.menuModFolder,
             this.menuModpackFolder,
@@ -287,6 +289,7 @@ namespace ModTether.Forms
             this.menuRigs,
             this.menuLoadOrder,
             this.menuStrongbox,
+            this.menuFlashback,
             this.menuWorkshop});
             // 
             // menuTinker
@@ -316,6 +319,13 @@ namespace ModTether.Forms
             this.menuStrongbox.Name = "menuStrongbox";
             this.menuStrongbox.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.B)));
             this.menuStrongbox.Click += new System.EventHandler(this.menuStrongbox_Click);
+            // 
+            // menuFlashback
+            // 
+            this.menuFlashback.Text = "&Flashback (saved games and pictures)";
+            this.menuFlashback.Name = "menuFlashback";
+            this.menuFlashback.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.G)));
+            this.menuFlashback.Click += new System.EventHandler(this.menuFlashback_Click);
             // 
             // menuWorkshop
             // 
@@ -356,7 +366,8 @@ namespace ModTether.Forms
             // 
             // menuLooseFiles
             // 
-            this.menuLooseFiles.Text = "Turn on &loose files in the game";
+            this.menuLooseFiles.Text = "Sho&w mods' textures and models in the game";
+            this.menuLooseFiles.ToolTipText = "The game ignores most new textures and models until this is ticked.\r\nA mod can be installed perfectly and still not show.";
             this.menuLooseFiles.Name = "menuLooseFiles";
             this.menuLooseFiles.Click += new System.EventHandler(this.menuLooseFiles_Click);
             // 
@@ -1617,6 +1628,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.ToolStripMenuItem menuStrongbox;
         private System.Windows.Forms.ToolStripMenuItem menuLoadOrder;
         private System.Windows.Forms.ToolStripMenuItem menuWorkshop;
+        private System.Windows.Forms.ToolStripMenuItem menuFlashback;
         private System.Windows.Forms.ToolStripMenuItem menuTheme;
         private System.Windows.Forms.ToolStripMenuItem menuThemeScrapyard;
         private System.Windows.Forms.ToolStripMenuItem menuThemeBlue;

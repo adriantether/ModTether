@@ -150,6 +150,7 @@ namespace ModTether.Forms
             _strongbox?.UseTheme(theme);
             _loadOrder?.UseTheme(theme);
             _workshop?.UseTheme(theme);
+            _flashback?.UseTheme(theme);
             StatusIcons.Fill(iconsMods, Math.Max(16, Font.Height), theme);
             FillTicks();
             menuThemeScrapyard.Checked = theme == Theme.Scrapyard;
@@ -311,19 +312,37 @@ namespace ModTether.Forms
                 + "7-Zip:  " + (_settings.SevenZipPath ?? "not found (get it free from 7-zip.org)"));
         }
 
+        private void menuSettings_DropDownOpening(object sender, EventArgs e)
+        {
+            try
+            {
+                menuLooseFiles.Checked = LooseFiles.IsEnabled(LooseFiles.DefaultPath()); // Looked up each time, as other programs change it too.
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                menuLooseFiles.Checked = false;
+            }
+        }
+
         private void menuLooseFiles_Click(object sender, EventArgs e)
         {
             string ini = LooseFiles.DefaultPath();
             try
             {
+                string lines = Environment.NewLine + Environment.NewLine;
                 if (LooseFiles.IsEnabled(ini))
                 {
-                    ShowInfo("Loose files are already turned on.");
+                    ShowInfo("This is already on, so the game uses the textures, models and scripts from your mods." + lines
+                        + "If a mod still doesn't show, look at its Conflicts tab. Another mod may be replacing the same files.");
                     return;
                 }
+                if (!ThemedMessage.Confirm(this, "Fallout 4 ignores most of the textures, models and scripts that mods add, until a setting is changed. "
+                        + "Without it, a mod can be installed perfectly and still not show in the game." + lines
+                        + "This changes that setting for you. You only need to do it once, and it's safe to leave on. Other mod guides call it turning on loose files, or archive invalidation." + lines
+                        + "It adds two lines to this file, and keeps a copy of it first if there is one:" + Environment.NewLine + ini, "Show mods in the game", "Turn it on", "Not now"))
+                    return;
                 LooseFiles.Enable(ini);
-                ShowInfo("Loose files are now turned on, so textures, meshes and scripts from mods will show in the game."
-                    + Environment.NewLine + Environment.NewLine + "Changed: " + ini);
+                ShowInfo("Done. The game will now use the textures, models and scripts from your mods." + lines + "If the game is running, close it and start it again.");
                 _tinker?.CatchUp();
                 _rigs?.CatchUp();
                 ShowSelection();
@@ -664,7 +683,7 @@ namespace ModTether.Forms
             List<string> missing = FindMissing(mod);
             List<string> warnings = missing.Concat(_engine.FindWarnings(mod)).ToList();
             if (mod.IsInstalled() && ModEngine.HasLooseFiles(mod) && !LooseFiles.IsEnabled(LooseFiles.DefaultPath()))
-                warnings.Add("Its files won't show in the game until you choose Settings > Turn on loose files in the game.");
+                warnings.Add("It's installed, but the game will ignore its textures, models or scripts until you turn on Settings > Show mods' textures and models in the game.");
             if (NexusNotice(mod) != null)
                 warnings.Add(NexusNotice(mod));
             lblWarnings.MaximumSize = new Size(pnlMod.ClientSize.Width, 0);
@@ -705,6 +724,8 @@ namespace ModTether.Forms
                 _loadOrder.Enabled = !_busy;
             if (_workshop != null)
                 _workshop.Enabled = !_busy;
+            if (_flashback != null)
+                _flashback.Enabled = !_busy;
             btnOrder.Enabled = !_busy;
             UpdateLaunchButtons();
             ShowNexusBar();

@@ -148,6 +148,40 @@
       <SubType>Code</SubType>
       <DependentUpon>MainForm.cs</DependentUpon>
     </Compile>
+    <Compile Update="Forms\MainForm.Flashback.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\PhotoAlbum.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Forms\FlashbackForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\FlashbackForm.Designer.cs">
+      <DependentUpon>FlashbackForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\FlashbackForm.resx">
+      <DependentUpon>FlashbackForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\ScreenshotForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\ScreenshotForm.Designer.cs">
+      <DependentUpon>ScreenshotForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\ScreenshotForm.resx">
+      <DependentUpon>ScreenshotForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\FlashbackPhotoForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\FlashbackPhotoForm.Designer.cs">
+      <DependentUpon>FlashbackPhotoForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\FlashbackPhotoForm.resx">
+      <DependentUpon>FlashbackPhotoForm.cs</DependentUpon>
+    </EmbeddedResource>
     <Compile Update="Forms\MainForm.Workshop.cs">
       <SubType>Code</SubType>
       <DependentUpon>MainForm.cs</DependentUpon>

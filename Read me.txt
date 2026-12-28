@@ -10,7 +10,9 @@ TO START
 2. Install 7-Zip from https://www.7-zip.org if you don't have it. ModTether uses it to unpack mods.
 3. Run ModTether.exe.
 4. Choose Settings > Mod folder and pick where your downloaded mods are.
-5. Make a backup before you install anything, as this is an alpha, an early version. ModTether offers to the first time,
+5. Choose Settings > Show mods' textures and models in the game. Fallout 4 ignores most of those until you do, so a mod
+   can be installed perfectly and still not show. You only need to do it once. It has a tick when it's on.
+6. Make a backup before you install anything, as this is an alpha, an early version. ModTether offers to the first time,
    or choose Workbench > Strongbox.
 
 You don't need to install .NET. It's in the folder already.
@@ -23,6 +25,9 @@ THE WORKBENCH
 - Load order shows the order the game loads plugins in. Sort works out a better one, shows you why,
   and asks first. Lock a plugin, or give it a rule, to keep it where you want it.
   A button at the top of the window tells you when new mods mean it needs a look.
+- Flashback is an album of your saved games, with the picture the game took of each. Red words under one mean that
+  it was made with plugins you don't have in the game now. Deleted saves go to the Recycle Bin.
+  It also shows the pictures you took while playing, with Print Screen or in Steam.
 - Workshop is for making mods, and has only just begun. It keeps your projects, which can start from a copy of a mod
   you have, shows what's inside them, and finds and opens the modding tools. Ask a mod's author before
   you share a changed copy of it.

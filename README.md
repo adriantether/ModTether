@@ -8,6 +8,7 @@ A mod manager for Fallout 4. Version 1.0 alpha, done by Adrian Tether, 2026.
 - **Tinker** changes the game's settings, and suggests the best ones for your PC
 - **Rigs** switches between sets of settings, each with its own modpack if you like
 - **Load order** shows the order the game loads plugins in, works out a better one, and leaves the last word to you
+- **Flashback** is an album of your saved games, with the picture the game took of each. It tells you which mods a save is missing, and shows the pictures you took yourself too
 - **Workshop** keeps the mods you're making, starts new ones from a copy of a mod you have, and finds and opens the modding tools (just begun)
 - **Strongbox** backs up your game, saves and settings, and puts them back if something goes wrong
 - Checks the mods you tick for updates on Nexus Mods, with as few requests as it can (being tested)
@@ -23,6 +24,8 @@ Not in a release yet:
 
 - Strongbox, with regular backups, checksums, and a stop that undoes
 - A load order page with its own sorter, locks and rules. Updating a mod now keeps its plugins' place in the order, and a button on the main window says when the order needs a look
+- Flashback, an album of your saved games and pictures
+- The Settings menu explains why mods' textures and models may not show, and turns them on
 - The start of the Workshop, for making mods: projects, a shelf of tools, and a look inside a project, `.ba2` archives included
 - Clicking a mod or modpack in the list closes the open tool and shows it
 - Letters with tails, such as g and y, are no longer cut off on the Workbench pages
@@ -34,9 +37,10 @@ ModTether runs from its own folder. Unzip it somewhere other than Program Files 
 
 1. Choose **Settings > Mod folder** and pick where your downloaded mods are.
 2. Steam and 7-Zip are found automatically. If not, set them in the same menu.
-3. Make a backup when it offers to, or later with **Workbench > Strongbox**.
+3. Choose **Settings > Show mods' textures and models in the game**. Fallout 4 ignores most of those until you do, so a mod can be installed perfectly and still not show. You only need to do it once, and it has a tick when it's on.
+4. Make a backup when it offers to, or later with **Workbench > Strongbox**.
 
-The **Workbench** menu has the tools: Tinker, Rigs, Load order, Strongbox and Workshop.
+The **Workbench** menu has the tools: Tinker, Rigs, Load order, Strongbox, Flashback and Workshop.
 
 ## Building it
 
@@ -202,6 +206,42 @@ It asks the app for one thing, an `IPluginFile` to read and write the game's lis
 | Saving, undo, and which plugins are new | `LoadOrderEngine.cs` |
 | What the page knows about each plugin | `LoadOrderModels.cs` |
 | When the button on the main window shows | `MainForm.LoadOrder.cs`, in `Forms` |
+
+## Flashback: saved games and pictures
+
+**Workbench > Flashback (saved games and pictures)**, or Ctrl+G. The switch at the top goes between your saved games and the pictures you took while playing.
+
+### Saved games
+
+Your saves as photos in an album, the newest first, with a heading for each day.
+
+- Each photo is the picture the game took when it saved. Under it are the place, time, character, level and how long you had played.
+- Red words mean that the save was made with plugins that aren't installed, or are switched off. What came from those is gone if you load it.
+- Click a photo, or choose one with the arrow keys and press Enter, for a closer look. There you can see every plugin the save was made with, go to the save before or after it, and keep the picture as a file.
+- **Delete** asks first, and puts the save in the Recycle Bin, together with the `.f4se` file that F4SE keeps beside it.
+- If there are saves in other folders, such as the ones that Vortex keeps for its profiles, a list at the top lets you look at those too. The game doesn't see them. **Copy to the game** copies all the saves shown, or just one from its own window, to the folder the game uses. The ones you copy stay where they are, and no save in the game is replaced.
+- Apart from deleting and copying, it only reads your saves. It never changes one.
+
+### Pictures
+
+- **Pictures** shows the ones you took with Print Screen, which the game puts in its own folder, and with F12 in Steam. It also looks for Fallout 4 pictures in your Videos folder, where the Windows Game Bar puts them.
+- Click one to see it large. You can go to the one before or after it, copy it to paste somewhere else, or delete it to the Recycle Bin.
+- If Print Screen opens a Windows tool in place of taking a picture, look in Windows Settings > Accessibility > Keyboard, and turn off the Print screen key there.
+
+### Changing the Flashback code
+
+Everything that reads saves is in `Core/SavedGames`, and uses nothing else from the app. The rest of the app only sees `ISavedGames`, and gets it from `SavedGamesFactory`. Any error comes out as a `SavedGamesException`, through `SavedGamesGuard`.
+
+| To change | Edit |
+|---|---|
+| How saves are read, or where deleted ones go | `SavedGamesFactory.cs` |
+| What is read from a save file | `SaveReader.cs` |
+| Which folders are looked in, deleting and copying | `SavedGamesEngine.cs` |
+| Where pictures are looked for | `ScreenshotFinder.cs`, in `Core/Screenshots`. That is a part of its own too, behind `IScreenshots`, `ScreenshotsFactory` and `ScreenshotsGuard` |
+| How the album looks | `PhotoAlbum.cs`, in `Forms` |
+| The film headers | `FilmStrip.cs`, in `Forms`. They look the same in every theme, and the rest of the page follows the theme |
+| The words on a photo | `SavePhoto.cs` and `ScreenshotPhoto.cs`, in `Forms`. Both are a `Photo`, which is all that the album knows |
+| How it knows which plugins are missing | `MainForm.Flashback.cs`, in `Forms` |
 
 ## Workshop: making mods
 
@@ -395,6 +435,7 @@ Barlow (text) and Saira Stencil One (headings) are in the `Fonts` folder, and ar
 - `Forms/MainForm.Strongbox.cs` and `Forms/IStrongboxHost.cs` - opens Strongbox, and offers a backup when one is due
 - `Core/Backups` - the backups themselves; see Changing the engine
 - `Forms/LoadOrderForm`, `Forms/SortForm`, `Forms/PluginRulesForm`, `Forms/MainForm.LoadOrder.cs`, `Forms/ILoadOrderHost.cs` and `Core/LoadOrder` - the load order; see Load order
+- `Forms/FlashbackForm`, `Forms/FlashbackPhotoForm`, `Forms/PhotoAlbum.cs`, `Forms/ScreenshotForm`, `Forms/Photo.cs`, `Forms/SavePhoto.cs`, `Forms/ScreenshotPhoto.cs`, `Forms/FilmStrip.cs`, `Forms/MainForm.Flashback.cs`, `Forms/IFlashbackHost.cs` and `Core/SavedGames` and `Core/Screenshots` - the album of saved games and pictures; see Flashback
 - `Forms/WorkshopForm`, `Forms/NewProjectForm`, `Forms/ProjectFilesForm`, `Forms/Blueprint.cs`, `Forms/MainForm.Workshop.cs`, `Forms/IWorkshopHost.cs` and `Core/Workshop` - making mods; see Workshop
 - `Forms/NexusForm` and `Core/Nexus` - signing in to Nexus Mods, and asking it about mods
 - `Forms/MainForm.Nexus.cs` and `Core/ModUpdates.cs` - the boxes and the request count, and working out if there is an update
@@ -404,6 +445,6 @@ Barlow (text) and Saira Stencil One (headings) are in the `Fonts` folder, and ar
 - `Core/GameConfig.cs` and `Core/IniFile.cs` - read, change and back up the game's ini files
 - `Core/SettingsSetup.cs` - a rig's file, and checking one that is imported
 - `Core/PcInfo.cs` - reads the graphics card, memory, processor and screen
-- `Core/LooseFiles.cs` - Settings > Turn on loose files in the game
+- `Core/LooseFiles.cs` - Settings > Show mods' textures and models in the game
 - `Core/AppSettings.cs` - the app's own settings
 - `Core/ModNaming.cs` - the words used to guess a mod's category

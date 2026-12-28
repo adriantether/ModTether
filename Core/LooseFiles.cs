@@ -7,7 +7,7 @@ namespace ModTether.Core
 {
     /// <summary>
     /// Fallout 4 ignores loose textures, meshes and scripts until two lines are set in
-    /// Documents\My Games\Fallout4\Fallout4Custom.ini.
+    /// Documents\My Games\Fallout4\Fallout4Custom.ini. The menu calls this Show mods' textures and models in the game.
     /// </summary>
     public static class LooseFiles
     {
