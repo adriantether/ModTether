@@ -8,6 +8,7 @@ A mod manager for Fallout 4. Version 1.0 alpha, done by Adrian Tether, 2026.
 - **Tinker** changes the game's settings, and suggests the best ones for your PC
 - **Rigs** switches between sets of settings, each with its own modpack if you like
 - **Load order** shows the order the game loads plugins in, works out a better one, and leaves the last word to you
+- **Workshop** keeps the mods you're making, starts new ones from a copy of a mod you have, and finds and opens the modding tools (just begun)
 - **Strongbox** backs up your game, saves and settings, and puts them back if something goes wrong
 - Checks the mods you tick for updates on Nexus Mods, with as few requests as it can (being tested)
 - Themes, including your own from the theme designer
@@ -22,6 +23,7 @@ Not in a release yet:
 
 - Strongbox, with regular backups, checksums, and a stop that undoes
 - A load order page with its own sorter, locks and rules. Updating a mod now keeps its plugins' place in the order, and a button on the main window says when the order needs a look
+- The start of the Workshop, for making mods: projects, and a shelf of tools
 - Clicking a mod or modpack in the list closes the open tool and shows it
 - Letters with tails, such as g and y, are no longer cut off on the Workbench pages
 - Signing in to Nexus Mods and checking the mods you tick for updates, with a count of the requests used and left, for testing. The app has to be registered with Nexus before this can be released
@@ -34,7 +36,7 @@ ModTether runs from its own folder. Unzip it somewhere other than Program Files 
 2. Steam and 7-Zip are found automatically. If not, set them in the same menu.
 3. Make a backup when it offers to, or later with **Workbench > Strongbox**.
 
-The **Workbench** menu has the tools: Tinker, Rigs, Load order and Strongbox.
+The **Workbench** menu has the tools: Tinker, Rigs, Load order, Strongbox and Workshop.
 
 ## Building it
 
@@ -77,6 +79,7 @@ In `%LOCALAPPDATA%\ModTether`, which every copy of the app on this PC shares:
 |---|---|
 | `strongbox-log.json` | The ID and fingerprint of each backup, to compare with before a restore |
 | `Load orders` | The game's plugin list from before each of the last 20 saves on the Load order page, your rules and locks in `choices.json`, and the plugins you've seen in `checked.json` |
+| `Workshop\workshop.json` | Where your modding tools are, if you pointed them out, where your projects are kept, and the author name you used last |
 | `nexus-requests.txt` | How many requests were sent to Nexus in each minute of the last day |
 | `nexus-key.bin` | Your Nexus Mods key, encrypted, if you asked it to remember you |
 
@@ -87,6 +90,7 @@ In your Documents folder:
 | Folder | Holds |
 |---|---|
 | `Fallout 4 Modpacks` | Exported modpacks, unless you choose another folder |
+| `Fallout 4 Projects` | The mods you're making, one folder each, unless you choose another place |
 | `Fallout 4 Setups` | Your rigs, one `.f4setup.json` file each |
 | `My Games\Fallout4\FO4ModManager backups` | The game's ini files from before each save, an `Original` copy from before you first used Tinker or Rigs, and the history of changes |
 
@@ -198,6 +202,48 @@ It asks the app for one thing, an `IPluginFile` to read and write the game's lis
 | Saving, undo, and which plugins are new | `LoadOrderEngine.cs` |
 | What the page knows about each plugin | `LoadOrderModels.cs` |
 | When the button on the main window shows | `MainForm.LoadOrder.cs`, in `Forms` |
+
+## Workshop: making mods
+
+**Workbench > Workshop (make mods)**, or Ctrl+K. This is the first part of it: projects and tools. Testing a project in the game and packing it up come next.
+
+### My projects
+
+- **New project** starts from nothing, or from a copy of a mod you have. If that mod has options, you choose them as you would when installing it. The mod and the game stay as they are.
+- A copy comes from the mod's download. If that is gone, the files come from the game, and you're told about any that another mod has replaced.
+- Each project has a folder of its own in `Documents\Fallout 4 Projects`. **Where they're kept** changes that for the list and for new projects, and doesn't move the ones you have. It can't be inside the game's folder.
+- A project started from a mod keeps that mod's name, author and page. Changing a mod for yourself is normally fine. Ask its author before you share it.
+
+| In a project's folder | Holds |
+|---|---|
+| `Mod files` | What goes in the mod, laid out as in the game folder, so textures go in `Mod files\Data\Textures` |
+| `Working files` | Anything that isn't part of the mod, such as Blender or GIMP files |
+| `project.json` | The name, version, author and description, and the mod it started from |
+
+To remove a project, delete its folder in Windows.
+
+### Tools
+
+- Lists tools that people use to make Fallout 4 mods, with what each is for, and looks for them in the usual places. **Get it** opens a tool's own page. ModTether doesn't download or install them.
+- If you have a tool somewhere else, press **I have it here** and choose it, or **Search a folder** to look for all the missing ones at once.
+- If you have Creation Kit Platform Extended, the Creation Kit opens through it, as newer versions need that.
+- A notice shows if your Creation Kit and your game are from different sides of the 2024 update, as their files may not go together.
+
+### Changing the Workshop code
+
+Everything is in `Core/Workshop`, and uses nothing else from the app. The rest of the app only sees `IWorkshop`, and gets it from `WorkshopFactory`. Any error comes out as a `WorkshopException`, through `WorkshopGuard`. The app lends it one thing, an `IModSource` with the files of a mod to copy.
+
+| To change | Edit |
+|---|---|
+| Which Workshop is used | `WorkshopFactory.cs`: return your own `IWorkshop` |
+| The list of tools, their links, and where to look for them | `ToolCatalog.cs`; the page fills itself from it |
+| How tools are looked for, and the Creation Kit version check | `ToolFinder.cs` |
+| What is in a project's folder, and copying a mod into it | `ProjectStore.cs` |
+| Which folders it uses | `WorkshopPlaces.cs` |
+| What it remembers | `WorkshopFiles.cs` |
+| Opening tools, and putting the parts together | `WorkshopEngine.cs` |
+| The blueprint headers | `Blueprint.cs`, in `Forms`. They look the same in every theme, and the rest of the page follows the theme |
+| Getting a mod's files ready to copy | `MainForm.Workshop.cs`, in `Forms` |
 
 ## Strongbox: backing up and restoring
 
@@ -335,6 +381,7 @@ Barlow (text) and Saira Stencil One (headings) are in the `Fonts` folder, and ar
 - `Forms/MainForm.Strongbox.cs` and `Forms/IStrongboxHost.cs` - opens Strongbox, and offers a backup when one is due
 - `Core/Backups` - the backups themselves; see Changing the engine
 - `Forms/LoadOrderForm`, `Forms/SortForm`, `Forms/PluginRulesForm`, `Forms/MainForm.LoadOrder.cs`, `Forms/ILoadOrderHost.cs` and `Core/LoadOrder` - the load order; see Load order
+- `Forms/WorkshopForm`, `Forms/NewProjectForm`, `Forms/Blueprint.cs`, `Forms/MainForm.Workshop.cs`, `Forms/IWorkshopHost.cs` and `Core/Workshop` - making mods; see Workshop
 - `Forms/NexusForm` and `Core/Nexus` - signing in to Nexus Mods, and asking it about mods
 - `Forms/MainForm.Nexus.cs` and `Core/ModUpdates.cs` - the boxes and the request count, and working out if there is an update
 - `Forms/PcCard.cs` and `Forms/PcPictures.cs` - the row of PC parts, and the drawings

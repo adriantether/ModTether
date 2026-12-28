@@ -148,6 +148,28 @@
       <SubType>Code</SubType>
       <DependentUpon>MainForm.cs</DependentUpon>
     </Compile>
+    <Compile Update="Forms\MainForm.Workshop.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\WorkshopForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\WorkshopForm.Designer.cs">
+      <DependentUpon>WorkshopForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\WorkshopForm.resx">
+      <DependentUpon>WorkshopForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\NewProjectForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\NewProjectForm.Designer.cs">
+      <DependentUpon>NewProjectForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\NewProjectForm.resx">
+      <DependentUpon>NewProjectForm.cs</DependentUpon>
+    </EmbeddedResource>
     <Compile Update="Forms\LoadOrderForm.cs">
       <SubType>Form</SubType>
     </Compile>

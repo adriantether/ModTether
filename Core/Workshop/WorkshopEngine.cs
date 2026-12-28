@@ -1,0 +1,170 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+
+namespace ModTether.Core.Workshop
+{
+    /// <summary>Brings the parts of the Workshop together: ToolCatalog and ToolFinder for the tools, and ProjectStore for the projects.</summary>
+    internal class WorkshopEngine : IWorkshop
+    {
+        private readonly WorkshopPlaces _places;
+        private readonly ToolFinder _finder;
+        private readonly Action<ProcessStartInfo> _start;
+        private readonly string _settingsPath;
+        private WorkshopSettings _settings;
+
+        /// <param name="start">Opens a program. Tests hand over something that only takes notes.</param>
+        public WorkshopEngine(WorkshopPlaces places, Action<ProcessStartInfo> start)
+        {
+            _places = places;
+            _finder = new ToolFinder(places);
+            _start = start;
+            _settingsPath = Path.Combine(places.OwnFolder, "workshop.json");
+        }
+
+        private WorkshopSettings Settings
+        {
+            get
+            {
+                if (_settings == null)
+                {
+                    _settings = WorkshopFiles.Load<WorkshopSettings>(_settingsPath) ?? new WorkshopSettings();
+                    _settings.Tools = _settings.Tools ?? new Dictionary<string, string>();
+                }
+                return _settings;
+            }
+        }
+
+        private void KeepSettings()
+        {
+            WorkshopFiles.Save(_settingsPath, Settings);
+        }
+
+        // ---------------------------------------------------------------- tools
+
+        public List<WorkshopTool> FindTools()
+        {
+            return ToolCatalog.All.Select(Describe).ToList();
+        }
+
+        private WorkshopTool Describe(ToolInfo info)
+        {
+            string path = PathOf(info);
+            return new WorkshopTool
+            {
+                Id = info.Id,
+                Name = info.Name,
+                Purpose = info.Purpose,
+                Group = info.Group,
+                Link = info.Link,
+                Path = path,
+                IsAddOn = info.IsAddOn,
+                Warning = path != null && info.Id == ToolCatalog.CreationKit ? _finder.CheckKit(path) : null
+            };
+        }
+
+        private string PathOf(ToolInfo info)
+        {
+            // The user's own choice counts first, unless it has been moved or deleted since.
+            return Settings.Tools.TryGetValue(info.Id, out string chosen) && File.Exists(chosen) ? chosen : _finder.Find(info);
+        }
+
+        private static ToolInfo InfoOf(string id)
+        {
+            return ToolCatalog.All.FirstOrDefault(t => t.Id == id) ?? throw new WorkshopException("The Workshop doesn't know that tool.");
+        }
+
+        public void SetTool(string id, string path)
+        {
+            InfoOf(id);
+            if (path == null)
+                Settings.Tools.Remove(id);
+            else if (File.Exists(path))
+                Settings.Tools[id] = path;
+            else
+                throw new WorkshopException("That file isn't there:" + Environment.NewLine + path);
+            KeepSettings();
+        }
+
+        public List<string> SearchFolder(string folder)
+        {
+            Dictionary<ToolInfo, string> found = _finder.Search(folder, ToolCatalog.All.Where(t => PathOf(t) == null));
+            foreach (KeyValuePair<ToolInfo, string> tool in found)
+                Settings.Tools[tool.Key.Id] = tool.Value;
+            if (found.Count > 0)
+                KeepSettings();
+            return found.Keys.Select(t => t.Name).ToList();
+        }
+
+        public void OpenTool(string id)
+        {
+            ToolInfo info = InfoOf(id);
+            string path = PathOf(info);
+            if (path == null)
+                throw new WorkshopException(info.Name + " wasn't found on this PC.");
+            if (id == ToolCatalog.CreationKit)
+                path = LoaderFor(path) ?? path;
+            _start(new ProcessStartInfo(path) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(path) });
+        }
+
+        /// <summary>Newer versions of Creation Kit Platform Extended only work if the Creation Kit is opened through them.</summary>
+        private static string LoaderFor(string kit)
+        {
+            string loader = Path.Combine(Path.GetDirectoryName(kit), "ckpe_loader.exe");
+            return File.Exists(loader) ? loader : null;
+        }
+
+        // ---------------------------------------------------------------- projects
+
+        public string ProjectFolder
+        {
+            get { return string.IsNullOrEmpty(Settings.ProjectFolder) ? _places.DefaultProjects : Settings.ProjectFolder; }
+            set
+            {
+                string game = _places.GameFolder == null ? null : Path.GetFullPath(_places.GameFolder) + Path.DirectorySeparatorChar;
+                if (game != null && (Path.GetFullPath(value) + Path.DirectorySeparatorChar).StartsWith(game, StringComparison.OrdinalIgnoreCase))
+                    throw new WorkshopException("That's inside the game's own folder. Please choose one outside it, so that your work can't get mixed up with the game.");
+                Settings.ProjectFolder = value;
+                KeepSettings();
+            }
+        }
+
+        public string LastAuthor
+        {
+            get { return Settings.LastAuthor ?? ""; }
+        }
+
+        public List<ModProject> LoadProjects()
+        {
+            return ProjectStore.Load(ProjectFolder);
+        }
+
+        public string CheckName(string name)
+        {
+            return ProjectStore.CheckName(ProjectFolder, name);
+        }
+
+        public ModProject Create(ProjectDetails details, IModSource source, IProgress<int> progress)
+        {
+            ModProject project = ProjectStore.Create(ProjectFolder, details, source, progress);
+            RememberAuthor(details.Author);
+            return project;
+        }
+
+        public void Save(ModProject project)
+        {
+            ProjectStore.Save(project);
+            RememberAuthor(project.Details.Author);
+        }
+
+        private void RememberAuthor(string author)
+        {
+            if (string.IsNullOrWhiteSpace(author) || author == Settings.LastAuthor)
+                return;
+            Settings.LastAuthor = author;
+            KeepSettings();
+        }
+    }
+}

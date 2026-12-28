@@ -17,7 +17,7 @@ namespace ModTether.Forms
 
         private bool IsAtWorkbench
         {
-            get { return menuTinker.Checked || menuRigs.Checked || menuStrongbox.Checked || menuLoadOrder.Checked; }
+            get { return menuTinker.Checked || menuRigs.Checked || menuStrongbox.Checked || menuLoadOrder.Checked || menuWorkshop.Checked; }
         }
 
         private void menuTinker_Click(object sender, EventArgs e)
@@ -72,11 +72,12 @@ namespace ModTether.Forms
         {
             if (!SettleTinkering())
                 return false;
-            menuTinker.Checked = menuRigs.Checked = menuStrongbox.Checked = menuLoadOrder.Checked = false;
+            menuTinker.Checked = menuRigs.Checked = menuStrongbox.Checked = menuLoadOrder.Checked = menuWorkshop.Checked = false;
             _tinker?.Hide();
             _rigs?.Hide();
             _strongbox?.Hide();
             _loadOrder?.Hide();
+            _workshop?.Hide();
             ShowSelection();
             return true;
         }

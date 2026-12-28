@@ -27,6 +27,8 @@ namespace ModTether.Forms
                 _strongbox.CatchUp();
             if (menuLoadOrder.Checked)
                 _loadOrder.CatchUp();
+            if (menuWorkshop.Checked && !_busy)
+                _workshop.CatchUp();
             if (!_busy)
                 NoticePlugins();
             UpdateLaunchButtons(); // F4SE may have been added or removed while another window was in use.

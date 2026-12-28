@@ -52,6 +52,7 @@ namespace ModTether.Forms
             this.menuRigs = new System.Windows.Forms.ToolStripMenuItem();
             this.menuStrongbox = new System.Windows.Forms.ToolStripMenuItem();
             this.menuLoadOrder = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuWorkshop = new System.Windows.Forms.ToolStripMenuItem();
             this.menuTheme = new System.Windows.Forms.ToolStripMenuItem();
             this.menuThemeScrapyard = new System.Windows.Forms.ToolStripMenuItem();
             this.menuThemeBlue = new System.Windows.Forms.ToolStripMenuItem();
@@ -285,7 +286,8 @@ namespace ModTether.Forms
             this.menuTinker,
             this.menuRigs,
             this.menuLoadOrder,
-            this.menuStrongbox});
+            this.menuStrongbox,
+            this.menuWorkshop});
             // 
             // menuTinker
             // 
@@ -314,6 +316,13 @@ namespace ModTether.Forms
             this.menuStrongbox.Name = "menuStrongbox";
             this.menuStrongbox.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.B)));
             this.menuStrongbox.Click += new System.EventHandler(this.menuStrongbox_Click);
+            // 
+            // menuWorkshop
+            // 
+            this.menuWorkshop.Text = "&Workshop (make mods)";
+            this.menuWorkshop.Name = "menuWorkshop";
+            this.menuWorkshop.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.K)));
+            this.menuWorkshop.Click += new System.EventHandler(this.menuWorkshop_Click);
             // 
             // menuModFolder
             // 
@@ -1607,6 +1616,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.ToolStripMenuItem menuRigs;
         private System.Windows.Forms.ToolStripMenuItem menuStrongbox;
         private System.Windows.Forms.ToolStripMenuItem menuLoadOrder;
+        private System.Windows.Forms.ToolStripMenuItem menuWorkshop;
         private System.Windows.Forms.ToolStripMenuItem menuTheme;
         private System.Windows.Forms.ToolStripMenuItem menuThemeScrapyard;
         private System.Windows.Forms.ToolStripMenuItem menuThemeBlue;

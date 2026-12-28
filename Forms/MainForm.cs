@@ -149,6 +149,7 @@ namespace ModTether.Forms
             _rigs?.UseTheme(theme);
             _strongbox?.UseTheme(theme);
             _loadOrder?.UseTheme(theme);
+            _workshop?.UseTheme(theme);
             StatusIcons.Fill(iconsMods, Math.Max(16, Font.Height), theme);
             FillTicks();
             menuThemeScrapyard.Checked = theme == Theme.Scrapyard;
@@ -702,6 +703,8 @@ namespace ModTether.Forms
                 _rigs.Enabled = !_busy;
             if (_loadOrder != null)
                 _loadOrder.Enabled = !_busy;
+            if (_workshop != null)
+                _workshop.Enabled = !_busy;
             btnOrder.Enabled = !_busy;
             UpdateLaunchButtons();
             ShowNexusBar();
