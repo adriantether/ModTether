@@ -44,13 +44,15 @@ namespace ModTether.Core
         private readonly string _work;
         private readonly SevenZip _sevenZip;
         private readonly PluginList _plugins;
+        private readonly IPluginPlacer _placer;
 
-        public ModEngine(string gameFolder, SevenZip sevenZip, PluginList plugins)
+        public ModEngine(string gameFolder, SevenZip sevenZip, PluginList plugins, IPluginPlacer placer = null)
         {
             _game = Path.GetFullPath(gameFolder).TrimEnd('\\', '/');
             _work = Path.Combine(_game, WorkFolderName);
             _sevenZip = sevenZip;
             _plugins = plugins;
+            _placer = placer;
         }
 
         public List<ModEntry> Mods { get; private set; } = new List<ModEntry>();
@@ -258,6 +260,7 @@ namespace ModTether.Core
                 GamePath(file.Target);
 
             ModEntry old = replaces ?? (mod.IsInstalled() ? mod : null);
+            _placer?.Remember(); // Taking out the old version loses its place in the load order.
             Dictionary<string, byte[]> edited = old == null ? new Dictionary<string, byte[]>() : ReadEditedInis(old);
             if (old != null)
             {
@@ -309,8 +312,9 @@ namespace ModTether.Core
 
                 mod.Plugins = PluginsIn(mod.Files);
                 _plugins.Activate(mod.Plugins);
+                _placer?.Place(mod.Plugins, old != null && old != mod);
                 foreach (string plugin in mod.Plugins)
-                    mod.AddLog("Plugin switched on: " + plugin);
+                    mod.AddLog((_plugins.IsActive(plugin) ? "Plugin switched on: " : "Plugin left switched off, as before: ") + plugin);
             }
             catch (Exception ex)
             {

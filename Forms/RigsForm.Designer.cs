@@ -77,7 +77,7 @@ namespace ModTether.Forms
             this.lblAbout.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right));
             this.lblAbout.AutoEllipsis = true;
             this.lblAbout.Location = new System.Drawing.Point(14, 38);
-            this.lblAbout.Size = new System.Drawing.Size(716, 18);
+            this.lblAbout.Size = new System.Drawing.Size(716, 22);
             this.lblAbout.TabIndex = 1;
             this.lblAbout.Text = "Switch the whole game from one set of settings, and mods, to another";
             this.lblAbout.UseMnemonic = false;

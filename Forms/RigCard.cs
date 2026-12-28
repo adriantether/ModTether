@@ -144,17 +144,17 @@ namespace ModTether.Forms
             }
 
             int width = _switch.Left - Unit(10) - left, top = plate.Y + Unit(9);
-            TextRenderer.DrawText(g, Text, _heading ?? Font, new Rectangle(left - 1, top, width, (_heading ?? Font).Height + 2),
+            TextRenderer.DrawText(g, Text, _heading ?? Font, new Rectangle(left - 1, top, width, (_heading ?? Font).Height + 6),
                 _theme.HasRivets ? _theme.HeaderTitle : _theme.Text, TextFlags);
             top += (_heading ?? Font).Height + Unit(3);
             for (int i = 0; i < _lines.Count; i++)
             {
-                TextRenderer.DrawText(g, _lines[i], Font, new Rectangle(left, top, width, Font.Height + 2), i == 0 ? _theme.Text : _theme.Muted, TextFlags);
+                TextRenderer.DrawText(g, _lines[i], Font, new Rectangle(left, top, width, Font.Height + 6), i == 0 ? _theme.Text : _theme.Muted, TextFlags);
                 top += Font.Height + Unit(2);
             }
             if (_packLine != null)
             {
-                TextRenderer.DrawText(g, _packLine, Font, new Rectangle(left, top, width, Font.Height + 2),
+                TextRenderer.DrawText(g, _packLine, Font, new Rectangle(left, top, width, Font.Height + 6),
                     _packReady ? _theme.Installed : _theme.Waiting, TextFlags);
             }
         }

@@ -9,13 +9,35 @@ TO START
 2. Install 7-Zip from https://www.7-zip.org if you don't have it. ModTether uses it to unpack mods.
 3. Run ModTether.exe.
 4. Choose Settings > Mod folder and pick where your downloaded mods are.
+5. Make a backup before you install anything, as this is an alpha, an early version. ModTether offers to the first time,
+   or choose Workbench > Strongbox.
 
 You don't need to install .NET. It's in the folder already.
 
 
-GOOD TO KNOW
+THE WORKBENCH
 
-- This is an alpha, an early version. Back up your saved games before you use it.
+- Tinker changes the game's settings, with a history and an undo.
+- Rigs switches between sets of settings, and the modpacks that go with them.
+- Load order shows the order the game loads plugins in. Sort works out a better one, shows you why,
+  and asks first. Lock a plugin, or give it a rule, to keep it where you want it.
+  A button at the top of the window tells you when new mods mean it needs a look.
+- Strongbox backs up your saves, settings, plugin list and mods, and puts them back. It asks before it does anything,
+  and Stop undoes what it has done so far. Keep the backups on another drive than the game if you can.
+
+Close Fallout 4 before you save settings, switch rigs or restore a backup.
+
+
+NEXUS MODS (being tested)
+
+- Settings > Nexus Mods account logs you in with your own API key. Never share that key with anyone.
+- Press Connect under the mod list, tick the mods you want to check for updates, then press Check.
+- ModTether doesn't download updates. Get the file from the mod's Nexus page, save it to your mod folder, then press Update.
+- Nexus allows a certain number of requests a day. What you have left is shown under the mod list.
+
+
+LOOKING AFTER IT
+
 - Uninstalling a mod puts back any files it replaced. The records and backups for that are in the FO4ModManager folder
   inside your Fallout 4 folder. Don't delete it while you have mods installed.
 - Your own settings are in appsettings.json, next to ModTether.exe. When you move to a new version, copy that file across.

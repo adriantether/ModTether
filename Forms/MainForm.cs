@@ -50,6 +50,7 @@ namespace ModTether.Forms
             UseTheme(_theme); // Again now the window exists, for the title bar and scroll bars.
             DetectMissingSettings();
             await OpenGameAsync();
+            await StartBackupsAsync();
         }
 
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
@@ -57,7 +58,10 @@ namespace ModTether.Forms
             if (_busy)
             {
                 e.Cancel = true;
-                ShowInfo("Please wait for the current job to finish.");
+                if (menuStrongbox.Checked)
+                    _strongbox.AskToStop();
+                else
+                    ShowInfo("Please wait for the current job to finish.");
                 return;
             }
             if (!SettleTinkering())
@@ -143,7 +147,10 @@ namespace ModTether.Forms
             lblEmpty.ForeColor = theme.Muted;
             _tinker?.UseTheme(theme);
             _rigs?.UseTheme(theme);
+            _strongbox?.UseTheme(theme);
+            _loadOrder?.UseTheme(theme);
             StatusIcons.Fill(iconsMods, Math.Max(16, Font.Height), theme);
+            FillTicks();
             menuThemeScrapyard.Checked = theme == Theme.Scrapyard;
             menuThemeBlue.Checked = theme == Theme.Blue;
             menuThemeLight.Checked = theme == Theme.Light;
@@ -342,9 +349,10 @@ namespace ModTether.Forms
         private List<string> CreateEngine()
         {
             string game = GameLocator.ResolveGameFolder(_settings.SteamFolder);
+            var plugins = new PluginList(PluginList.DefaultPath());
             _engine = game == null
                 ? null
-                : new ModEngine(game, new SevenZip(_settings.SevenZipPath), new PluginList(PluginList.DefaultPath()));
+                : new ModEngine(game, new SevenZip(_settings.SevenZipPath), plugins, CreatePlacer(game, plugins));
             _current = null;
             _pack = null;
             _picked.Clear();
@@ -511,6 +519,7 @@ namespace ModTether.Forms
             else
                 ShowSelection();
             ShowTotals();
+            NoticePlugins();
             NotifyRigs();
         }
 
@@ -535,6 +544,7 @@ namespace ModTether.Forms
                 case 1: return mod.IsInstalled();
                 case 2: return !mod.IsInstalled();
                 case 3: return FindMissing(mod).Count > 0;
+                case 4: return HasNexusUpdate(mod);
                 default: return true;
             }
         }
@@ -547,7 +557,7 @@ namespace ModTether.Forms
         {
             var mod = (ModEntry)node.Tag;
             List<string> missing = FindMissing(mod);
-            string text = mod.Name + VersionIfNeeded(mod);
+            string text = mod.Name + VersionIfNeeded(mod) + (HasNexusUpdate(mod) ? "  (update: " + mod.LastCheck.Version + ")" : "");
             if (node.Text != text)
                 node.Text = text;
             string icon = mod.IsInstalled()
@@ -563,11 +573,12 @@ namespace ModTether.Forms
             }
             node.ImageKey = icon;
             node.SelectedImageKey = icon;
+            ShowTick(node);
             node.ForeColor = missing.Count > 0 ? _theme.Missing
                 : mod.IsInstalled() ? _theme.Installed
                 : _theme.Text;
             node.ToolTipText = missing.Count > 0 ? string.Join(Environment.NewLine, missing)
-                : mod.IsInstalled() ? "Installed"
+                : mod.IsInstalled() ? "Installed" + NexusSummary(mod)
                 : "Not installed yet. It will go under " + mod.Category + ".";
         }
 
@@ -607,6 +618,8 @@ namespace ModTether.Forms
             bool onGroup = _picked.Count > 1 && e.Node.Tag is ModEntry pressed && _picked.Contains(pressed);
             if (e.Action != TreeViewAction.ByMouse || (!IsPicking() && !onGroup))
                 PickOnly(e.Node);
+            if (e.Action == TreeViewAction.ByKeyboard)
+                LeaveToolsFor(e.Node); // For a click, NodeMouseClick does this.
             if (e.Node.Tag is Modpack pack)
                 ShowPack(pack);
             else
@@ -631,7 +644,7 @@ namespace ModTether.Forms
             ShowPages(_modPages);
             lblName.Text = mod.Name;
             lblSummary.Text = mod.IsInstalled()
-                ? "Installed  -  " + Count(mod.Files.Count, "file") + ", " + FormatSize(mod.Files.Sum(f => f.Size))
+                ? "Installed  -  " + Count(mod.Files.Count, "file") + ", " + FormatSize(mod.Files.Sum(f => f.Size)) + NexusSummary(mod)
                 : "Not installed yet";
 
             cboCategory.Text = mod.Category;
@@ -651,6 +664,8 @@ namespace ModTether.Forms
             List<string> warnings = missing.Concat(_engine.FindWarnings(mod)).ToList();
             if (mod.IsInstalled() && ModEngine.HasLooseFiles(mod) && !LooseFiles.IsEnabled(LooseFiles.DefaultPath()))
                 warnings.Add("Its files won't show in the game until you choose Settings > Turn on loose files in the game.");
+            if (NexusNotice(mod) != null)
+                warnings.Add(NexusNotice(mod));
             lblWarnings.MaximumSize = new Size(pnlMod.ClientSize.Width, 0);
             lblWarnings.Text = string.Join(Environment.NewLine, warnings);
             lblWarnings.BackColor = missing.Count > 0 ? _theme.ProblemBack : _theme.NoticeBack;
@@ -685,7 +700,11 @@ namespace ModTether.Forms
             menuMain.Enabled = !_busy;
             if (_rigs != null)
                 _rigs.Enabled = !_busy;
+            if (_loadOrder != null)
+                _loadOrder.Enabled = !_busy;
+            btnOrder.Enabled = !_busy;
             UpdateLaunchButtons();
+            ShowNexusBar();
             txtSearch.Enabled = !_busy;
             cboShow.Enabled = !_busy;
             btnFindInstalled.Enabled = !_busy && IsReady();
@@ -711,6 +730,7 @@ namespace ModTether.Forms
             btnUpdate.Text = update == null ? "Update" : "Update to " + update.Version;
             btnUpdate.Width = Math.Max(btnUninstall.Width, TextRenderer.MeasureText(btnUpdate.Text, btnUpdate.Font).Width + 24);
             lnkNexus.Visible = mod != null && mod.NexusId > 0;
+            ShowNexusUse();
             btnInstall.Text = mod == null || _engine == null ? "Install"
                 : mod.IsInstalled() ? "Reinstall"
                 : _engine.FindOtherVersion(mod) != null ? "Install / upgrade" : "Install";
@@ -842,12 +862,14 @@ namespace ModTether.Forms
             ModEntry update = _engine.FindUpdate(mod, _mods);
             if (update == null)
             {
-                string message = "There is no newer version of " + mod.Name + " in your mod folder.";
+                string message = HasNexusUpdate(mod)
+                    ? "Version " + mod.LastCheck.Version + " of " + mod.Name + " is on Nexus, but isn't in your mod folder yet."
+                    : "There is no newer version of " + mod.Name + " in your mod folder.";
                 if (mod.NexusId == 0)
                     ShowInfo(message + Environment.NewLine + Environment.NewLine + "If you have one, install it from the list instead.");
                 else if (ThemedMessage.Show(this,
                     message + Environment.NewLine + Environment.NewLine
-                    + "Open its Nexus page to look for one? Save the download to your mod folder, then press Update again.",
+                    + (HasNexusUpdate(mod) ? "Open its Nexus page to download it?" : "Open its Nexus page to look for one?") + " Save the download to your mod folder, then press Update again.",
                     "Update", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
                     Open(PackFile.NexusPage(mod.NexusId) + "?tab=files");
                 return;
@@ -870,11 +892,16 @@ namespace ModTether.Forms
             update.Placed = old.Placed;
             if (string.IsNullOrEmpty(update.Notes))
                 update.Notes = old.Notes;
+            if (string.IsNullOrWhiteSpace(update.Author))
+                update.Author = old.Author;
+            if (string.IsNullOrWhiteSpace(update.Description))
+                update.Description = old.Description;
+            update.LastCheck = ModUpdates.AfterUpdate(old, update) ?? update.LastCheck;
         }
 
         private async Task InstallAsync(ModEntry mod, ModEntry replaces)
         {
-            if (GameIsRunning())
+            if (GameIsRunning() || !await OfferBackupBeforeInstallAsync())
                 return;
 
             ModEntry shown = null;
@@ -1018,6 +1045,7 @@ namespace ModTether.Forms
         private async Task RunAsync(string status, Func<Task<string>> job, Func<ModEntry> showAfter = null)
         {
             SaveNotes();
+            List<string> newBefore = _newPlugins;
             _busy = true;
             UpdateButtons();
             lblStatus.Text = status;
@@ -1052,7 +1080,7 @@ namespace ModTether.Forms
             if (failure != null)
                 ShowError("That didn't work.", failure);
             else if (result != null)
-                lblStatus.Text = result;
+                lblStatus.Text = result + (_newPlugins.Any(p => !newBefore.Contains(p)) ? "  New plugins came with that, so check the load order." : "");
         }
 
         private bool GameIsRunning()

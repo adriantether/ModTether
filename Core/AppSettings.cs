@@ -15,6 +15,20 @@ namespace ModTether.Core
         public string Theme { get; set; } = "Scrapyard";
         /// <summary>The rig that was switched to last, which decides whose modpack comes out at the next switch.</summary>
         public string Rig { get; set; }
+        /// <summary>Where Strongbox keeps the backups. Null until it has been opened.</summary>
+        public string BackupFolder { get; set; }
+        /// <summary>The Ids of the parts that are ticked. Null for the usual ones.</summary>
+        public List<string> BackupParts { get; set; }
+        /// <summary>Back up the files that came with the game as well.</summary>
+        public bool BackupEverything { get; set; }
+        /// <summary>How often to offer a backup, in days. 0 for never.</summary>
+        public int BackupEveryDays { get; set; }
+        /// <summary>How many to keep. 0 for all of them.</summary>
+        public int BackupsToKeep { get; set; } = 5;
+        /// <summary>How many times someone without a backup has been asked to make one. It stops at 2.</summary>
+        public int BackupOffers { get; set; }
+        /// <summary>The last day that a due backup was turned down, so it isn't asked again until the next.</summary>
+        public DateTime BackupRefusedOn { get; set; }
         /// <summary>The main window's place on the screen. A width of 0 means it hasn't been saved yet.</summary>
         public int WindowLeft { get; set; }
         public int WindowTop { get; set; }

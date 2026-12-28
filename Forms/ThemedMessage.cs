@@ -63,6 +63,22 @@ namespace ModTether.Forms
             }
         }
 
+        /// <summary>Asks before doing something, with buttons that say what they do. True to go ahead.</summary>
+        public static bool Confirm(IWin32Window owner, string text, string caption, string go = "Go ahead", string cancel = "Cancel",
+            MessageBoxIcon icon = MessageBoxIcon.Question)
+        {
+            using (var message = new ThemedMessage(text, caption, MessageBoxButtons.OKCancel, icon, MessageBoxDefaultButton.Button1))
+            {
+                message.btnFirst.Text = go;
+                message.btnSecond.Text = cancel;
+                int widest = new[] { message.btnFirst, message.btnSecond }.Max(b => TextRenderer.MeasureText(b.Text, b.Font).Width + 28);
+                foreach (Button button in new[] { message.btnFirst, message.btnSecond, message.btnThird })
+                    button.Width = Math.Max(button.Width, widest);
+                message.FitToText();
+                return message.ShowDialog(owner) == DialogResult.OK;
+            }
+        }
+
         private DialogResult PickAnswer(DialogResult result)
         {
             return result == DialogResult.Cancel || result == DialogResult.None ? _onClose : result;

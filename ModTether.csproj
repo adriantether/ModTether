@@ -106,6 +106,75 @@
     <EmbeddedResource Update="Forms\RigsForm.resx">
       <DependentUpon>RigsForm.cs</DependentUpon>
     </EmbeddedResource>
+    <Compile Update="Forms\MainForm.Strongbox.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\OptionRows.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Forms\StrongboxForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\StrongboxForm.Designer.cs">
+      <DependentUpon>StrongboxForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\StrongboxForm.resx">
+      <DependentUpon>StrongboxForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\RestoreForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\RestoreForm.Designer.cs">
+      <DependentUpon>RestoreForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\RestoreForm.resx">
+      <DependentUpon>RestoreForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\MainForm.Nexus.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\NexusForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\NexusForm.Designer.cs">
+      <DependentUpon>NexusForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\NexusForm.resx">
+      <DependentUpon>NexusForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\MainForm.LoadOrder.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\LoadOrderForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\LoadOrderForm.Designer.cs">
+      <DependentUpon>LoadOrderForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\LoadOrderForm.resx">
+      <DependentUpon>LoadOrderForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\SortForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\SortForm.Designer.cs">
+      <DependentUpon>SortForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\SortForm.resx">
+      <DependentUpon>SortForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\PluginRulesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\PluginRulesForm.Designer.cs">
+      <DependentUpon>PluginRulesForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\PluginRulesForm.resx">
+      <DependentUpon>PluginRulesForm.cs</DependentUpon>
+    </EmbeddedResource>
     <Compile Update="Forms\RigCard.cs">
       <SubType>Component</SubType>
     </Compile>

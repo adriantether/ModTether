@@ -7,8 +7,24 @@ A mod manager for Fallout 4. Version 1.0 alpha, done by Adrian Tether, 2026.
 - Modpacks with an install order, versions, and export and import
 - **Tinker** changes the game's settings, and suggests the best ones for your PC
 - **Rigs** switches between sets of settings, each with its own modpack if you like
+- **Load order** shows the order the game loads plugins in, works out a better one, and leaves the last word to you
+- **Strongbox** backs up your game, saves and settings, and puts them back if something goes wrong
+- Checks the mods you tick for updates on Nexus Mods, with as few requests as it can (being tested)
+- Themes, including your own from the theme designer
 
 It is an unofficial, fan-made tool, not connected with Bethesda or Nexus Mods. What is planned next is in `Roadmap.docx`.
+
+**It is an alpha, and has only been tested on one PC so far.** Make a backup before you use it. Downloads are on the [Releases page](https://github.com/adriantether/ModTether/releases).
+
+## What's new since 1.0 alpha
+
+Not in a release yet:
+
+- Strongbox, with regular backups, checksums, and a stop that undoes
+- A load order page with its own sorter, locks and rules. Updating a mod now keeps its plugins' place in the order, and a button on the main window says when the order needs a look
+- Clicking a mod or modpack in the list closes the open tool and shows it
+- Letters with tails, such as g and y, are no longer cut off on the Workbench pages
+- Signing in to Nexus Mods and checking the mods you tick for updates, with a count of the requests used and left, for testing. The app has to be registered with Nexus before this can be released
 
 ## Running it
 
@@ -16,8 +32,9 @@ ModTether runs from its own folder. Unzip it somewhere other than Program Files 
 
 1. Choose **Settings > Mod folder** and pick where your downloaded mods are.
 2. Steam and 7-Zip are found automatically. If not, set them in the same menu.
+3. Make a backup when it offers to, or later with **Workbench > Strongbox**.
 
-The **Workbench** menu has the tools, Tinker and Rigs.
+The **Workbench** menu has the tools: Tinker, Rigs, Load order and Strongbox.
 
 ## Building it
 
@@ -54,6 +71,17 @@ The app's own settings are in `appsettings.json`, in the same folder as `ModTeth
 - Settings from earlier versions, in `%APPDATA%\Fallout4ModManager\settings.json`, are carried over the first time. That file is also used if Windows won't let the app write to its own folder, such as under Program Files.
 - When you move the app to a new folder, or to a new version, take `appsettings.json` with you, and the `Themes` folder if you've imported any themes.
 
+In `%LOCALAPPDATA%\ModTether`, which every copy of the app on this PC shares:
+
+| File | Holds |
+|---|---|
+| `strongbox-log.json` | The ID and fingerprint of each backup, to compare with before a restore |
+| `Load orders` | The game's plugin list from before each of the last 20 saves on the Load order page, your rules and locks in `choices.json`, and the plugins you've seen in `checked.json` |
+| `nexus-requests.txt` | How many requests were sent to Nexus in each minute of the last day |
+| `nexus-key.bin` | Your Nexus Mods key, encrypted, if you asked it to remember you |
+
+Backups go in a folder you choose, such as `D:\ModTether backups`.
+
 In your Documents folder:
 
 | Folder | Holds |
@@ -84,7 +112,7 @@ Fonts, sizes and rounded corners aren't used. The colours for installed, waiting
 
 ## Tinker: the game's settings
 
-**Workbench > Tinker (game settings)**, or Ctrl+T, shows the settings in place of the mod's details. Choose it again to go back.
+**Workbench > Tinker (game settings)**, or Ctrl+T, shows the settings in place of the mod's details. Choose it again, or click a mod or modpack in the list, to go back.
 
 - It reads `Fallout4.ini`, `Fallout4Prefs.ini` and `Fallout4Custom.ini` from `Documents\My Games\Fallout4` of whoever is logged in to Windows.
 - The card at the top shows what this PC has in it, with pictures drawn by the app: green for NVIDIA, red for AMD and blue for Intel. A small window leaves the pictures out.
@@ -114,6 +142,134 @@ To add a setting to Tinker, add a line to `Core\GameSettings.cs`. The page makes
 - **Unlink** takes the modpack off the rig. If that rig is in use, its mods are uninstalled too, unless you choose to keep them.
 - **Undo last change** only puts the settings back, not the mods.
 - Saved games can have problems when a mod they were made with is gone, so keep separate saves for rigs with different modpacks.
+
+## Load order
+
+**Workbench > Load order (plugins)**, or Ctrl+L. Two different things decide which mod wins:
+
+- **Files**: when two mods have the same file, the one installed last wins. A mod's **Conflicts** tab shows which. This page doesn't change that.
+- **Plugins** (`.esp`, `.esm` and `.esl`): the game loads them from the top of this page down. When two change the same thing, the lower one wins.
+
+Only two rules are always right, so those are the only ones the app applies without asking:
+
+1. Masters come before ordinary plugins. The game does this whatever its list says, so an ordinary plugin can't be moved above one.
+2. A plugin comes after everything it is built on, which is written in the plugin's own file.
+
+**Sort** works out a better order, and lists what it would move and why before it moves anything. It doesn't use LOOT or its rules. A weaker reason gives way to a stronger one, and with no reason to move, a plugin stays where it is in relation to the others:
+
+| Strongest first | Where it comes from |
+|---|---|
+| What a plugin needs | The list of masters in the plugin's own file |
+| Your rules | **Rules...** on the page: this one always comes after that one |
+| Your locks | **Lock** on the page: the plugin keeps its number, unless something it needs has to go above it |
+| What plugins change | Two that change the same things: the one that changes less goes later, so that it isn't hidden by the bigger one |
+| What kind of mod it is | Its category. Bug fixes, utilities, modders' resources and textures go early, and patches late |
+
+You can untick the last two in the Sort window. The last one is only a guess, so check it. Sort can't know everything: if a mod's own page says where it goes, follow that and add a rule or a lock.
+
+After a sort, selecting a plugin also shows which others change the same things. That compares what is in the plugins, not the textures and other files in `.ba2` archives.
+
+- The last word is yours: drag plugins, use the buttons, or press Alt+Up and Alt+Down. The box, or the space bar, switches a plugin off without uninstalling it. A mod's own page often says where it should go.
+- Nothing is written until you press **Save**, which keeps the old order first. **Undo last save** goes back, up to 20 saves.
+- Plugins with a problem are red: in the wrong place, or needing one that is missing or switched off. Select one to see what it needs, and what needs it.
+- When new plugins come, **Check load order** shows on the main window until you save the order or press **Mark as checked**. That includes ones added by hand or by another program. It turns red if a plugin is in the wrong place.
+- Installing a mod puts its plugins in a place that works. Updating keeps the place you gave them, and leaves switched off what you had switched off.
+- The game's own plugins and Creation Club content aren't listed, as the game places those itself.
+- Vortex writes the same list, and can replace your order when it deploys. Use one of the two to sort.
+
+### Changing the load order code
+
+Everything is in `Core/LoadOrder`, and uses nothing else from the app. The rest of the app only sees two interfaces, and gets both from `LoadOrderFactory`:
+
+- `ILoadOrder`, for the page. Any error comes out as a `LoadOrderException`, through `LoadOrderGuard`.
+- `IPluginPlacer`, for `ModEngine` to place a mod's plugins as it installs it. `ModEngine` works without one, and a problem in there never stops an install.
+
+It asks the app for one thing, an `IPluginFile` to read and write the game's list with. `PluginList` does that.
+
+| To change | Edit |
+|---|---|
+| Which sorter is used | `LoadOrderFactory.cs`: return your own `ILoadOrder` |
+| How Sort decides, and the reasons it gives | `OrderPlanner.cs` |
+| Which categories go early or late | `PluginKinds.cs` |
+| Reading what a plugin changes | `PluginContents.cs`, and its masters and type in `PluginReader.cs` |
+| Your rules, locks and options | `SortChoices.cs` |
+| What counts as a problem | `PluginSorter.cs` |
+| Where newly installed plugins go | `PluginPlacer.cs` |
+| Saving, undo, and which plugins are new | `LoadOrderEngine.cs` |
+| What the page knows about each plugin | `LoadOrderModels.cs` |
+| When the button on the main window shows | `MainForm.LoadOrder.cs`, in `Forms` |
+
+## Strongbox: backing up and restoring
+
+**Workbench > Strongbox (back up and restore)**, or Ctrl+B. The first time the app runs it offers to open this page.
+
+- Beside the buttons is the size of what is ticked, and the room on the backup drive. Both are red if it can't fit.
+- Tick what to back up: saved games and settings, the plugin list, installed mods, the main game folder, rigs and themes, and your downloaded mods. The files that came with the game are left out unless you choose to include them, as Steam can download them again.
+- **It asks before everything it does**, and says what will happen first. **Stop** pauses, and then either carries on or undoes what was done.
+- Each backup is an ordinary folder, named by its date. Files that haven't changed since the last backup are shared with it (as hard links), so they take no extra room. Drives that can't do that, such as memory sticks, get full copies.
+- A folder is a finished backup once it has `backup.json` in it. While it is being made or deleted it has `unfinished.txt` instead, and anything left like that is removed at the next backup. Don't edit `backup.json` or `files.txt`.
+- You can look through a backup in File Explorer, and delete one there. The list catches up when you come back to the app.
+- **Check it** reads every file in a backup and compares it with its checksum. It finds a missing or damaged file that the list can't show.
+- Every copy is read back and checked. Each file's CRC is in the backup's `files.txt`. The SHA-256 fingerprint of that list is kept in a log apart from the backups, in `%LOCALAPPDATA%\ModTether\strongbox-log.json`. A backup with other contents than the log says is refused, even if its ID is the same.
+- **Restoring** lets you pick which parts to put back. It checks those files first, and backs up what you have now. The files being replaced are moved aside until everything has worked. If anything goes wrong, all of it goes back, even after a power cut: the app offers to undo it the next time it starts.
+- Installed mods and the main game folder go back to exactly how they were, so files added since are taken out. Saved games made since stay.
+- **Regular backups** are offered daily, weekly, every two weeks or monthly, while the app is open.
+- If you use Vortex, redeploy your mods in it after restoring the installed mods.
+- **How many to keep** deletes the oldest after a new one is made. Ones marked to keep don't count, and the first one is marked for you.
+
+### Changing the engine
+
+Everything behind the page is in `Core/Backups`, and none of it knows about the forms. The forms only use `IStrongbox`, and get one from `StrongboxFactory`.
+
+| To change | Edit |
+|---|---|
+| What can be backed up | `BackupParts.cs`: add a part, and the page and the restore pick it up |
+| Which engine is used | `StrongboxFactory.cs`: return your own `IStrongbox` |
+| How backups are made and checked | `StrongboxEngine.cs` |
+| How files are put back, and undone | `RestoreJob.cs` |
+| Copying, checksums and sharing files | `FileCopier.cs` |
+| The log | `BackupLog.cs` |
+| Pausing and stopping | `WorkControl.cs` |
+| What a backup's own files hold | `BackupModels.cs` |
+
+## Nexus Mods account
+
+**Settings > Nexus Mods account** signs in with a personal API key, which you get from your Nexus settings page. Once connected, you can check your mods for updates; see below.
+
+- The key is only ever sent to `api.nexusmods.com`. Nothing is sent until you open that window or press **Connect** under the mod list.
+- **Remember me** keeps it in `%LOCALAPPDATA%\ModTether\nexus-key.bin`, encrypted by Windows so that only your login on this PC can read it. The app then logs in by itself when you open the window.
+- **Sign out** keeps a remembered key, so **Log in** works without pasting it again. **Forget key** deletes it from this PC. Never put a key in the code.
+- Nexus only allows personal keys for testing. Before a version with this in it is released, [the app has to be registered with them](https://help.nexusmods.com/article/114-api-acceptable-use-policy), and `NexusFactory` changed to use their login.
+- The code is in `Core/Nexus`. It uses nothing from the rest of the app. The forms only use `INexusAccount`, and get it from `NexusFactory`.
+- `NexusGuard` stands in front of it. Any error comes out as a message in the Nexus window, and it does nothing until it is used, so a fault there can't stop the app from starting. `MainForm.Nexus.cs` is the only part of the main window that touches it.
+
+### Checking for updates
+
+- The bar under the mod list shows how many requests Nexus still allows today. Nexus sends that number with every answer, so it's right even if another program uses your account.
+- Beside **Open its Nexus page** is how many requests ModTether itself sent in the last 24 hours. Nexus counts by its own day, so the two numbers don't always add up to the limit.
+- **Connect** logs in with your saved key. Installed mods with a known Nexus page then have a box beside them. Tick the ones to check: click the box, press the space bar, or right-click several.
+- **Tick all** ticks every mod in the list that has a box. Search or filter first to tick just those.
+- **Check** uses as few requests as it can, and says how many it took:
+  - A mod's first check takes two: one for its files, and one for its author and description. Those only fill in what the mod's own files didn't say, and aren't fetched again.
+  - After that, one request gets the list of every Fallout 4 mod with a new file lately, and only mods on that list are asked about, with one request each. The list is used again for half an hour.
+  - The list goes back a month, so a mod that wasn't checked for longer takes one request again.
+  - After you update to the version it found, the app knows that you're up to date without asking.
+- **Stop** keeps what was checked so far.
+- A mod with an update says so in the list and above its details. Choose **Update on Nexus** in the box above the list to see only those. Results are kept with the mod's record.
+- The app doesn't download the update. Get it from the mod's Nexus page, save it to your mod folder, and press **Update**.
+- It first goes by what the author says replaces your file, then by a later file with the same name. Files for another version of the game are left out. If it can't tell, it says so and doesn't guess.
+- Only the mods you tick are checked, and only when you press the button, as Nexus's rules ask for.
+
+### Changing the Nexus code
+
+| To change | Edit |
+|---|---|
+| How the app signs in, such as Nexus's own login page | `NexusFactory.cs`: return your own `INexusAccount` |
+| What is asked, and how answers are read | `NexusKeyAccount.cs`, with the shapes of the answers in `NexusModels.cs` |
+| How the key is kept | `KeyStore.cs` |
+| The 24-hour count | `RequestLog.cs` |
+| What counts as an update, and when to save a request | `ModUpdates.cs`, in `Core` |
+| The bar, the boxes and the results | `MainForm.Nexus.cs`, in `Forms` |
 
 ## Missing requirements
 
@@ -155,8 +311,15 @@ Barlow (text) and Saira Stencil One (headings) are in the `Fonts` folder, and ar
 - `Forms/MainForm.Sharing.cs` - the import and export menus
 - `Forms/MainForm.Organise.cs` - deleting downloads, and dragging mods between categories
 - `Forms/CategoriesForm` and `Forms/CategoryCards.cs` - the categories window and the cards in it
+- `Forms/MainForm.Categories.cs` and `Forms/CategoryActions.cs` - categories in the main window, and the changes both windows can make
+- `Forms/CategoryNameForm` - asks for the name of a category or a setup
 - `Forms/ModpackForm` - asks for a modpack's name and description
 - `Forms/InstallOptionsForm` - shown for mods that have their own installer menu
+- `Core/FomodConfig.cs` and `Core/FomodSession.cs` - read that menu, and work out what the choices install
+- `Core/SevenZip.cs` and `Core/Crc32.cs` - unpacking with 7-Zip, and the checksum used to recognise files
+- `Core/GameLocator.cs` - finds Steam, the game and 7-Zip
+- `Core/PluginList.cs` - the game's list of active plugins
+- `Core/Models.cs` and `Core/JsonStore.cs` - a mod's record, and reading and writing records
 - `Core/ModEngine.cs` - unpack, install, uninstall, upgrade, find installed mods
 - `Core/Requirements.cs` - what a mod needs, and what is missing
 - `Core/ReadmeReader.cs` - finds a mod's readme and reads its description, author and version
@@ -167,7 +330,13 @@ Barlow (text) and Saira Stencil One (headings) are in the `Fonts` folder, and ar
 - `Forms/TinkerForm.History.cs` and `Core/SettingsHistory.cs` - the History page, and the file behind it
 - `Forms/SettingRows.cs` and `Forms/SettingSlider.cs` - a page of settings, and its sliders
 - `Forms/RigsForm` and `Forms/RigCard.cs` - the list of rigs, and one card in it
-- `Forms/MainForm.Rigs.cs` and `Core/PackChange.cs` - swap one modpack for another when the rig changes
+- `Forms/MainForm.Rigs.cs`, `Forms/IRigHost.cs` and `Core/PackChange.cs` - swap one modpack for another when the rig changes
+- `Forms/StrongboxForm`, `Forms/RestoreForm` and `Forms/OptionRows.cs` - the Strongbox page, what to restore, and its rows of choices
+- `Forms/MainForm.Strongbox.cs` and `Forms/IStrongboxHost.cs` - opens Strongbox, and offers a backup when one is due
+- `Core/Backups` - the backups themselves; see Changing the engine
+- `Forms/LoadOrderForm`, `Forms/SortForm`, `Forms/PluginRulesForm`, `Forms/MainForm.LoadOrder.cs`, `Forms/ILoadOrderHost.cs` and `Core/LoadOrder` - the load order; see Load order
+- `Forms/NexusForm` and `Core/Nexus` - signing in to Nexus Mods, and asking it about mods
+- `Forms/MainForm.Nexus.cs` and `Core/ModUpdates.cs` - the boxes and the request count, and working out if there is an update
 - `Forms/PcCard.cs` and `Forms/PcPictures.cs` - the row of PC parts, and the drawings
 - `Forms/ThemedCheckBox.cs`, `Forms/ThemedComboBox.cs` and `Forms/ThemedTabControl.cs` - controls in the theme's colours; use these in place of the standard ones
 - `Core/GameSettings.cs` - every setting in Tinker, with its limits and the four quality sets

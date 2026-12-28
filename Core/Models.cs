@@ -45,6 +45,8 @@ namespace ModTether.Core
         /// <summary>Whatever the user has typed. The app never changes this by itself.</summary>
         public string Notes { get; set; }
         public int NexusId { get; set; }
+        /// <summary>What the last look on Nexus found, or null.</summary>
+        public UpdateCheck LastCheck { get; set; }
 
         public ModState State { get; set; }
         public int InstallOrder { get; set; }

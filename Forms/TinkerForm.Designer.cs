@@ -131,7 +131,7 @@ namespace ModTether.Forms
             this.lblFolder.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right));
             this.lblFolder.AutoEllipsis = true;
             this.lblFolder.Location = new System.Drawing.Point(14, 38);
-            this.lblFolder.Size = new System.Drawing.Size(716, 18);
+            this.lblFolder.Size = new System.Drawing.Size(716, 22);
             this.lblFolder.TabIndex = 1;
             this.lblFolder.Text = "Your game settings";
             this.lblFolder.UseMnemonic = false;

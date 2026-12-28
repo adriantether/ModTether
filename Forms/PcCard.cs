@@ -146,9 +146,9 @@ namespace ModTether.Forms
                 int top = plate.Y + Unit(10);
                 _parts[i].Picture(g, new RectangleF(area.X + Unit(6), top, area.Width - Unit(12), PictureHeight), _pc, _theme);
                 top += PictureHeight + Unit(6);
-                TextRenderer.DrawText(g, FitName(_parts[i].Name, area.Width - Unit(8)), Font, new Rectangle(area.X + Unit(3), top, area.Width - Unit(6), Font.Height + 2),
+                TextRenderer.DrawText(g, FitName(_parts[i].Name, area.Width - Unit(8)), Font, new Rectangle(area.X + Unit(3), top, area.Width - Unit(6), Font.Height + 6),
                     NameColour, TextFlags | TextFormatFlags.HorizontalCenter);
-                TextRenderer.DrawText(g, _parts[i].Note, Font, new Rectangle(area.X + Unit(3), top + Font.Height + 1, area.Width - Unit(6), Font.Height + 2),
+                TextRenderer.DrawText(g, _parts[i].Note, Font, new Rectangle(area.X + Unit(3), top + Font.Height + 1, area.Width - Unit(6), Font.Height + 6),
                     _theme.Muted, TextFlags | TextFormatFlags.HorizontalCenter);
                 if (i > 0)
                 {
@@ -191,8 +191,8 @@ namespace ModTether.Forms
                 note = Math.Min(note, Math.Max(0, right - x - name));
                 if (g != null)
                 {
-                    TextRenderer.DrawText(g, part.Name, Font, new Rectangle(x, top, name, Font.Height + 2), NameColour, TextFlags);
-                    TextRenderer.DrawText(g, part.Note, Font, new Rectangle(x + name, top, note, Font.Height + 2), _theme.Muted, TextFlags);
+                    TextRenderer.DrawText(g, part.Name, Font, new Rectangle(x, top, name, Font.Height + 6), NameColour, TextFlags);
+                    TextRenderer.DrawText(g, part.Note, Font, new Rectangle(x + name, top, note, Font.Height + 6), _theme.Muted, TextFlags);
                 }
                 x += name + note + Unit(16);
             }

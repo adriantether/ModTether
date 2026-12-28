@@ -23,6 +23,12 @@ namespace ModTether.Forms
                 _tinker.CatchUp();
             if (menuRigs.Checked)
                 _rigs.CatchUp();
+            if (menuStrongbox.Checked)
+                _strongbox.CatchUp();
+            if (menuLoadOrder.Checked)
+                _loadOrder.CatchUp();
+            if (!_busy)
+                NoticePlugins();
             UpdateLaunchButtons(); // F4SE may have been added or removed while another window was in use.
         }
 

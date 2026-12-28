@@ -17,7 +17,7 @@ namespace ModTether.Forms
 
         private bool IsAtWorkbench
         {
-            get { return menuTinker.Checked || menuRigs.Checked; }
+            get { return menuTinker.Checked || menuRigs.Checked || menuStrongbox.Checked || menuLoadOrder.Checked; }
         }
 
         private void menuTinker_Click(object sender, EventArgs e)
@@ -72,17 +72,32 @@ namespace ModTether.Forms
         {
             if (!SettleTinkering())
                 return false;
-            menuTinker.Checked = menuRigs.Checked = false;
+            menuTinker.Checked = menuRigs.Checked = menuStrongbox.Checked = menuLoadOrder.Checked = false;
             _tinker?.Hide();
             _rigs?.Hide();
+            _strongbox?.Hide();
+            _loadOrder?.Hide();
             ShowSelection();
             return true;
         }
 
-        /// <summary>Asks about unsaved settings, if there are any. False means the user wants to carry on with them.</summary>
+        /// <summary>Choosing a mod or modpack in the list closes the open tool to show it, unless the user wants to stay for unsaved settings.</summary>
+        private void LeaveToolsFor(TreeNode node)
+        {
+            if (!IsAtWorkbench || node.Tag == null)
+                return;
+            // Once the list is done with the click, as there may be a question to answer first.
+            BeginInvoke(new Action(() =>
+            {
+                if (!_busy && IsAtWorkbench)
+                    CloseTools();
+            }));
+        }
+
+        /// <summary>Asks about unsaved settings or an unsaved load order, if there are any. False means the user wants to carry on with them.</summary>
         private bool SettleTinkering()
         {
-            return !IsTinkering || _tinker.Settle();
+            return (!IsTinkering || _tinker.Settle()) && (!menuLoadOrder.Checked || _loadOrder.Settle());
         }
     }
 }

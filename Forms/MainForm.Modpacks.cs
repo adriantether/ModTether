@@ -44,6 +44,11 @@ namespace ModTether.Forms
                 return;
 
             var mod = e.Node.Tag as ModEntry;
+            if (place == TreeViewHitTestLocations.StateImage && e.Button == MouseButtons.Left)
+            {
+                FlipTick(mod);
+                return;
+            }
             if (e.Button == MouseButtons.Right)
             {
                 // A right-click on something outside the group starts afresh with just that.
@@ -59,7 +64,10 @@ namespace ModTether.Forms
                 return;
 
             if (!IsPicking())
+            {
                 PickOnly(e.Node);
+                LeaveToolsFor(e.Node);
+            }
             else if (mod != null && (ModifierKeys & Keys.Shift) != 0 && _pickStart != null && _pickStart.TreeView == treeMods)
                 PickRange(_pickStart, e.Node);
             else if (mod != null)
@@ -142,6 +150,7 @@ namespace ModTether.Forms
             menuRemoveFromPack.Enabled = menuRemoveFromPack.DropDownItems.Count > 0;
             menuDeleteMods.Text = "&Delete " + what + "from mod folder...";
             menuDeleteMods.Enabled = mods.Any(HasArchive);
+            PrepareTickMenu(mods);
             _theme.Apply(contextMods);
             contextMods.Show(treeMods, location);
         }
@@ -290,6 +299,7 @@ namespace ModTether.Forms
             btnUninstall.Enabled = canWork && installed > 0;
             btnUpdate.Enabled = canWork && installed > 0;
             lnkNexus.Visible = false;
+            ShowNexusUse();
 
             int at = listPack.SelectedIndices.Count == 0 ? -1 : listPack.SelectedIndices[0];
             bool one = listPack.SelectedIndices.Count == 1;
@@ -570,7 +580,7 @@ namespace ModTether.Forms
                 ShowInfo(SetupMessage());
                 return;
             }
-            if (GameIsRunning())
+            if (GameIsRunning() || !await OfferBackupBeforeInstallAsync())
                 return;
 
             var steps = new List<PackStep>();

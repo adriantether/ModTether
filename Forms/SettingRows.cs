@@ -82,7 +82,7 @@ namespace ModTether.Forms
         }
 
         /// <summary>The name of a group of settings, in the same lettering as the window's title, with a line under it.</summary>
-        private sealed class Heading : Control
+        internal sealed class Heading : Control
         {
             private Theme _theme = Theme.Light;
             private Font _lettering;
@@ -133,7 +133,7 @@ namespace ModTether.Forms
         }
 
         /// <summary>A drop-down list that leaves the mouse wheel to the page, so scrolling past can't change a setting.</summary>
-        private sealed class QuietComboBox : ThemedComboBox
+        internal sealed class QuietComboBox : ThemedComboBox
         {
             private readonly Action<int> _scroll;
 
@@ -396,7 +396,7 @@ namespace ModTether.Forms
                     using (var mark = new SolidBrush(_theme.ChangedColor))
                         e.Graphics.FillRectangle(mark, Unit(3), Unit(7), Unit(4), Height - Unit(14));
                 }
-                var title = new Rectangle(Unit(14), Unit(8), ControlLeft - Unit(20), Font.Height + 2);
+                var title = new Rectangle(Unit(14), Unit(8), ControlLeft - Unit(20), Font.Height + 6);
                 TextRenderer.DrawText(e.Graphics, _setting.Title, Font, title, changed ? _theme.ChangedColor : _theme.SettingNameColor,
                     TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
                 if (_setting.Help != "")

@@ -31,6 +31,7 @@ namespace ModTether.Forms
             this.components = new System.ComponentModel.Container();
             this.toolTip = new System.Windows.Forms.ToolTip(this.components);
             this.iconsMods = new System.Windows.Forms.ImageList(this.components);
+            this.iconsTicks = new System.Windows.Forms.ImageList(this.components);
             this.menuMain = new System.Windows.Forms.MenuStrip();
             this.menuFile = new System.Windows.Forms.ToolStripMenuItem();
             this.menuRefresh = new System.Windows.Forms.ToolStripMenuItem();
@@ -44,10 +45,13 @@ namespace ModTether.Forms
             this.menuSteamFolder = new System.Windows.Forms.ToolStripMenuItem();
             this.menuSevenZip = new System.Windows.Forms.ToolStripMenuItem();
             this.menuDetect = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuNexus = new System.Windows.Forms.ToolStripMenuItem();
             this.menuLooseFiles = new System.Windows.Forms.ToolStripMenuItem();
             this.menuTinker = new System.Windows.Forms.ToolStripMenuItem();
             this.menuWorkbench = new System.Windows.Forms.ToolStripMenuItem();
             this.menuRigs = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuStrongbox = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuLoadOrder = new System.Windows.Forms.ToolStripMenuItem();
             this.menuTheme = new System.Windows.Forms.ToolStripMenuItem();
             this.menuThemeScrapyard = new System.Windows.Forms.ToolStripMenuItem();
             this.menuThemeBlue = new System.Windows.Forms.ToolStripMenuItem();
@@ -69,6 +73,10 @@ namespace ModTether.Forms
             this.txtSearch = new System.Windows.Forms.TextBox();
             this.cboShow = new ModTether.Forms.ThemedComboBox();
             this.btnFindInstalled = new System.Windows.Forms.Button();
+            this.pnlNexus = new System.Windows.Forms.TableLayoutPanel();
+            this.lblNexus = new System.Windows.Forms.Label();
+            this.btnNexus = new System.Windows.Forms.Button();
+            this.btnTickAll = new System.Windows.Forms.Button();
             this.pnlMod = new System.Windows.Forms.Panel();
             this.pnlHeader = new System.Windows.Forms.Panel();
             this.lblName = new System.Windows.Forms.Label();
@@ -79,6 +87,7 @@ namespace ModTether.Forms
             this.btnUninstall = new System.Windows.Forms.Button();
             this.btnUpdate = new System.Windows.Forms.Button();
             this.lnkNexus = new System.Windows.Forms.LinkLabel();
+            this.lblNexusUse = new System.Windows.Forms.Label();
             this.tabsMod = new ModTether.Forms.ThemedTabControl();
             this.tabDetails = new System.Windows.Forms.TabPage();
             this.tabFiles = new System.Windows.Forms.TabPage();
@@ -117,6 +126,7 @@ namespace ModTether.Forms
             this.menuRemoveFromPack = new System.Windows.Forms.ToolStripMenuItem();
             this.menuModsSeparator = new System.Windows.Forms.ToolStripSeparator();
             this.menuDeleteMods = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuTickMods = new System.Windows.Forms.ToolStripMenuItem();
             this.contextPack = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.menuPackInstall = new System.Windows.Forms.ToolStripMenuItem();
             this.menuPackUpdate = new System.Windows.Forms.ToolStripMenuItem();
@@ -163,6 +173,7 @@ namespace ModTether.Forms
             this.menuPackExport = new System.Windows.Forms.ToolStripMenuItem();
             this.pnlLaunch = new System.Windows.Forms.FlowLayoutPanel();
             this.btnPlay = new System.Windows.Forms.Button();
+            this.btnOrder = new System.Windows.Forms.Button();
             this.btnPlayF4se = new System.Windows.Forms.Button();
             this.lblEmpty = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.splitMain)).BeginInit();
@@ -258,6 +269,7 @@ namespace ModTether.Forms
             this.menuSteamFolder,
             this.menuSevenZip,
             this.menuDetect,
+            this.menuNexus,
             this.menuSettingsSeparator,
             this.menuLooseFiles,
             this.menuCategoriesSeparator,
@@ -271,7 +283,9 @@ namespace ModTether.Forms
             this.menuWorkbench.Name = "menuWorkbench";
             this.menuWorkbench.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.menuTinker,
-            this.menuRigs});
+            this.menuRigs,
+            this.menuLoadOrder,
+            this.menuStrongbox});
             // 
             // menuTinker
             // 
@@ -286,6 +300,20 @@ namespace ModTether.Forms
             this.menuRigs.Name = "menuRigs";
             this.menuRigs.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.R)));
             this.menuRigs.Click += new System.EventHandler(this.menuRigs_Click);
+            // 
+            // menuLoadOrder
+            // 
+            this.menuLoadOrder.Text = "&Load order (plugins)";
+            this.menuLoadOrder.Name = "menuLoadOrder";
+            this.menuLoadOrder.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.L)));
+            this.menuLoadOrder.Click += new System.EventHandler(this.menuLoadOrder_Click);
+            // 
+            // menuStrongbox
+            // 
+            this.menuStrongbox.Text = "&Strongbox (back up and restore)";
+            this.menuStrongbox.Name = "menuStrongbox";
+            this.menuStrongbox.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.B)));
+            this.menuStrongbox.Click += new System.EventHandler(this.menuStrongbox_Click);
             // 
             // menuModFolder
             // 
@@ -310,6 +338,12 @@ namespace ModTether.Forms
             this.menuDetect.Text = "&Detect Steam and 7-Zip";
             this.menuDetect.Name = "menuDetect";
             this.menuDetect.Click += new System.EventHandler(this.menuDetect_Click);
+            // 
+            // menuNexus
+            // 
+            this.menuNexus.Text = "&Nexus Mods account...";
+            this.menuNexus.Name = "menuNexus";
+            this.menuNexus.Click += new System.EventHandler(this.menuNexus_Click);
             // 
             // menuLooseFiles
             // 
@@ -424,6 +458,7 @@ namespace ModTether.Forms
             // 
             this.splitMain.Panel1.Controls.Add(this.treeMods);
             this.splitMain.Panel1.Controls.Add(this.pnlFilter);
+            this.splitMain.Panel1.Controls.Add(this.pnlNexus);
             this.splitMain.Panel1.Controls.Add(this.btnFindInstalled);
             this.splitMain.Panel1.Padding = new System.Windows.Forms.Padding(8, 8, 0, 8);
             this.splitMain.Panel1MinSize = 220;
@@ -453,10 +488,63 @@ namespace ModTether.Forms
             this.treeMods.DrawNode += new System.Windows.Forms.DrawTreeNodeEventHandler(this.treeMods_DrawNode);
             this.treeMods.ItemDrag += new System.Windows.Forms.ItemDragEventHandler(this.treeMods_ItemDrag);
             this.treeMods.DragOver += new System.Windows.Forms.DragEventHandler(this.treeMods_DragOver);
+            this.treeMods.KeyDown += new System.Windows.Forms.KeyEventHandler(this.treeMods_KeyDown);
             this.treeMods.DragLeave += new System.EventHandler(this.treeMods_DragLeave);
             this.treeMods.DragDrop += new System.Windows.Forms.DragEventHandler(this.treeMods_DragDrop);
             this.treeMods.NodeMouseClick += new System.Windows.Forms.TreeNodeMouseClickEventHandler(this.treeMods_NodeMouseClick);
             this.treeMods.AfterSelect += new System.Windows.Forms.TreeViewEventHandler(this.treeMods_AfterSelect);
+            // 
+            // pnlNexus
+            // 
+            this.pnlNexus.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlNexus.ColumnCount = 2;
+            this.pnlNexus.RowCount = 2;
+            this.pnlNexus.Location = new System.Drawing.Point(8, 523);
+            this.pnlNexus.Padding = new System.Windows.Forms.Padding(0, 4, 0, 6);
+            this.pnlNexus.Size = new System.Drawing.Size(322, 70);
+            this.pnlNexus.TabIndex = 3;
+            this.pnlNexus.Visible = false;
+            this.pnlNexus.Name = "pnlNexus";
+            this.pnlNexus.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 42F));
+            this.pnlNexus.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 58F));
+            this.pnlNexus.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 26F));
+            this.pnlNexus.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.pnlNexus.Controls.Add(this.lblNexus, 0, 0);
+            this.pnlNexus.Controls.Add(this.btnTickAll, 0, 1);
+            this.pnlNexus.Controls.Add(this.btnNexus, 1, 1);
+            this.pnlNexus.SetColumnSpan(this.lblNexus, 2);
+            // 
+            // lblNexus
+            // 
+            this.lblNexus.AutoEllipsis = true;
+            this.lblNexus.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblNexus.Margin = new System.Windows.Forms.Padding(0);
+            this.lblNexus.TabIndex = 0;
+            this.lblNexus.Text = "Nexus Mods";
+            this.lblNexus.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblNexus.UseMnemonic = false;
+            this.lblNexus.Name = "lblNexus";
+            // 
+            // btnTickAll
+            // 
+            this.btnTickAll.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnTickAll.Margin = new System.Windows.Forms.Padding(0, 0, 6, 0);
+            this.btnTickAll.TabIndex = 1;
+            this.btnTickAll.Text = "Tick all";
+            this.btnTickAll.UseVisualStyleBackColor = true;
+            this.btnTickAll.Name = "btnTickAll";
+            this.toolTip.SetToolTip(this.btnTickAll, "Ticks or unticks every installed mod in the list that has a Nexus page");
+            this.btnTickAll.Click += new System.EventHandler(this.btnTickAll_Click);
+            // 
+            // btnNexus
+            // 
+            this.btnNexus.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnNexus.Margin = new System.Windows.Forms.Padding(0);
+            this.btnNexus.TabIndex = 2;
+            this.btnNexus.Text = "Connect";
+            this.btnNexus.UseVisualStyleBackColor = true;
+            this.btnNexus.Name = "btnNexus";
+            this.btnNexus.Click += new System.EventHandler(this.btnNexus_Click);
             // 
             // pnlFilter
             // 
@@ -493,7 +581,8 @@ namespace ModTether.Forms
                         "All mods",
                         "Installed",
                         "Not installed",
-            "Missing something"});
+            "Missing something",
+                        "Update on Nexus"});
             this.cboShow.SelectedIndexChanged += new System.EventHandler(this.FilterChanged);
             // 
             // btnFindInstalled
@@ -577,7 +666,8 @@ namespace ModTether.Forms
             // 
             this.pnlButtons.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlButtons.Location = new System.Drawing.Point(0, 66);
-            this.pnlButtons.Padding = new System.Windows.Forms.Padding(0, 6, 0, 4);
+            this.pnlButtons.AutoSize = true;
+            this.pnlButtons.Padding = new System.Windows.Forms.Padding(0, 6, 0, 8);
             this.pnlButtons.Size = new System.Drawing.Size(742, 48);
             this.pnlButtons.TabIndex = 1;
             this.pnlButtons.Name = "pnlButtons";
@@ -585,6 +675,7 @@ namespace ModTether.Forms
             this.pnlButtons.Controls.Add(this.btnUninstall);
             this.pnlButtons.Controls.Add(this.btnUpdate);
             this.pnlButtons.Controls.Add(this.lnkNexus);
+            this.pnlButtons.Controls.Add(this.lblNexusUse);
             // 
             // btnInstall
             // 
@@ -627,6 +718,16 @@ namespace ModTether.Forms
             this.lnkNexus.Text = "Open its Nexus page";
             this.lnkNexus.Name = "lnkNexus";
             this.lnkNexus.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkNexus_LinkClicked);
+            // 
+            // lblNexusUse
+            // 
+            this.lblNexusUse.AutoSize = true;
+            this.lblNexusUse.Margin = new System.Windows.Forms.Padding(14, 9, 0, 0);
+            this.lblNexusUse.TabIndex = 4;
+            this.lblNexusUse.Text = "0 Nexus requests in 24 hours";
+            this.lblNexusUse.Visible = false;
+            this.lblNexusUse.Name = "lblNexusUse";
+            this.toolTip.SetToolTip(this.lblNexusUse, "How many requests ModTether has sent to Nexus Mods in the last 24 hours. Other programs aren't counted here.");
             // 
             // tabsMod
             // 
@@ -966,6 +1067,7 @@ namespace ModTether.Forms
             this.menuNewPack,
             this.menuAddToPack,
             this.menuRemoveFromPack,
+            this.menuTickMods,
             this.menuModsSeparator,
             this.menuDeleteMods});
             this.contextMods.Name = "contextMods";
@@ -986,6 +1088,12 @@ namespace ModTether.Forms
             // 
             this.menuRemoveFromPack.Name = "menuRemoveFromPack";
             this.menuRemoveFromPack.Text = "&Remove from modpack";
+            // 
+            // menuTickMods
+            // 
+            this.menuTickMods.Name = "menuTickMods";
+            this.menuTickMods.Text = "&Tick for an update check";
+            this.menuTickMods.Click += new System.EventHandler(this.menuTickMods_Click);
             // 
             // menuModsSeparator
             // 
@@ -1361,6 +1469,7 @@ namespace ModTether.Forms
             // 
             this.pnlLaunch.Controls.Add(this.btnPlayF4se);
             this.pnlLaunch.Controls.Add(this.btnPlay);
+            this.pnlLaunch.Controls.Add(this.btnOrder);
             this.pnlLaunch.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlLaunch.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
             this.pnlLaunch.Location = new System.Drawing.Point(0, 24);
@@ -1369,6 +1478,18 @@ namespace ModTether.Forms
             this.pnlLaunch.Size = new System.Drawing.Size(1084, 54);
             this.pnlLaunch.TabIndex = 3;
             this.pnlLaunch.WrapContents = false;
+            // 
+            // btnOrder
+            // 
+            this.btnOrder.Size = new System.Drawing.Size(210, 42);
+            this.btnOrder.Margin = new System.Windows.Forms.Padding(0, 0, 16, 0);
+            this.btnOrder.Name = "btnOrder";
+            this.btnOrder.TabIndex = 2;
+            this.btnOrder.Text = "Check load order";
+            this.btnOrder.UseVisualStyleBackColor = true;
+            this.btnOrder.Visible = false;
+            this.toolTip.SetToolTip(this.btnOrder, "Opens Workbench > Load order, where you can check it and change it");
+            this.btnOrder.Click += new System.EventHandler(this.btnOrder_Click);
             // 
             // btnPlay
             // 
@@ -1465,6 +1586,7 @@ namespace ModTether.Forms
 
         private System.Windows.Forms.ToolTip toolTip;
         private System.Windows.Forms.ImageList iconsMods;
+        private System.Windows.Forms.ImageList iconsTicks;
         private System.Windows.Forms.MenuStrip menuMain;
         private System.Windows.Forms.ToolStripMenuItem menuFile;
         private System.Windows.Forms.ToolStripMenuItem menuRefresh;
@@ -1478,10 +1600,13 @@ namespace ModTether.Forms
         private System.Windows.Forms.ToolStripMenuItem menuSteamFolder;
         private System.Windows.Forms.ToolStripMenuItem menuSevenZip;
         private System.Windows.Forms.ToolStripMenuItem menuDetect;
+        private System.Windows.Forms.ToolStripMenuItem menuNexus;
         private System.Windows.Forms.ToolStripMenuItem menuLooseFiles;
         private System.Windows.Forms.ToolStripMenuItem menuTinker;
         private System.Windows.Forms.ToolStripMenuItem menuWorkbench;
         private System.Windows.Forms.ToolStripMenuItem menuRigs;
+        private System.Windows.Forms.ToolStripMenuItem menuStrongbox;
+        private System.Windows.Forms.ToolStripMenuItem menuLoadOrder;
         private System.Windows.Forms.ToolStripMenuItem menuTheme;
         private System.Windows.Forms.ToolStripMenuItem menuThemeScrapyard;
         private System.Windows.Forms.ToolStripMenuItem menuThemeBlue;
@@ -1503,6 +1628,10 @@ namespace ModTether.Forms
         private System.Windows.Forms.TextBox txtSearch;
         private ModTether.Forms.ThemedComboBox cboShow;
         private System.Windows.Forms.Button btnFindInstalled;
+        private System.Windows.Forms.TableLayoutPanel pnlNexus;
+        private System.Windows.Forms.Label lblNexus;
+        private System.Windows.Forms.Button btnNexus;
+        private System.Windows.Forms.Button btnTickAll;
         private System.Windows.Forms.Panel pnlMod;
         private System.Windows.Forms.Panel pnlHeader;
         private System.Windows.Forms.Label lblName;
@@ -1513,6 +1642,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.Button btnUninstall;
         private System.Windows.Forms.Button btnUpdate;
         private System.Windows.Forms.LinkLabel lnkNexus;
+        private System.Windows.Forms.Label lblNexusUse;
         private ModTether.Forms.ThemedTabControl tabsMod;
         private System.Windows.Forms.TabPage tabDetails;
         private System.Windows.Forms.TabPage tabFiles;
@@ -1551,6 +1681,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.ToolStripMenuItem menuRemoveFromPack;
         private System.Windows.Forms.ToolStripSeparator menuModsSeparator;
         private System.Windows.Forms.ToolStripMenuItem menuDeleteMods;
+        private System.Windows.Forms.ToolStripMenuItem menuTickMods;
         private System.Windows.Forms.ContextMenuStrip contextPack;
         private System.Windows.Forms.ToolStripMenuItem menuPackInstall;
         private System.Windows.Forms.ToolStripMenuItem menuPackUpdate;
@@ -1597,6 +1728,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.ToolStripMenuItem menuPackExport;
         private System.Windows.Forms.FlowLayoutPanel pnlLaunch;
         private System.Windows.Forms.Button btnPlay;
+        private System.Windows.Forms.Button btnOrder;
         private System.Windows.Forms.Button btnPlayF4se;
         private System.Windows.Forms.Label lblEmpty;
     }

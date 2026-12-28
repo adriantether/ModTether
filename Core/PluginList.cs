@@ -10,7 +10,7 @@ namespace ModTether.Core
     /// The game's own list of active plugins, %LOCALAPPDATA%\Fallout4\plugins.txt.
     /// A line starting with * is switched on.
     /// </summary>
-    public class PluginList
+    public class PluginList : LoadOrder.IPluginFile
     {
         private static readonly Encoding FileEncoding = Encoding.GetEncoding(28591); // Keeps every byte as it was.
         private readonly string _path;
@@ -26,7 +26,7 @@ namespace ModTether.Core
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Fallout4", "plugins.txt");
         }
 
-        private List<string> Read()
+        public List<string> ReadLines()
         {
             return File.Exists(_path)
                 ? File.ReadAllLines(_path, FileEncoding).ToList()
@@ -40,19 +40,19 @@ namespace ModTether.Core
 
         public bool IsActive(string plugin)
         {
-            return Read().Any(l => l.TrimStart().StartsWith("*") && Matches(l, plugin));
+            return ReadLines().Any(l => l.TrimStart().StartsWith("*") && Matches(l, plugin));
         }
 
         public HashSet<string> ActivePlugins()
         {
             return new HashSet<string>(
-                Read().Select(l => l.Trim()).Where(l => l.StartsWith("*")).Select(l => l.TrimStart('*')),
+                ReadLines().Select(l => l.Trim()).Where(l => l.StartsWith("*")).Select(l => l.TrimStart('*')),
                 StringComparer.OrdinalIgnoreCase);
         }
 
         public void Activate(IEnumerable<string> plugins)
         {
-            List<string> lines = Read();
+            List<string> lines = ReadLines();
             foreach (string plugin in plugins)
             {
                 int at = lines.FindIndex(l => Matches(l, plugin));
@@ -69,20 +69,21 @@ namespace ModTether.Core
                 else
                     lines.Insert(firstEsp, "*" + plugin);
             }
-            Write(lines);
+            WriteLines(lines);
         }
 
         public void Remove(IEnumerable<string> plugins)
         {
-            List<string> lines = Read();
+            List<string> lines = ReadLines();
             int before = lines.Count;
             foreach (string plugin in plugins)
                 lines.RemoveAll(l => Matches(l, plugin));
             if (lines.Count != before)
-                Write(lines);
+                WriteLines(lines);
         }
 
-        private void Write(List<string> lines)
+        /// <summary>Writes the whole list. The very first time, a copy is kept of the one from before this app.</summary>
+        public void WriteLines(List<string> lines)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_path));
             if (!File.Exists(_path))

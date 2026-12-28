@@ -29,6 +29,48 @@ namespace ModTether.Forms
             list.Images.Add(InstalledMissing, DrawWarning(size, theme.Missing, theme.Surface));
         }
 
+        /// <summary>A small padlock.</summary>
+        public static void DrawLock(Graphics g, Rectangle bounds, Color color)
+        {
+            SmoothingMode before = g.SmoothingMode;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float unit = bounds.Height / 14f;
+            using (var brush = new SolidBrush(color))
+            using (var pen = new Pen(color, 1.6f * unit))
+            {
+                g.DrawArc(pen, bounds.X + 4 * unit, bounds.Y + 1.5f * unit, 6 * unit, 8 * unit, 180, 180);
+                g.FillRectangle(brush, bounds.X + 2 * unit, bounds.Y + 6 * unit, 10 * unit, 7 * unit);
+            }
+            g.SmoothingMode = before;
+        }
+
+        /// <summary>The box beside a mod that can be checked for updates: first empty, then ticked.</summary>
+        public static void FillTicks(ImageList list, int size, Theme theme)
+        {
+            list.Images.Clear();
+            list.ColorDepth = ColorDepth.Depth32Bit;
+            list.ImageSize = new Size(size, size);
+            list.Images.Add(DrawTickBox(size, theme, false));
+            list.Images.Add(DrawTickBox(size, theme, true));
+        }
+
+        private static Bitmap DrawTickBox(int size, Theme theme, bool on)
+        {
+            var bitmap = new Bitmap(size, size);
+            using (Graphics g = Begin(bitmap))
+            using (var fill = new SolidBrush(on ? theme.Selection : theme.Surface))
+            using (var edge = new Pen(on ? theme.Selection : theme.Muted, 1.2f))
+            using (var tick = new Pen(theme.TickColor, 1.9f))
+            {
+                g.Clear(theme.Surface);
+                g.FillRectangle(fill, 1.5f, 1.5f, 12, 12);
+                g.DrawRectangle(edge, 1.5f, 1.5f, 12, 12);
+                if (on)
+                    g.DrawLines(tick, new[] { new PointF(4, 7.7f), new PointF(6.6f, 10.3f), new PointF(11.2f, 4.8f) });
+            }
+            return bitmap;
+        }
+
         /// <summary>Empty space on the right of each icon, to keep it clear of the text.</summary>
         private static int Gap(int size)
         {
