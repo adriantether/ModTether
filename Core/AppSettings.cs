@@ -1,0 +1,99 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+
+namespace ModTether.Core
+{
+    /// <summary>Everything the app remembers between runs, apart from the mods themselves. Kept in appsettings.json, next to the program.</summary>
+    public class AppSettings
+    {
+        public string ModFolder { get; set; }
+        public string SteamFolder { get; set; }
+        public string SevenZipPath { get; set; }
+        /// <summary>Where modpacks are exported to and imported from.</summary>
+        public string ModpackFolder { get; set; }
+        public string Theme { get; set; } = "Scrapyard";
+        /// <summary>The rig that was switched to last, which decides whose modpack comes out at the next switch.</summary>
+        public string Rig { get; set; }
+        /// <summary>The main window's place on the screen. A width of 0 means it hasn't been saved yet.</summary>
+        public int WindowLeft { get; set; }
+        public int WindowTop { get; set; }
+        public int WindowWidth { get; set; }
+        public int WindowHeight { get; set; }
+        public bool WindowMaximised { get; set; }
+        public int ListWidth { get; set; }
+
+        /// <summary>Null until the first run with this version.</summary>
+        public List<CategoryInfo> Categories { get; set; }
+        public bool HideEmptyCategories { get; set; }
+        /// <summary>Only read, from settings saved by earlier versions.</summary>
+        public List<string> CustomCategories { get; set; } = new List<string>();
+
+        public static string DefaultModpackFolder()
+        {
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Fallout 4 Modpacks");
+        }
+
+        /// <summary>The settings file, in the same folder as the program.</summary>
+        public static string FilePath()
+        {
+            return Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+        }
+
+        /// <summary>
+        /// Where earlier versions kept the settings, from before the app was called ModTether. Still used when Windows won't let the app write to its own folder,
+        /// which is the case under Program Files.
+        /// </summary>
+        public static string FallbackPath()
+        {
+            return Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "Fallout4ModManager", "settings.json");
+        }
+
+        /// <summary>Reads whichever file was saved last, so settings from earlier versions are carried over.</summary>
+        public static AppSettings Load()
+        {
+            string first = FilePath();
+            string second = FallbackPath();
+            // A file that isn't there counts as very old.
+            if (File.GetLastWriteTimeUtc(second) > File.GetLastWriteTimeUtc(first))
+                (first, second) = (second, first);
+            return Read(first) ?? Read(second) ?? new AppSettings();
+        }
+
+        private static AppSettings Read(string path)
+        {
+            if (!File.Exists(path))
+                return null;
+            try
+            {
+                return JsonStore.Load<AppSettings>(path);
+            }
+            catch (Exception)
+            {
+                // Not worth refusing to open for. Most likely a slip while editing it by hand, so keep a copy to put right.
+                try
+                {
+                    File.Copy(path, Path.ChangeExtension(path, ".unreadable.json"), true);
+                }
+                catch (Exception)
+                {
+                }
+                return null;
+            }
+        }
+
+        public void Save()
+        {
+            try
+            {
+                JsonStore.Save(FilePath(), this);
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException || ex is IOException)
+            {
+                JsonStore.Save(FallbackPath(), this);
+            }
+        }
+    }
+}

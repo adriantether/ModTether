@@ -1,0 +1,26 @@
+ModTether 1.0 alpha
+A mod manager for Fallout 4
+Done by Adrian Tether, 2026
+
+
+TO START
+
+1. Unzip the whole folder somewhere of your own, such as C:\Games\ModTether. Don't use Program Files.
+2. Install 7-Zip from https://www.7-zip.org if you don't have it. ModTether uses it to unpack mods.
+3. Run ModTether.exe.
+4. Choose Settings > Mod folder and pick where your downloaded mods are.
+
+You don't need to install .NET. It's in the folder already.
+
+
+GOOD TO KNOW
+
+- This is an alpha, an early version. Back up your saved games before you use it.
+- Uninstalling a mod puts back any files it replaced. The records and backups for that are in the FO4ModManager folder
+  inside your Fallout 4 folder. Don't delete it while you have mods installed.
+- Your own settings are in appsettings.json, next to ModTether.exe. When you move to a new version, copy that file across.
+- To remove ModTether, uninstall your mods in it first, then delete its folder.
+
+
+An unofficial, fan-made tool. Not connected with Bethesda or Nexus Mods.
+The fonts are Barlow and Saira Stencil One, under the SIL Open Font License. Their licences are in the Fonts folder.

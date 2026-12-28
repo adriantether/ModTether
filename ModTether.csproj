@@ -1,0 +1,178 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <!-- Lets the app also run on a PC that only has a newer .NET (10 and up). -->
+    <RollForward>Major</RollForward>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <RootNamespace>ModTether</RootNamespace>
+    <AssemblyName>ModTether</AssemblyName>
+    <Version>1.0.0-alpha</Version>
+    <Authors>Adrian Tether</Authors>
+    <Product>ModTether</Product>
+    <AssemblyTitle>ModTether</AssemblyTitle>
+    <Description>A mod manager for Fallout 4</Description>
+    <ApplicationIcon>ModTether.ico</ApplicationIcon>
+    <!-- Published copies go in the Release folder, which mustn't be taken for part of the project. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);Release\**</DefaultItemExcludes>
+    <!-- Leaves out the .NET libraries' translations, as the app is in English. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Copyright>Adrian Tether 2026</Copyright>
+  </PropertyGroup>
+
+  <!-- The icon, for the windows. Read me.txt is for players, and goes with a published copy. -->
+  <ItemGroup>
+    <EmbeddedResource Include="ModTether.ico" LogicalName="ModTether.ico" />
+    <None Update="Read me.txt">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+
+  <!-- The app's own fonts, copied next to the program. -->
+  <ItemGroup>
+    <None Update="Fonts\*.*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <!-- Tells Visual Studio which files are forms, and keeps each form's files together. -->
+  <ItemGroup>
+    <Compile Update="Forms\MainForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\MainForm.Designer.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\MainForm.resx">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\MainForm.Modpacks.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\MainForm.Launch.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\MainForm.Sharing.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\MainForm.Organise.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\MainForm.Categories.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\MainForm.Tinker.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\MainForm.Rigs.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\TinkerForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\TinkerForm.Designer.cs">
+      <DependentUpon>TinkerForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\TinkerForm.resx">
+      <DependentUpon>TinkerForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\RigsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\RigsForm.Designer.cs">
+      <DependentUpon>RigsForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\RigsForm.resx">
+      <DependentUpon>RigsForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\RigCard.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Forms\SettingRows.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Forms\PcCard.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Forms\ThemedComboBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Forms\ThemedCheckBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Forms\SettingSlider.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Forms\CategoriesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\CategoriesForm.Designer.cs">
+      <DependentUpon>CategoriesForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\CategoriesForm.resx">
+      <DependentUpon>CategoriesForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\CategoryNameForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\CategoryNameForm.Designer.cs">
+      <DependentUpon>CategoryNameForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\CategoryNameForm.resx">
+      <DependentUpon>CategoryNameForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\CategoryCards.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Update="Forms\AboutForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\AboutForm.Designer.cs">
+      <DependentUpon>AboutForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\AboutForm.resx">
+      <DependentUpon>AboutForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\ThemedMessage.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\ThemedMessage.Designer.cs">
+      <DependentUpon>ThemedMessage.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\ThemedMessage.resx">
+      <DependentUpon>ThemedMessage.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\ModpackForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\ModpackForm.Designer.cs">
+      <DependentUpon>ModpackForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\ModpackForm.resx">
+      <DependentUpon>ModpackForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\InstallOptionsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\InstallOptionsForm.Designer.cs">
+      <DependentUpon>InstallOptionsForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\InstallOptionsForm.resx">
+      <DependentUpon>InstallOptionsForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\ThemedTabControl.cs">
+      <SubType>Component</SubType>
+    </Compile>
+  </ItemGroup>
+
+</Project>

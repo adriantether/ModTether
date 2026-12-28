@@ -1,0 +1,19 @@
+# What Visual Studio makes
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Published copies for players. Put these on the Releases page instead.
+Release/
+
+# Your own settings, which have your folder names in them
+appsettings.json
+appsettings.unreadable.json
+
+# Downloads and exports
+*.zip
+*.7z
+*.rar
+*.f4setup.json
