@@ -22,6 +22,7 @@ namespace ModTether.Forms
         private readonly SetupLibrary _library = new SetupLibrary(SettingsSetup.DefaultFolder());
         private readonly PcInfo _pc;
         private readonly GameConfig _config;
+        private readonly SettingsHistory _history;
         private Theme _theme;
         private SettingsSetup _current; // The rig in use, or null.
         private SettingsSetup _menuFor; // The rig whose menu is open.
@@ -33,6 +34,7 @@ namespace ModTether.Forms
             _host = host;
             _theme = theme;
             _config = new GameConfig(GameConfig.DefaultFolder());
+            _history = new SettingsHistory(_config);
             _pc = PcInfo.Read();
             InitializeComponent();
             AppFonts.ApplyTo(this);
@@ -264,15 +266,17 @@ namespace ModTether.Forms
 
             if (!Attempt("The game could not be switched to " + name + ".", () =>
             {
-                if (setup == null)
-                {
-                    _config.RestoreOriginal();
-                    return;
-                }
                 _config.Reload(); // Whatever is in the files this moment, so nothing another program wrote is lost.
-                setup.ApplyTo(_config, withResolution);
-                if (_config.IsChanged)
-                    _config.Save();
+                Dictionary<GameSetting, string[]> before = SettingsHistory.Snapshot(_config);
+                if (setup == null)
+                    _config.RestoreOriginal();
+                else
+                {
+                    setup.ApplyTo(_config, withResolution);
+                    if (_config.IsChanged)
+                        _config.Save();
+                }
+                _history.Record(before, _config, ChangeSource.Rig, name);
             }))
             {
                 Attempt("The game's settings could not be read.", _config.Reload);
@@ -384,7 +388,12 @@ namespace ModTether.Forms
                 || !Ask("Put the game's settings back to how they were just before " + last.Value.ToString("d MMMM, HH:mm:ss") + "?"
                     + (_current != null && _current.FindPack(_host.Packs) != null ? Lines + "Only the settings go back. Your mods stay as they are." : "")))
                 return;
-            Attempt("The files could not be put back.", _config.UndoLastSave);
+            Attempt("The files could not be put back.", () =>
+            {
+                Dictionary<GameSetting, string[]> before = SettingsHistory.Snapshot(_config);
+                _config.UndoLastSave();
+                _history.Record(before, _config, ChangeSource.Undo);
+            });
             ShowRigs();
         }
 

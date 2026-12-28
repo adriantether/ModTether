@@ -30,6 +30,7 @@ namespace ModTether.Forms
             _theme = theme;
             _config = new GameConfig(GameConfig.DefaultFolder());
             _library = new SetupLibrary(SettingsSetup.DefaultFolder());
+            _history = new SettingsHistory(_config);
             _pc = PcInfo.Read();
             InitializeComponent();
             AppFonts.ApplyTo(this);
@@ -125,6 +126,7 @@ namespace ModTether.Forms
                 page.ShowValues();
             ShowText();
             FillSetups();
+            ShowHistory();
             ShowState();
         }
 
@@ -198,8 +200,11 @@ namespace ModTether.Forms
 
         private void UseQuality(int level)
         {
-            foreach (GameSetting setting in GameSettings.All.Where(s => s.Quality != null))
-                Put(setting, setting.ValuesFor(level));
+            FillIn(ChangeSource.Quality, GameSettings.QualityNames[level], () =>
+            {
+                foreach (GameSetting setting in GameSettings.All.Where(s => s.Quality != null))
+                    Put(setting, setting.ValuesFor(level));
+            });
             ShowEverything();
         }
 
@@ -249,8 +254,12 @@ namespace ModTether.Forms
                 if (others.Length > 0 && !Ask(string.Join(" and ", others) + " has been changed by the game or another program since you opened this."
                     + Lines + "Save yours over it? The other changes will be lost, but Undo last save can bring them back."))
                     return;
+                Dictionary<GameSetting, string[]> before = SettingsHistory.Snapshot(_config);
+                Dictionary<GameSetting, (ChangeSource, string)> sources = GameSettings.All.ToDictionary(s => s, SourceOf);
                 _config.Save();
                 saved = true;
+                _history.Record(before, _config, s => sources[s]);
+                _filledIn.Clear();
             });
             ShowEverything();
             return saved;
@@ -265,6 +274,7 @@ namespace ModTether.Forms
         private void Forget()
         {
             _textEdited = false;
+            _filledIn.Clear();
             Attempt("The game's settings could not be read.", _config.Reload);
             ShowEverything();
         }
@@ -276,7 +286,7 @@ namespace ModTether.Forms
                 || !Ask("Put all three files back to how they were just before " + last.Value.ToString("d MMMM, HH:mm:ss") + "?" + LoseChanges()))
                 return;
             _textEdited = false;
-            Attempt("The files could not be put back.", _config.UndoLastSave);
+            Attempt("The files could not be put back.", () => Remember(ChangeSource.Undo, null, _config.UndoLastSave));
             ShowEverything();
         }
 
@@ -360,6 +370,11 @@ namespace ModTether.Forms
                 ShowText(); // The other pages may have changed the file.
             else if (tabsSettings.SelectedTab == tabSetups)
                 listSetups.Invalidate(true); // Its headings, if the theme changed while it was out of sight.
+            else if (tabsSettings.SelectedTab == tabHistory)
+            {
+                listMost.Invalidate(true);
+                listRecent.Invalidate(true);
+            }
         }
 
         // ---------------------------------------------------------------- setups
@@ -422,7 +437,7 @@ namespace ModTether.Forms
                 + Lines + "This happens straight away. Undo last save can bring back what you have now."))
                 return;
             _textEdited = false;
-            Attempt("The files could not be put back.", _config.RestoreOriginal);
+            Attempt("The files could not be put back.", () => Remember(ChangeSource.Rig, SettingsSetup.OriginalName, _config.RestoreOriginal));
             ShowEverything();
         }
 
@@ -441,7 +456,7 @@ namespace ModTether.Forms
                     return;
                 withScreen = answer == DialogResult.Yes;
             }
-            setup.ApplyTo(_config, withScreen);
+            FillIn(ChangeSource.Rig, setup.Name, () => setup.ApplyTo(_config, withScreen));
             ShowEverything();
             Tell(HasChanges ? setup.Name + " is ready. Look it over on the other pages, then press Save to use it in the game."
                 : "Your settings are already the same as " + setup.Name + ".");
@@ -551,10 +566,11 @@ namespace ModTether.Forms
             lblFolder.ForeColor = theme.HeaderText;
             AppFonts.SetHeading(lblTitle, 16);
             cardPc.UseTheme(theme);
-            lblSetups.ForeColor = lblFile.ForeColor = theme.Muted;
+            lblSetups.ForeColor = lblFile.ForeColor = lblMost.ForeColor = lblRecent.ForeColor = theme.Muted;
             lblNotice.BackColor = theme.NoticeBack;
             lblNotice.ForeColor = theme.NoticeText;
             FillSetups();
+            ShowHistory();
         }
 
         private void pnlHeader_Paint(object sender, PaintEventArgs e)

@@ -67,6 +67,22 @@ namespace ModTether.Core
                 : new[] { Quality[level] };
         }
 
+        /// <summary>Values from the files the way they look on screen, such as High, On or 85.</summary>
+        public string Describe(string[] values)
+        {
+            if (IsResolution)
+                return values[0] + " x " + values[1];
+            if (Kind == SettingKind.Tick)
+                return GameConfig.SameValue(values[0], Off) ? "Off" : "On";
+            if (Kind == SettingKind.Choice)
+                return Choices.FirstOrDefault(c => !c.Values.Where((v, i) => !GameConfig.SameValue(v, values[i])).Any())?.Text ?? "Your own";
+            double[] numbers = values.Select(v => GameConfig.TryNumber(v, out double number) ? number : 0).ToArray();
+            if (Kind == SettingKind.Slider)
+                return Math.Round(numbers[0] * Scale, 2).ToString("0.##", CultureInfo.CurrentCulture);
+            // A colour. Some go from 0 to 255 in the files, others from 0 to 1.
+            return string.Join(", ", numbers.Select((n, i) => Math.Round(Keys[i].Name.StartsWith("f", StringComparison.Ordinal) ? n * 255 : n)));
+        }
+
         /// <summary>A slider's position as the text for the file, written the way the game does it.</summary>
         public string ToFile(double shown)
         {

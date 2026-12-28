@@ -40,6 +40,7 @@ namespace ModTether.Forms
             lblEmpty.Resize += (sender, e) => lblEmpty.Invalidate();
             LoadCategories();
             _modPages = new[] { tabDetails, tabFiles, tabConflicts, tabLog };
+            LoadThemes();
             UseTheme(Theme.Find(_settings.Theme));
             ShowPages(_modPages);
         }
@@ -105,7 +106,13 @@ namespace ModTether.Forms
 
         private void menuTheme_Click(object sender, EventArgs e)
         {
-            UseTheme(sender == menuThemeScrapyard ? Theme.Scrapyard : sender == menuThemeBlue ? Theme.Blue : sender == menuThemeDark ? Theme.Dark : Theme.Light);
+            ChooseTheme(sender == menuThemeScrapyard ? Theme.Scrapyard : sender == menuThemeBlue ? Theme.Blue : sender == menuThemeDark ? Theme.Dark : Theme.Light);
+        }
+
+        /// <summary>Changes the theme and remembers it for next time.</summary>
+        private void ChooseTheme(Theme theme)
+        {
+            UseTheme(theme);
             _settings.Theme = _theme.Name;
             SaveSettings();
         }
@@ -141,6 +148,7 @@ namespace ModTether.Forms
             menuThemeBlue.Checked = theme == Theme.Blue;
             menuThemeLight.Checked = theme == Theme.Light;
             menuThemeDark.Checked = theme == Theme.Dark;
+            MarkImportedTheme();
             ResumeLayout();
             FillTree();
             Invalidate(true);

@@ -52,6 +52,24 @@ namespace ModTether.Forms
             this.rowsDistance = new ModTether.Forms.SettingRows();
             this.tabGame = new System.Windows.Forms.TabPage();
             this.rowsGame = new ModTether.Forms.SettingRows();
+            this.tabHistory = new System.Windows.Forms.TabPage();
+            this.tableHistory = new System.Windows.Forms.TableLayoutPanel();
+            this.lblMost = new System.Windows.Forms.Label();
+            this.listMost = new System.Windows.Forms.ListView();
+            this.colMostSetting = new System.Windows.Forms.ColumnHeader();
+            this.colMostTimes = new System.Windows.Forms.ColumnHeader();
+            this.colMostBack = new System.Windows.Forms.ColumnHeader();
+            this.colMostLast = new System.Windows.Forms.ColumnHeader();
+            this.lblRecent = new System.Windows.Forms.Label();
+            this.listRecent = new System.Windows.Forms.ListView();
+            this.colRecentWhen = new System.Windows.Forms.ColumnHeader();
+            this.colRecentSetting = new System.Windows.Forms.ColumnHeader();
+            this.colRecentFrom = new System.Windows.Forms.ColumnHeader();
+            this.colRecentTo = new System.Windows.Forms.ColumnHeader();
+            this.colRecentBy = new System.Windows.Forms.ColumnHeader();
+            this.pnlHistoryButtons = new System.Windows.Forms.FlowLayoutPanel();
+            this.btnPutBack = new System.Windows.Forms.Button();
+            this.btnClearHistory = new System.Windows.Forms.Button();
             this.tabSetups = new System.Windows.Forms.TabPage();
             this.tabText = new System.Windows.Forms.TabPage();
             this.lblSetups = new System.Windows.Forms.Label();
@@ -77,6 +95,9 @@ namespace ModTether.Forms
             this.tabQuality.SuspendLayout();
             this.tabDistance.SuspendLayout();
             this.tabGame.SuspendLayout();
+            this.tabHistory.SuspendLayout();
+            this.tableHistory.SuspendLayout();
+            this.pnlHistoryButtons.SuspendLayout();
             this.tabSetups.SuspendLayout();
             this.tabText.SuspendLayout();
             this.pnlSetupButtons.SuspendLayout();
@@ -237,6 +258,7 @@ namespace ModTether.Forms
             this.tabsSettings.Controls.Add(this.tabQuality);
             this.tabsSettings.Controls.Add(this.tabDistance);
             this.tabsSettings.Controls.Add(this.tabGame);
+            this.tabsSettings.Controls.Add(this.tabHistory);
             this.tabsSettings.Controls.Add(this.tabSetups);
             this.tabsSettings.Controls.Add(this.tabText);
             this.tabsSettings.Selecting += new System.Windows.Forms.TabControlCancelEventHandler(this.tabsSettings_Selecting);
@@ -327,12 +349,194 @@ namespace ModTether.Forms
             this.rowsGame.Edited += new System.EventHandler(this.rows_Edited);
             this.rowsGame.Name = "rowsGame";
             // 
+            // tabHistory
+            // 
+            this.tabHistory.Location = new System.Drawing.Point(4, 24);
+            this.tabHistory.Padding = new System.Windows.Forms.Padding(8, 8, 8, 8);
+            this.tabHistory.Size = new System.Drawing.Size(734, 413);
+            this.tabHistory.TabIndex = 4;
+            this.tabHistory.Text = "History";
+            this.tabHistory.UseVisualStyleBackColor = true;
+            this.tabHistory.Controls.Add(this.tableHistory);
+            this.tabHistory.Name = "tabHistory";
+            // 
+            // tableHistory
+            // 
+            this.tableHistory.ColumnCount = 1;
+            this.tableHistory.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tableHistory.Controls.Add(this.lblMost, 0, 0);
+            this.tableHistory.Controls.Add(this.listMost, 0, 1);
+            this.tableHistory.Controls.Add(this.lblRecent, 0, 2);
+            this.tableHistory.Controls.Add(this.listRecent, 0, 3);
+            this.tableHistory.Controls.Add(this.pnlHistoryButtons, 0, 4);
+            this.tableHistory.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tableHistory.Location = new System.Drawing.Point(8, 8);
+            this.tableHistory.RowCount = 5;
+            this.tableHistory.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.tableHistory.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 42F));
+            this.tableHistory.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.tableHistory.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 58F));
+            this.tableHistory.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.tableHistory.Size = new System.Drawing.Size(718, 397);
+            this.tableHistory.TabIndex = 0;
+            this.tableHistory.Name = "tableHistory";
+            // 
+            // lblMost
+            // 
+            this.lblMost.AutoSize = true;
+            this.lblMost.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblMost.Margin = new System.Windows.Forms.Padding(0);
+            this.lblMost.Padding = new System.Windows.Forms.Padding(0, 0, 0, 6);
+            this.lblMost.TabIndex = 0;
+            this.lblMost.Text = "The settings you change the most. Rigs and quality sets don't count.";
+            this.lblMost.Name = "lblMost";
+            // 
+            // listMost
+            // 
+            this.listMost.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.listMost.FullRowSelect = true;
+            this.listMost.HeaderStyle = System.Windows.Forms.ColumnHeaderStyle.Nonclickable;
+            this.listMost.HideSelection = false;
+            this.listMost.Margin = new System.Windows.Forms.Padding(0);
+            this.listMost.MultiSelect = false;
+            this.listMost.OwnerDraw = true;
+            this.listMost.ShowItemToolTips = true;
+            this.listMost.Size = new System.Drawing.Size(718, 140);
+            this.listMost.TabIndex = 1;
+            this.listMost.UseCompatibleStateImageBehavior = false;
+            this.listMost.View = System.Windows.Forms.View.Details;
+            this.listMost.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
+            this.colMostSetting,
+            this.colMostTimes,
+            this.colMostBack,
+            this.colMostLast});
+            this.listMost.DrawColumnHeader += new System.Windows.Forms.DrawListViewColumnHeaderEventHandler(this.listSetups_DrawColumnHeader);
+            this.listMost.DrawSubItem += new System.Windows.Forms.DrawListViewSubItemEventHandler(this.listMost_DrawSubItem);
+            this.listMost.Resize += new System.EventHandler(this.listMost_Resize);
+            this.listMost.Name = "listMost";
+            // 
+            // colMostSetting
+            // 
+            this.colMostSetting.Text = "Setting";
+            this.colMostSetting.Width = 170;
+            // 
+            // colMostTimes
+            // 
+            this.colMostTimes.Text = "Times changed";
+            this.colMostTimes.Width = 150;
+            // 
+            // colMostBack
+            // 
+            this.colMostBack.Text = "Put back";
+            this.colMostBack.Width = 80;
+            // 
+            // colMostLast
+            // 
+            this.colMostLast.Text = "Last change";
+            this.colMostLast.Width = 300;
+            // 
+            // lblRecent
+            // 
+            this.lblRecent.AutoSize = true;
+            this.lblRecent.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblRecent.Margin = new System.Windows.Forms.Padding(0);
+            this.lblRecent.Padding = new System.Windows.Forms.Padding(0, 10, 0, 6);
+            this.lblRecent.TabIndex = 2;
+            this.lblRecent.Text = "What changed at each save, newest first.";
+            this.lblRecent.Name = "lblRecent";
+            // 
+            // listRecent
+            // 
+            this.listRecent.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.listRecent.FullRowSelect = true;
+            this.listRecent.HeaderStyle = System.Windows.Forms.ColumnHeaderStyle.Nonclickable;
+            this.listRecent.HideSelection = false;
+            this.listRecent.Margin = new System.Windows.Forms.Padding(0);
+            this.listRecent.MultiSelect = false;
+            this.listRecent.OwnerDraw = true;
+            this.listRecent.ShowItemToolTips = true;
+            this.listRecent.Size = new System.Drawing.Size(718, 140);
+            this.listRecent.TabIndex = 3;
+            this.listRecent.UseCompatibleStateImageBehavior = false;
+            this.listRecent.View = System.Windows.Forms.View.Details;
+            this.listRecent.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
+            this.colRecentWhen,
+            this.colRecentSetting,
+            this.colRecentFrom,
+            this.colRecentTo,
+            this.colRecentBy});
+            this.listRecent.DrawColumnHeader += new System.Windows.Forms.DrawListViewColumnHeaderEventHandler(this.listSetups_DrawColumnHeader);
+            this.listRecent.DrawSubItem += new System.Windows.Forms.DrawListViewSubItemEventHandler(this.listSetups_DrawSubItem);
+            this.listRecent.SelectedIndexChanged += new System.EventHandler(this.listRecent_SelectedIndexChanged);
+            this.listRecent.DoubleClick += new System.EventHandler(this.btnPutBack_Click);
+            this.listRecent.Resize += new System.EventHandler(this.listRecent_Resize);
+            this.listRecent.Name = "listRecent";
+            // 
+            // colRecentWhen
+            // 
+            this.colRecentWhen.Text = "When";
+            this.colRecentWhen.Width = 105;
+            // 
+            // colRecentSetting
+            // 
+            this.colRecentSetting.Text = "Setting";
+            this.colRecentSetting.Width = 170;
+            // 
+            // colRecentFrom
+            // 
+            this.colRecentFrom.Text = "From";
+            this.colRecentFrom.Width = 130;
+            // 
+            // colRecentTo
+            // 
+            this.colRecentTo.Text = "To";
+            this.colRecentTo.Width = 130;
+            // 
+            // colRecentBy
+            // 
+            this.colRecentBy.Text = "Changed by";
+            this.colRecentBy.Width = 165;
+            // 
+            // pnlHistoryButtons
+            // 
+            this.pnlHistoryButtons.AutoSize = true;
+            this.pnlHistoryButtons.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlHistoryButtons.Margin = new System.Windows.Forms.Padding(0);
+            this.pnlHistoryButtons.Padding = new System.Windows.Forms.Padding(0, 8, 0, 0);
+            this.pnlHistoryButtons.Size = new System.Drawing.Size(718, 44);
+            this.pnlHistoryButtons.TabIndex = 4;
+            this.pnlHistoryButtons.Controls.Add(this.btnPutBack);
+            this.pnlHistoryButtons.Controls.Add(this.btnClearHistory);
+            this.pnlHistoryButtons.Name = "pnlHistoryButtons";
+            // 
+            // btnPutBack
+            // 
+            this.btnPutBack.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
+            this.btnPutBack.Size = new System.Drawing.Size(140, 32);
+            this.btnPutBack.TabIndex = 0;
+            this.btnPutBack.Text = "Put this one back";
+            this.btnPutBack.UseVisualStyleBackColor = true;
+            this.btnPutBack.Click += new System.EventHandler(this.btnPutBack_Click);
+            this.btnPutBack.Name = "btnPutBack";
+            this.toolTip.SetToolTip(this.btnPutBack, "Gives the setting picked above the value it had before that change");
+            // 
+            // btnClearHistory
+            // 
+            this.btnClearHistory.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
+            this.btnClearHistory.Size = new System.Drawing.Size(130, 32);
+            this.btnClearHistory.TabIndex = 1;
+            this.btnClearHistory.Text = "Clear history...";
+            this.btnClearHistory.UseVisualStyleBackColor = true;
+            this.btnClearHistory.Click += new System.EventHandler(this.btnClearHistory_Click);
+            this.btnClearHistory.Name = "btnClearHistory";
+            this.toolTip.SetToolTip(this.btnClearHistory, "Forgets everything on this page. The settings stay as they are");
+            // 
             // tabSetups
             // 
             this.tabSetups.Location = new System.Drawing.Point(4, 24);
             this.tabSetups.Padding = new System.Windows.Forms.Padding(8, 8, 8, 8);
             this.tabSetups.Size = new System.Drawing.Size(734, 413);
-            this.tabSetups.TabIndex = 4;
+            this.tabSetups.TabIndex = 5;
             this.tabSetups.Text = "Saved setups";
             this.tabSetups.UseVisualStyleBackColor = true;
             this.tabSetups.Controls.Add(this.listSetups);
@@ -345,7 +549,7 @@ namespace ModTether.Forms
             this.tabText.Location = new System.Drawing.Point(4, 24);
             this.tabText.Padding = new System.Windows.Forms.Padding(8, 8, 8, 8);
             this.tabText.Size = new System.Drawing.Size(734, 413);
-            this.tabText.TabIndex = 5;
+            this.tabText.TabIndex = 6;
             this.tabText.Text = "Text files";
             this.tabText.UseVisualStyleBackColor = true;
             this.tabText.Controls.Add(this.txtFile);
@@ -541,6 +745,12 @@ namespace ModTether.Forms
             this.tabDistance.PerformLayout();
             this.tabGame.ResumeLayout(false);
             this.tabGame.PerformLayout();
+            this.pnlHistoryButtons.ResumeLayout(false);
+            this.pnlHistoryButtons.PerformLayout();
+            this.tableHistory.ResumeLayout(false);
+            this.tableHistory.PerformLayout();
+            this.tabHistory.ResumeLayout(false);
+            this.tabHistory.PerformLayout();
             this.tabSetups.ResumeLayout(false);
             this.tabSetups.PerformLayout();
             this.tabText.ResumeLayout(false);
@@ -578,6 +788,24 @@ namespace ModTether.Forms
         private ModTether.Forms.SettingRows rowsDistance;
         private System.Windows.Forms.TabPage tabGame;
         private ModTether.Forms.SettingRows rowsGame;
+        private System.Windows.Forms.TabPage tabHistory;
+        private System.Windows.Forms.TableLayoutPanel tableHistory;
+        private System.Windows.Forms.Label lblMost;
+        private System.Windows.Forms.ListView listMost;
+        private System.Windows.Forms.ColumnHeader colMostSetting;
+        private System.Windows.Forms.ColumnHeader colMostTimes;
+        private System.Windows.Forms.ColumnHeader colMostBack;
+        private System.Windows.Forms.ColumnHeader colMostLast;
+        private System.Windows.Forms.Label lblRecent;
+        private System.Windows.Forms.ListView listRecent;
+        private System.Windows.Forms.ColumnHeader colRecentWhen;
+        private System.Windows.Forms.ColumnHeader colRecentSetting;
+        private System.Windows.Forms.ColumnHeader colRecentFrom;
+        private System.Windows.Forms.ColumnHeader colRecentTo;
+        private System.Windows.Forms.ColumnHeader colRecentBy;
+        private System.Windows.Forms.FlowLayoutPanel pnlHistoryButtons;
+        private System.Windows.Forms.Button btnPutBack;
+        private System.Windows.Forms.Button btnClearHistory;
         private System.Windows.Forms.TabPage tabSetups;
         private System.Windows.Forms.TabPage tabText;
         private System.Windows.Forms.Label lblSetups;

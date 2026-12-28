@@ -13,12 +13,19 @@ namespace ModTether.Forms
         public string Name;
         public bool IsDark;
         public bool HasRivets;
+        /// <summary>True for one that was imported, and so can be removed again.</summary>
+        public bool IsImported;
         /// <summary>The menu and status bars, and the page behind a tab. Left empty, they are the same as Window.</summary>
         public Color Bar, Panel;
         /// <summary>The faint plates and cogs in empty areas of the Scrapyard theme.</summary>
         public Color Plate;
         /// <summary>The names of settings in Tinker, and the ones that have been changed. Left empty, they are Text and Waiting.</summary>
         public Color SettingName, Changed;
+        /// <summary>
+        /// For imported themes, where the menu bar and buttons can be quite different from the rest. Left empty, the text is Text, a
+        /// button under the mouse is Hover, one held down is Border, and the column headings are ButtonBack.
+        /// </summary>
+        public Color BarText, ButtonText, ButtonHover, ButtonPressed, ListHeading;
         public Color Window, Text, Muted, Surface, ButtonBack, Border, Hover, Link;
         public Color Header, HeaderTitle, HeaderText;
         public Color Selection, SelectionText;
@@ -78,14 +85,38 @@ namespace ModTether.Forms
 
         public static readonly Theme[] All = { Scrapyard, Blue, Light, Dark };
 
+        /// <summary>The ones that were imported, by name.</summary>
+        public static List<Theme> Imported = new List<Theme>();
+
         public static Theme Find(string name)
         {
-            return All.FirstOrDefault(t => t.Name == name) ?? Scrapyard;
+            return All.Concat(Imported).FirstOrDefault(t => t.Name == name) ?? Scrapyard;
         }
 
         internal Color BarColor
         {
             get { return Bar.IsEmpty ? Window : Bar; }
+        }
+
+        internal Color BarTextColor
+        {
+            get { return BarText.IsEmpty ? Text : BarText; }
+        }
+
+        internal Color ButtonTextColor
+        {
+            get { return ButtonText.IsEmpty ? Text : ButtonText; }
+        }
+
+        internal Color ButtonHoverColor
+        {
+            get { return ButtonHover.IsEmpty ? Hover : ButtonHover; }
+        }
+
+        /// <summary>The tick in a box filled with Selection.</summary>
+        internal Color TickColor
+        {
+            get { return IsDark && !IsImported ? Text : SelectionText; }
         }
 
         internal Color SettingNameColor
@@ -125,9 +156,10 @@ namespace ModTether.Forms
                 button.UseVisualStyleBackColor = false;
                 button.FlatStyle = FlatStyle.Flat;
                 button.BackColor = ButtonBack;
+                button.ForeColor = ButtonTextColor;
                 button.FlatAppearance.BorderColor = Border;
-                button.FlatAppearance.MouseOverBackColor = Hover;
-                button.FlatAppearance.MouseDownBackColor = Border;
+                button.FlatAppearance.MouseOverBackColor = ButtonHoverColor;
+                button.FlatAppearance.MouseDownBackColor = ButtonPressed.IsEmpty ? Border : ButtonPressed;
             }
             else if (control is TextBox box)
             {
@@ -359,7 +391,7 @@ namespace ModTether.Forms
         /// <summary>Draws a list's column headings, which otherwise stay light in the dark theme.</summary>
         public void DrawHeading(DrawListViewColumnHeaderEventArgs e)
         {
-            using (var back = new SolidBrush(ButtonBack))
+            using (var back = new SolidBrush(ListHeading.IsEmpty ? ButtonBack : ListHeading))
                 e.Graphics.FillRectangle(back, e.Bounds);
             using (var line = new Pen(Border))
                 e.Graphics.DrawLine(line, e.Bounds.Left, e.Bounds.Bottom - 1, e.Bounds.Right, e.Bounds.Bottom - 1);
@@ -392,12 +424,28 @@ namespace ModTether.Forms
 
             protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
             {
-                bool open = e.Item is ToolStripMenuItem menu && !e.Item.IsOnDropDown && menu.DropDown.Visible;
-                bool lit = e.Item.Enabled && (e.Item.Selected || e.Item.Pressed || open);
-                if (!lit)
+                if (!IsLit(e.Item))
                     return;
-                using (var back = new SolidBrush(open ? _theme.Surface : _theme.Hover))
+                using (var back = new SolidBrush(IsOpen(e.Item) ? _theme.Surface : _theme.Hover))
                     e.Graphics.FillRectangle(back, new Rectangle(Point.Empty, e.Item.Size));
+            }
+
+            protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+            {
+                // On the menu bar itself, which can have its own text colour. An open or lit item has the menus' colours.
+                if (e.Item.Enabled && !e.Item.IsOnDropDown && !IsLit(e.Item))
+                    e.TextColor = _theme.BarTextColor;
+                base.OnRenderItemText(e);
+            }
+
+            private static bool IsOpen(ToolStripItem item)
+            {
+                return item is ToolStripMenuItem menu && !item.IsOnDropDown && menu.DropDown.Visible;
+            }
+
+            private static bool IsLit(ToolStripItem item)
+            {
+                return item is ToolStripMenuItem && item.Enabled && (item.Selected || item.Pressed || IsOpen(item));
             }
 
             protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)

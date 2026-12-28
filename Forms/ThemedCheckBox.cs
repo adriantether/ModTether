@@ -96,7 +96,7 @@ namespace ModTether.Forms
             }
             if (on)
             {
-                Color colour = !control.Enabled ? theme.Muted : theme.IsDark ? theme.Text : theme.SelectionText;
+                Color colour = !control.Enabled ? theme.Muted : theme.TickColor;
                 if (round)
                 {
                     using (var dot = new SolidBrush(colour))

@@ -19,8 +19,11 @@ GOOD TO KNOW
 - Uninstalling a mod puts back any files it replaced. The records and backups for that are in the FO4ModManager folder
   inside your Fallout 4 folder. Don't delete it while you have mods installed.
 - Your own settings are in appsettings.json, next to ModTether.exe. When you move to a new version, copy that file across.
+- Theme > Import theme adds a theme made by someone else. Those are kept in the Themes folder, so copy that across too.
 - To remove ModTether, uninstall your mods in it first, then delete its folder.
 
 
 An unofficial, fan-made tool. Not connected with Bethesda or Nexus Mods.
+ModTether is free, and so is its code: https://github.com/adriantether/ModTether
+Use it as you like, as long as you keep Adrian Tether's name and the licence with it. See LICENSE.txt.
 The fonts are Barlow and Saira Stencil One, under the SIL Open Font License. Their licences are in the Fonts folder.

@@ -86,7 +86,7 @@ namespace ModTether.Core
             get { return Files.Any(f => f.ChangedOutside()); }
         }
 
-        private string BackupFolder
+        internal string BackupFolder
         {
             get { return Path.Combine(Folder, "FO4ModManager backups"); }
         }

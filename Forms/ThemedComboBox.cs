@@ -52,7 +52,7 @@ namespace ModTether.Forms
 
             using (var back = new SolidBrush(theme.Surface))
                 g.FillRectangle(back, ClientRectangle);
-            using (var plate = new SolidBrush(lit ? theme.Hover : theme.ButtonBack))
+            using (var plate = new SolidBrush(lit ? theme.ButtonHoverColor : theme.ButtonBack))
                 g.FillRectangle(plate, button);
             using (var edge = new Pen(Enabled && (Focused || DroppedDown) ? theme.Link : theme.Border))
             {
@@ -63,7 +63,7 @@ namespace ModTether.Forms
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float size = Height / 7f;
             float x = button.Left + button.Width / 2f, y = Height / 2f;
-            Color arrowColour = !Enabled ? theme.Muted : theme.HasRivets ? theme.HeaderTitle : theme.Text;
+            Color arrowColour = !Enabled ? theme.Muted : theme.HasRivets ? theme.HeaderTitle : theme.ButtonTextColor;
             using (var arrow = new SolidBrush(arrowColour))
                 g.FillPolygon(arrow, new[] { new PointF(x - size, y - size * 0.5f), new PointF(x + size, y - size * 0.5f), new PointF(x, y + size * 0.7f) });
 

@@ -52,7 +52,7 @@ The app's own settings are in `appsettings.json`, in the same folder as `ModTeth
 
 - Close the app before editing the file by hand, as it saves over the file. If the app can't read it, it keeps a copy as `appsettings.unreadable.json` and starts with fresh settings.
 - Settings from earlier versions, in `%APPDATA%\Fallout4ModManager\settings.json`, are carried over the first time. That file is also used if Windows won't let the app write to its own folder, such as under Program Files.
-- When you move the app to a new folder, or to a new version, take `appsettings.json` with you.
+- When you move the app to a new folder, or to a new version, take `appsettings.json` with you, and the `Themes` folder if you've imported any themes.
 
 In your Documents folder:
 
@@ -60,7 +60,27 @@ In your Documents folder:
 |---|---|
 | `Fallout 4 Modpacks` | Exported modpacks, unless you choose another folder |
 | `Fallout 4 Setups` | Your rigs, one `.f4setup.json` file each |
-| `My Games\Fallout4\FO4ModManager backups` | The game's ini files from before each save, and an `Original` copy from before you first used Tinker or Rigs |
+| `My Games\Fallout4\FO4ModManager backups` | The game's ini files from before each save, an `Original` copy from before you first used Tinker or Rigs, and the history of changes |
+
+## Themes
+
+**Theme > Import theme** adds a `.theme.json` file from the theme designer to the menu and switches to it. The app keeps its own copy in the `Themes` folder next to `ModTether.exe`. Importing one with the same name again offers to replace it. **Theme > Remove** takes out the imported theme that is in use.
+
+What the app takes from the file, where a style without its own colour uses the one in `Default`:
+
+| In the app | In the file |
+|---|---|
+| Windows and text | `Form`: `backColor`, `foreColor` |
+| Lists and boxes | `TextBox`: `backColor` |
+| Behind a tab's page | `TabControl`: `backColor` |
+| Buttons | `Button`: `backColor`, `foreColor`, `hoverBackColor`, `pressedBackColor` |
+| Menu and status bars | `MenuStrip`: `backColor`, `foreColor`, `hoverBackColor` |
+| The heading above a mod's details | `Form`: `headerBackColor`, `headerForeColor` |
+| Column headings | `ListBox`: `headerBackColor` |
+| Highlights, ticks and links | `Default`: `accentColor`, with `PrimaryButton`: `foreColor` for the text on it |
+| Lines and faint text | `Default`: `borderColor`, `disabledForeColor` |
+
+Fonts, sizes and rounded corners aren't used. The colours for installed, waiting and missing mods, and for warnings, come from the Light or Dark theme. Text that would be hard to read is made darker or lighter.
 
 ## Tinker: the game's settings
 
@@ -71,6 +91,9 @@ In your Documents folder:
 - Nothing is written until you press **Save**. Changed settings are marked until then. Each one goes in the file the game listens to for it, and nothing else in the file is touched.
 - Every save makes a backup first, in `FO4ModManager backups` next to the ini files. **Undo last save** goes back a step at a time, up to 20 saves.
 - **Best for this PC** suggests Low, Medium, High or Ultra from your graphics memory, RAM and the game's resolution. It leaves matters of taste alone, such as motion blur.
+- **History** lists what changed at each save, and which settings you change the most. **Put this one back** gives a single setting the value it had before. A setting you've changed also has a note under it, with how often and what the last change was.
+- Only changes you make by hand are counted. Rigs, quality sets and undo are in the list too, but don't add to the numbers. Changes made by the game or another program aren't seen.
+- The history is in `history.json`, in the `FO4ModManager backups` folder. It holds the last 500 entries and never leaves your PC.
 - **Saved setups** keeps named sets of settings in `Documents\Fallout 4 Setups`, which you can export and import. A setup holds the settings on Tinker's pages, not other lines you typed on the Text files page. Imported files are checked, and anything the app doesn't know is left out.
 - **My original settings** is a full copy of the three files from before you first opened Tinker or Rigs.
 - Close the game before saving, as it writes to the same files. If you use Vortex too, leave its `.base` and `.baked` files alone. It picks up changes to the ini files by itself.
@@ -101,6 +124,14 @@ A mod shows in red when something it needs isn't there: a warning sign if it is 
 
 It can't see requirements that are only written on the mod's Nexus page.
 
+## Licence and credit
+
+ModTether is free to use, change, share and build on, under the MIT licence in `LICENSE.txt`. All it asks is that you keep the copyright notice and licence, with Adrian Tether's name, in any copy or anything you make from the code.
+
+A line in your own readme or About box, such as "Based on ModTether by Adrian Tether", with a link to https://github.com/adriantether/ModTether, would be very welcome too.
+
+The fonts have their own licence, below.
+
 ## Fonts
 
 Barlow (text) and Saira Stencil One (headings) are in the `Fonts` folder, and are free to use and share under the SIL Open Font License. Keep the two licence files with them.
@@ -111,6 +142,9 @@ Barlow (text) and Saira Stencil One (headings) are in the `Fonts` folder, and ar
 - `Forms/AppIcon.cs` - the app's icon, `ModTether.ico`
 - `Forms/AppFonts.cs` - loads the app's own fonts
 - `Forms/Theme.cs` - the Scrapyard (default), Blue, Light and Dark colours
+- `Core/ThemeFile.cs` - reads and checks a theme designer file, and keeps the imported ones
+- `Forms/ThemeReader.cs` - turns one of those files into a theme
+- `Forms/MainForm.Themes.cs` - importing and removing themes in the Theme menu
 - `Forms/AboutForm` - the About window
 - `Forms/ThemedMessage` - the message box; use `ThemedMessage.Show` in place of `MessageBox.Show`
 - `Forms/StatusIcons.cs` - draws the icons in the mod list
@@ -130,6 +164,7 @@ Barlow (text) and Saira Stencil One (headings) are in the `Fonts` folder, and ar
 - `Core/CategoryList.cs` - the standard category list, and changing it
 - `Forms/MainForm.Tinker.cs` - opens and closes the Workbench tools inside the main window
 - `Forms/TinkerForm` - the game settings tool
+- `Forms/TinkerForm.History.cs` and `Core/SettingsHistory.cs` - the History page, and the file behind it
 - `Forms/SettingRows.cs` and `Forms/SettingSlider.cs` - a page of settings, and its sliders
 - `Forms/RigsForm` and `Forms/RigCard.cs` - the list of rigs, and one card in it
 - `Forms/MainForm.Rigs.cs` and `Core/PackChange.cs` - swap one modpack for another when the rig changes

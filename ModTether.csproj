@@ -23,10 +23,13 @@
     <Copyright>Adrian Tether 2026</Copyright>
   </PropertyGroup>
 
-  <!-- The icon, for the windows. Read me.txt is for players, and goes with a published copy. -->
+  <!-- The icon, for the windows. Read me.txt and the licence go with a published copy. -->
   <ItemGroup>
     <EmbeddedResource Include="ModTether.ico" LogicalName="ModTether.ico" />
     <None Update="Read me.txt">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+    <None Update="LICENSE.txt">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
   </ItemGroup>
@@ -77,8 +80,16 @@
       <SubType>Code</SubType>
       <DependentUpon>MainForm.cs</DependentUpon>
     </Compile>
+    <Compile Update="Forms\MainForm.Themes.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
     <Compile Update="Forms\TinkerForm.cs">
       <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\TinkerForm.History.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>TinkerForm.cs</DependentUpon>
     </Compile>
     <Compile Update="Forms\TinkerForm.Designer.cs">
       <DependentUpon>TinkerForm.cs</DependentUpon>

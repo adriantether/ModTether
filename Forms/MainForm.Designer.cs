@@ -53,6 +53,10 @@ namespace ModTether.Forms
             this.menuThemeBlue = new System.Windows.Forms.ToolStripMenuItem();
             this.menuThemeLight = new System.Windows.Forms.ToolStripMenuItem();
             this.menuThemeDark = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuThemeSeparator = new System.Windows.Forms.ToolStripSeparator();
+            this.menuThemeImportSeparator = new System.Windows.Forms.ToolStripSeparator();
+            this.menuThemeImport = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuThemeRemove = new System.Windows.Forms.ToolStripMenuItem();
             this.menuFileSeparator1 = new System.Windows.Forms.ToolStripSeparator();
             this.menuFileSeparator2 = new System.Windows.Forms.ToolStripSeparator();
             this.menuSettingsSeparator = new System.Windows.Forms.ToolStripSeparator();
@@ -321,7 +325,11 @@ namespace ModTether.Forms
             this.menuThemeScrapyard,
             this.menuThemeBlue,
             this.menuThemeLight,
-            this.menuThemeDark});
+            this.menuThemeDark,
+            this.menuThemeSeparator,
+            this.menuThemeImportSeparator,
+            this.menuThemeImport,
+            this.menuThemeRemove});
             // 
             // menuThemeScrapyard
             // 
@@ -346,6 +354,26 @@ namespace ModTether.Forms
             this.menuThemeDark.Name = "menuThemeDark";
             this.menuThemeDark.Text = "&Dark";
             this.menuThemeDark.Click += new System.EventHandler(this.menuTheme_Click);
+            // 
+            // menuThemeSeparator
+            // 
+            this.menuThemeSeparator.Name = "menuThemeSeparator";
+            // 
+            // menuThemeImportSeparator
+            // 
+            this.menuThemeImportSeparator.Name = "menuThemeImportSeparator";
+            // 
+            // menuThemeImport
+            // 
+            this.menuThemeImport.Name = "menuThemeImport";
+            this.menuThemeImport.Text = "&Import theme...";
+            this.menuThemeImport.Click += new System.EventHandler(this.menuThemeImport_Click);
+            // 
+            // menuThemeRemove
+            // 
+            this.menuThemeRemove.Name = "menuThemeRemove";
+            this.menuThemeRemove.Text = "&Remove imported theme...";
+            this.menuThemeRemove.Click += new System.EventHandler(this.menuThemeRemove_Click);
             // 
             // menuFileSeparator1
             // 
@@ -1459,6 +1487,10 @@ namespace ModTether.Forms
         private System.Windows.Forms.ToolStripMenuItem menuThemeBlue;
         private System.Windows.Forms.ToolStripMenuItem menuThemeLight;
         private System.Windows.Forms.ToolStripMenuItem menuThemeDark;
+        private System.Windows.Forms.ToolStripSeparator menuThemeSeparator;
+        private System.Windows.Forms.ToolStripSeparator menuThemeImportSeparator;
+        private System.Windows.Forms.ToolStripMenuItem menuThemeImport;
+        private System.Windows.Forms.ToolStripMenuItem menuThemeRemove;
         private System.Windows.Forms.ToolStripSeparator menuFileSeparator1;
         private System.Windows.Forms.ToolStripSeparator menuFileSeparator2;
         private System.Windows.Forms.ToolStripSeparator menuSettingsSeparator;

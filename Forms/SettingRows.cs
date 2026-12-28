@@ -60,6 +60,15 @@ namespace ModTether.Forms
                 row.ShowValue();
         }
 
+        /// <summary>Puts a note under each setting that has one. An empty text means none.</summary>
+        internal void ShowNotes(Func<GameSetting, string> noteFor)
+        {
+            SuspendLayout();
+            foreach (Row row in _rows)
+                row.ShowNote(noteFor(row.Setting));
+            ResumeLayout();
+        }
+
         protected override Point ScrollToControl(Control activeControl)
         {
             // Windows would jump the page about whenever a window comes back to the front. Only move if the control is out of sight.
@@ -159,6 +168,12 @@ namespace ModTether.Forms
             private readonly Button _colour;
             private Theme _theme = Theme.Light;
             private bool _filling;
+            private string _note = "";
+
+            public GameSetting Setting
+            {
+                get { return _setting; }
+            }
 
             public Row(GameSetting setting, GameConfig config, Action edited, Action<int> scroll)
             {
@@ -257,6 +272,16 @@ namespace ModTether.Forms
                 Invalidate();
             }
 
+            /// <summary>A line below the help, such as how often this was changed.</summary>
+            public void ShowNote(string note)
+            {
+                if (note == _note)
+                    return;
+                _note = note;
+                PerformLayout();
+                Invalidate();
+            }
+
             private string OwnText()
             {
                 return _setting.IsResolution ? _config.Get(_setting.Keys[0]) + " x " + _config.Get(_setting.Keys[1]) : "Your own";
@@ -334,17 +359,18 @@ namespace ModTether.Forms
                 return new Rectangle(Unit(14), Unit(9) + Font.Height, Math.Max(60, ControlLeft - Unit(28)), height);
             }
 
+            private int TextHeight(string text)
+            {
+                return text == "" ? 0 : 2 + TextRenderer.MeasureText(text, Font, new Size(HelpArea(0).Width, 0),
+                    TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height;
+            }
+
             protected override void OnLayout(LayoutEventArgs e)
             {
                 base.OnLayout(e);
                 if (Width < 100 || Parent == null)
                     return;
-                int height = Unit(16) + Font.Height;
-                if (_setting.Help != "")
-                {
-                    height += 2 + TextRenderer.MeasureText(_setting.Help, Font, new Size(HelpArea(0).Width, 0),
-                        TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height;
-                }
+                int height = Unit(16) + Font.Height + TextHeight(_setting.Help) + TextHeight(_note);
                 if (Height != height)
                     Height = height;
 
@@ -376,6 +402,13 @@ namespace ModTether.Forms
                 if (_setting.Help != "")
                 {
                     TextRenderer.DrawText(e.Graphics, _setting.Help, Font, HelpArea(Height), _theme.Muted,
+                        TextFormatFlags.Left | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+                }
+                if (_note != "")
+                {
+                    Rectangle area = HelpArea(Height);
+                    area.Y += TextHeight(_setting.Help);
+                    TextRenderer.DrawText(e.Graphics, _note, Font, area, _theme.Waiting,
                         TextFormatFlags.Left | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
                 }
                 if (_colour != null)
