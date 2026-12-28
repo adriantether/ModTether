@@ -45,16 +45,26 @@ namespace ModTether.Core.Workshop
         /// <summary>Changes a project's details. Its folder keeps its name.</summary>
         void Save(ModProject project);
 
+        /// <summary>Sends a project's whole folder to the Recycle Bin. It has to be out of the game first. If Windows asks about it and the user says no, it stays.</summary>
+        void Delete(ModProject project);
+
+        /// <summary>What would go in the packed mod.</summary>
+        PackPlan PlanPack(ModProject project);
+
+        /// <summary>Makes one file of a project, to install or share. It has the name from the plan, and replaces one with the same name. Returns where it is.</summary>
+        /// <param name="folder">Where to put it.</param>
+        string Pack(ModProject project, IModPacker packer, string folder, IProgress<int> progress);
+
         // ---- the files in a project
 
         /// <summary>Everything in a project, and in the archives of its mod.</summary>
         List<ProjectFile> LoadFiles(ModProject project);
 
         /// <summary>What a file would open in.</summary>
-        OpeningPlan PlanOpening(ProjectFile file);
+        OpeningPlan PlanOpening(ModProject project, ProjectFile file);
 
         /// <summary>Opens a file in the right tool. One in an archive has to be taken out first.</summary>
-        void OpenFile(ProjectFile file);
+        void OpenFile(ModProject project, ProjectFile file);
 
         /// <summary>
         /// Puts loose copies of files from archives in the project, where they can be changed. The game uses those in place of the ones in the
@@ -62,5 +72,32 @@ namespace ModTether.Core.Workshop
         /// </summary>
         /// <param name="progress">Told the percentage that is done.</param>
         int TakeOut(ModProject project, List<ProjectFile> files, IProgress<int> progress);
+
+        // ---- the game's own files
+
+        /// <summary>Everything in the archives of the game and its add-ons. The first time takes a moment.</summary>
+        /// <param name="progress">Told the percentage that is read.</param>
+        List<ProjectFile> LoadGameFiles(IProgress<int> progress);
+
+        /// <summary>Copies some of those into a project. One that it has already is left alone. Returns how many were copied.</summary>
+        int CopyFromGame(ModProject project, List<ProjectFile> files, IProgress<int> progress);
+
+        // ---- testing a project in the game. The app puts the files in and takes them out.
+
+        /// <summary>The files to put in the game: from each one's place in the game folder to where it is now.</summary>
+        Dictionary<string, string> FilesToTest(ModProject project);
+
+        /// <summary>Call this once they are in the game. It remembers how things are, to tell what changes after this.</summary>
+        void StartTest(ModProject project);
+
+        /// <summary>What was changed or made in the game's folder since then.</summary>
+        /// <param name="others">Files in the game that belong to other mods.</param>
+        List<TestChange> FindChanges(ModProject project, ICollection<string> others);
+
+        /// <summary>Puts those in the project. What it had before is kept in its Older versions folder.</summary>
+        void BringBack(ModProject project, List<TestChange> changes);
+
+        /// <summary>Call this once the files are out of the game.</summary>
+        void EndTest(ModProject project);
     }
 }

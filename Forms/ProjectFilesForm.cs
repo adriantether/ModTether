@@ -123,7 +123,7 @@ namespace ModTether.Forms
             listFiles.EndUpdate();
             listFiles.Invalidate();
             lblEmpty.Text = _files.Count == 0
-                ? "There's nothing in here yet." + Environment.NewLine + Environment.NewLine + "Put your mod's files in Mod files\\Data in the project's folder. Press Show in folder to go there."
+                ? "There's nothing in here yet." + Environment.NewLine + Environment.NewLine + "Put your mod's files in Mod files\\Data in the project's folder. Press Show in folder to go there, or Add from the game to start with one of its own."
                 : "None of the files match that.";
             lblEmpty.Visible = _shown.Count == 0;
             listFiles.Visible = _shown.Count > 0;
@@ -148,7 +148,7 @@ namespace ModTether.Forms
             OpeningPlan plan = null;
             try
             {
-                plan = file == null ? null : _workshop.PlanOpening(file);
+                plan = file == null ? null : _workshop.PlanOpening(_project, file);
             }
             catch (WorkshopException)
             {
@@ -157,6 +157,7 @@ namespace ModTether.Forms
             btnOpen.Enabled = !_working && plan != null && plan.CanOpen;
             btnTakeOut.Enabled = !_working && files.Any(f => f.Place == FilePlace.InArchive && !f.IsReplaced);
             btnShow.Enabled = !_working && files.Count <= 1;
+            btnFromGame.Enabled = !_working;
             cboKind.Enabled = txtFind.Enabled = !_working;
             if (file != null)
             {
@@ -259,7 +260,7 @@ namespace ModTether.Forms
             }
             await WorkAsync("Opening " + Path.GetFileName(file.Name) + "...", () =>
             {
-                _workshop.OpenFile(file);
+                _workshop.OpenFile(_project, file);
                 return Task.CompletedTask;
             });
         }
@@ -311,6 +312,14 @@ namespace ModTether.Forms
                 SelectOnly(CopyOf(files[0])); // It's the one to change from now on.
             if (taken > 0)
                 lblStatus.Text = "Took out " + taken.ToString("N0") + (taken == 1 ? " file." : " files.");
+        }
+
+        private async void btnFromGame_Click(object sender, EventArgs e)
+        {
+            _working = true; // Coming back from that window reads the files once, below.
+            using (var form = new GameFilesForm(_workshop, _project, _theme))
+                form.ShowDialog(this);
+            await WorkAsync("Reading the files...", ReadAsync);
         }
 
         private void btnShow_Click(object sender, EventArgs e)

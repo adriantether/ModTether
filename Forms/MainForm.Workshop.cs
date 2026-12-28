@@ -84,6 +84,167 @@ namespace ModTether.Forms
             return project;
         }
 
+        // ---------------------------------------------------------------- testing a project
+
+        private ModEntry EntryOf(ModProject project)
+        {
+            return _engine?.Mods.FirstOrDefault(m => m.IsInstalled() && project.GetFolder().Equals(m.Project, StringComparison.OrdinalIgnoreCase));
+        }
+
+        bool IWorkshopHost.IsInGame(ModProject project)
+        {
+            return EntryOf(project) != null;
+        }
+
+        bool IWorkshopHost.CanChangeGame()
+        {
+            if (_engine != null)
+                return !GameIsRunning();
+            ShowInfo("Fallout 4 hasn't been found yet. Choose its folder in the Settings menu.");
+            return false;
+        }
+
+        ICollection<string> IWorkshopHost.FilesOnTopOf(ModProject project)
+        {
+            ModEntry mod = EntryOf(project);
+            return mod == null ? new HashSet<string>() : _engine.FilesOnTopOf(mod);
+        }
+
+        async Task<bool> IWorkshopHost.PutInGameAsync(ModProject project, Dictionary<string, string> files, Action installed)
+        {
+            if (!await OfferBackupBeforeInstallAsync())
+                return false;
+            bool isIn = false;
+            string name = project.Details.Name;
+            await RunAsync("Putting " + name + " in the game...", async () =>
+            {
+                var percent = new Progress<int>(p => progressMain.Value = p);
+                StagedMod staged = await Task.Run(() => _engine.Stage(files, p => ((IProgress<int>)percent).Report(p)));
+                try
+                {
+                    ModEntry mod = _engine.EntryForProject(project.GetFolder(), name + " (testing)");
+                    if (!ConfirmMissing(mod, staged, staged.Map, _engine.ReadGameState(mod)))
+                        return "Nothing was changed.";
+                    mod.Version = project.Details.Version;
+                    mod.Author = project.Details.Author;
+                    mod.Description = project.Details.Description;
+                    progressMain.Style = ProgressBarStyle.Marquee;
+                    await Task.Run(() =>
+                    {
+                        if (!mod.IsInstalled())
+                            mod.WereOff = _engine.PluginsOff(files.Keys);
+                        _engine.Install(mod, staged, staged.Map, null, null);
+                        try
+                        {
+                            installed();
+                        }
+                        catch (Exception)
+                        {
+                            _engine.UninstallProject(mod); // Without a record of the test, changes made in the game would be lost later on.
+                            throw;
+                        }
+                    });
+                }
+                finally
+                {
+                    await Task.Run(() => _engine.Discard(staged));
+                }
+                isIn = true;
+                return name + " is in the game.";
+            });
+            return isIn;
+        }
+
+        async Task<bool> IWorkshopHost.TakeOutOfGameAsync(ModProject project)
+        {
+            ModEntry mod = EntryOf(project);
+            bool isOut = false;
+            await RunAsync("Taking " + project.Details.Name + " out of the game...", async () =>
+            {
+                progressMain.Style = ProgressBarStyle.Marquee;
+                if (mod != null)
+                    await Task.Run(() => _engine.UninstallProject(mod));
+                isOut = true;
+                return project.Details.Name + " is out of the game.";
+            });
+            return isOut;
+        }
+
+        /// <summary>A project is taken out from the Workshop, so that changes made in the game aren't lost. True if this is one, and the user has been told.</summary>
+        private bool IsForWorkshop(ModEntry mod)
+        {
+            if (mod.Project == null || !Directory.Exists(mod.Project))
+                return false;
+            ShowInfo("This is a project of your own that you're testing. Take it out in Workbench > Workshop, so that anything you changed in the game comes back to the project.");
+            return true;
+        }
+
+        // ---------------------------------------------------------------- packing a project
+
+        string IWorkshopHost.PackFolder()
+        {
+            if (string.IsNullOrEmpty(_settings.ModFolder) || !Directory.Exists(_settings.ModFolder))
+                ShowInfo("Packed mods go in your mod folder, and that isn't set up yet. Choose Settings > Mod folder.");
+            else if (string.IsNullOrEmpty(_settings.SevenZipPath) || !File.Exists(_settings.SevenZipPath))
+                ShowInfo("7-Zip is needed to pack mods. It's free from 7-zip.org. Once it's installed, choose Settings > Detect Steam and 7-Zip.");
+            else
+                return _settings.ModFolder;
+            return null;
+        }
+
+        async Task<string> IWorkshopHost.PackAsync(ModProject project, Func<IModPacker, IProgress<int>, string> pack)
+        {
+            string file = null;
+            string name = project.Details.Name;
+            await RunAsync("Packing " + name + "...", async () =>
+            {
+                var percent = new Progress<int>(p => progressMain.Value = p);
+                file = await Task.Run(() => pack(new SevenZipPacker(_settings.SevenZipPath), percent));
+                return name + " is packed.";
+            });
+            ModEntry mod = file == null ? null : _mods.FirstOrDefault(m => Path.GetFileName(file).Equals(m.ArchiveFile, StringComparison.OrdinalIgnoreCase));
+            if (mod == null)
+                return file;
+            // Its file name can't say all this, and what was read from an earlier one with that name is out of date.
+            mod.Name = name;
+            mod.Version = project.Details.Version;
+            mod.Author = project.Details.Author;
+            mod.Description = null;
+            mod.Checked = 0;
+            SaveMod(mod);
+            FillList();
+            CheckNewMods();
+            return file;
+        }
+
+        /// <summary>Reads new mods in the background, without waiting for it.</summary>
+        private async void CheckNewMods()
+        {
+            try
+            {
+                await CheckNeedsAsync();
+            }
+            catch (Exception ex)
+            {
+                ShowError("The new mod's details could not be read.", ex);
+            }
+        }
+
+        private class SevenZipPacker : IModPacker
+        {
+            private readonly SevenZip _sevenZip;
+
+            public SevenZipPacker(string exe)
+            {
+                _sevenZip = new SevenZip(exe);
+            }
+
+            public void Add(string archive, string folder, IReadOnlyCollection<string> files, Action<int> percent)
+            {
+                _sevenZip.Add(archive, folder, files, percent);
+            }
+        }
+
         void IWorkshopHost.OpenTarget(string target)
         {
             Open(target);

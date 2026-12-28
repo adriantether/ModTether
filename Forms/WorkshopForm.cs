@@ -74,7 +74,7 @@ namespace ModTether.Forms
             listProjects.Items.Clear();
             foreach (ModProject project in projects)
             {
-                var item = new ListViewItem(new[] { project.Details.Name, project.Details.Version, project.Origin?.Name ?? "Nothing, it's all new", Describe(project.GetChanged()) })
+                var item = new ListViewItem(new[] { project.Details.Name, _host.IsInGame(project) ? "Testing" : "", project.Origin?.Name ?? "Nothing, it's all new", Describe(project.GetChanged()) })
                 {
                     Tag = project,
                     ForeColor = _theme.Text,
@@ -114,7 +114,10 @@ namespace ModTether.Forms
         private void ShowProject()
         {
             ModProject project = Project;
-            btnLook.Enabled = btnOpenProject.Enabled = btnDetails.Enabled = project != null;
+            btnLook.Enabled = btnTest.Enabled = btnPack.Enabled = btnDelete.Enabled = btnOpenProject.Enabled = btnDetails.Enabled = project != null;
+            bool isInGame = project != null && _host.IsInGame(project);
+            btnTakeOut.Enabled = isInGame;
+            btnTest.Text = isInGame ? "Update the test" : "Put in the game";
             if (project == null)
             {
                 lblProject.Text = "";
@@ -123,7 +126,7 @@ namespace ModTether.Forms
             ProjectOrigin origin = project.Origin;
             lblProject.Text = string.Join(Environment.NewLine, new[]
             {
-                project.Details.Description,
+                isInGame ? "In the game for testing. After changing files here, press Update the test." : project.Details.Description,
                 origin == null ? null : "A copy of " + origin.Name + " " + origin.Version + (string.IsNullOrEmpty(origin.Author) ? "" : ", by " + origin.Author) + ". Ask before you share it.",
                 project.GetFolder()
             }.Where(t => !string.IsNullOrEmpty(t)));
@@ -169,6 +172,119 @@ namespace ModTether.Forms
         {
             using (var form = new ProjectFilesForm(_workshop, _host, Project, _theme))
                 form.ShowDialog(this);
+            await ShowProjectsAsync();
+        }
+
+        // ---------------------------------------------------------------- testing
+
+        private async void btnTest_Click(object sender, EventArgs e)
+        {
+            ModProject project = Project;
+            if (!_host.CanChangeGame() || !await BringBackAsync(project, true))
+                return;
+            Dictionary<string, string> files = null;
+            if (!Attempt("It can't be put in the game.", () => files = _workshop.FilesToTest(project)))
+                return;
+            await _host.PutInGameAsync(project, files, () => _workshop.StartTest(project));
+            if (!IsDisposed)
+                await ShowProjectsAsync(project.GetFolder());
+        }
+
+        private async void btnTakeOut_Click(object sender, EventArgs e)
+        {
+            ModProject project = Project;
+            if (!_host.CanChangeGame() || !await BringBackAsync(project, false))
+                return;
+            if (await _host.TakeOutOfGameAsync(project))
+                Attempt("The test could not be ended.", () => _workshop.EndTest(project));
+            if (!IsDisposed)
+                await ShowProjectsAsync(project.GetFolder());
+        }
+
+        /// <summary>Asks about anything that was changed in the game, and brings back what the user ticks. False if they would rather stop here.</summary>
+        /// <param name="staysIn">True if the project goes straight back in the game.</param>
+        private async Task<bool> BringBackAsync(ModProject project, bool staysIn)
+        {
+            if (!_host.IsInGame(project))
+                return true;
+            List<TestChange> changes;
+            string problem;
+            Enabled = false; // Going through the game's folder can take a moment.
+            try
+            {
+                ICollection<string> others = _host.FilesOnTopOf(project);
+                changes = await Task.Run(() => _workshop.FindChanges(project, others));
+                problem = null;
+            }
+            catch (WorkshopException ex)
+            {
+                changes = new List<TestChange>();
+                problem = ex.Message;
+            }
+            if (IsDisposed)
+                return false;
+            Enabled = true;
+            if (problem != null)
+            {
+                ThemedMessage.Show(this, "What you changed in the game could not be looked at, so nothing was done." + Lines + problem, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+            if (changes.Count == 0)
+                return true;
+            List<TestChange> wanted;
+            using (var form = new TestChangesForm(project.Details.Name, changes, staysIn, _theme))
+            {
+                if (form.ShowDialog(this) != DialogResult.OK)
+                    return false;
+                wanted = form.GetWanted();
+            }
+            return Attempt("Not everything could be brought back, so the project was left in the game. Close FO4Edit and the Creation Kit if they're open, and try again.", () => _workshop.BringBack(project, wanted));
+        }
+
+        // ---------------------------------------------------------------- packing and deleting
+
+        private async void btnPack_Click(object sender, EventArgs e)
+        {
+            ModProject project = Project;
+            string folder = _host.PackFolder();
+            PackPlan plan = null;
+            if (folder == null || !Attempt("It can't be packed.", () => plan = _workshop.PlanPack(project)))
+                return;
+            string version;
+            using (var form = new PackForm(project, plan, folder, _theme))
+            {
+                if (form.ShowDialog(this) != DialogResult.OK)
+                    return;
+                version = form.GetVersion();
+            }
+            string before = project.Details.Version;
+            project.Details.Version = version;
+            if (!Attempt("The version could not be saved.", () => _workshop.Save(project)))
+            {
+                project.Details.Version = before;
+                return;
+            }
+            string file = await _host.PackAsync(project, (packer, progress) => _workshop.Pack(project, packer, folder, progress));
+            if (IsDisposed)
+                return;
+            await ShowProjectsAsync(project.GetFolder());
+            if (file != null && ThemedMessage.Confirm(this, project.Details.Name + " " + version + " is packed. It's in your mod list, to install like any other mod." + Lines + file
+                    + (_host.IsInGame(project) ? Lines + "Your test copy is still in the game. Take that out before you install this one." : ""), Text, "Show the file", "Close"))
+                _host.OpenTarget(folder);
+        }
+
+        private async void btnDelete_Click(object sender, EventArgs e)
+        {
+            ModProject project = Project;
+            if (_host.IsInGame(project))
+            {
+                ThemedMessage.Show(this, project.Details.Name + " is in the game for testing. Press Take out of the game first.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (!ThemedMessage.Confirm(this, "Delete the project " + project.Details.Name + "?" + Lines + "Its whole folder goes to the Recycle Bin, with your working files and older versions:" + Environment.NewLine
+                    + project.GetFolder() + Lines + "Mods you have packed from it stay in your mod folder.", Text, "Delete it", "Cancel"))
+                return;
+            Attempt("The project could not be deleted.", () => _workshop.Delete(project));
             await ShowProjectsAsync();
         }
 

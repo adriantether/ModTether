@@ -17,6 +17,30 @@ namespace ModTether.Forms
         /// </summary>
         Task<ModProject> CopyAsync(string modId, Func<IModSource, IProgress<int>, ModProject> copy);
 
+        /// <summary>True if this project's files are in the game now.</summary>
+        bool IsInGame(ModProject project);
+
+        /// <summary>False if the game is running, which the user has then been told.</summary>
+        bool CanChangeGame();
+
+        /// <summary>Files in the game that belong to mods installed after this project.</summary>
+        ICollection<string> FilesOnTopOf(ModProject project);
+
+        /// <summary>Installs a project as if it were a mod, in place of the last time if it's there already. False if it didn't happen.</summary>
+        /// <param name="files">From each file's place in the game folder to where it is now.</param>
+        /// <param name="installed">Done as part of it, once the files are in. If this fails, they're taken out again.</param>
+        Task<bool> PutInGameAsync(ModProject project, Dictionary<string, string> files, Action installed);
+
+        /// <summary>Uninstalls it, and puts back what it replaced. False if it didn't happen.</summary>
+        Task<bool> TakeOutOfGameAsync(ModProject project);
+
+        /// <summary>Where packed mods go: the user's mod folder. Null if that or 7-Zip isn't set up yet, which the user has then been told.</summary>
+        string PackFolder();
+
+        /// <summary>Packs a project, and puts it in the mod list. Returns the file, or null if it went wrong, which the user has then been told.</summary>
+        /// <param name="pack">Does the packing, with what it's handed, and returns the file.</param>
+        Task<string> PackAsync(ModProject project, Func<IModPacker, IProgress<int>, string> pack);
+
         /// <summary>Opens a folder, program or web page.</summary>
         void OpenTarget(string target);
     }

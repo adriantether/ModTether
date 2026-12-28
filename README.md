@@ -26,7 +26,7 @@ Not in a release yet:
 - A load order page with its own sorter, locks and rules. Updating a mod now keeps its plugins' place in the order, and a button on the main window says when the order needs a look
 - Flashback, an album of your saved games and pictures
 - The Settings menu explains why mods' textures and models may not show, and turns them on
-- The start of the Workshop, for making mods: projects, a shelf of tools, and a look inside a project, `.ba2` archives included
+- The start of the Workshop, for making mods: projects, a shelf of tools, a look inside a project, `.ba2` archives included, and testing it in the game
 - Clicking a mod or modpack in the list closes the open tool and shows it
 - Letters with tails, such as g and y, are no longer cut off on the Workbench pages
 - Signing in to Nexus Mods and checking the mods you tick for updates, with a count of the requests used and left, for testing. The app has to be registered with Nexus before this can be released
@@ -245,7 +245,7 @@ Everything that reads saves is in `Core/SavedGames`, and uses nothing else from 
 
 ## Workshop: making mods
 
-**Workbench > Workshop (make mods)**, or Ctrl+K. It's in progress: projects, looking inside them, and the tools. Testing a project in the game and packing it up come next.
+**Workbench > Workshop (make mods)**, or Ctrl+K. It's in progress. So far it has projects, looking inside them, testing them in the game, packing them up, and the tools.
 
 ### My projects
 
@@ -258,9 +258,11 @@ Everything that reads saves is in `Core/SavedGames`, and uses nothing else from 
 |---|---|
 | `Mod files` | What goes in the mod, laid out as in the game folder, so textures go in `Mod files\Data\Textures` |
 | `Working files` | Anything that isn't part of the mod, such as Blender or GIMP files |
+| `Older versions` | What was there before changes came back from the game, by date and time |
 | `project.json` | The name, version, author and description, and the mod it started from |
+| `test.json` | Only there while the project is in the game: what was put in, and what was there before |
 
-To remove a project, delete its folder in Windows.
+**Delete** sends a project's whole folder to the Recycle Bin, after asking. It has to be out of the game first. Mods you packed from it stay in your mod folder.
 
 ### Looking inside a project
 
@@ -269,7 +271,7 @@ Double-click a project, or press **Look inside**.
 - Lists every file with its kind and size, and also the files inside the mod's `.ba2` archives. Pick a kind, or type part of a name to find one.
 - **Open** uses the right tool: textures in Paint.NET or GIMP, models in NifSkope, materials in Material Editor, and scripts and text in Notepad. It never opens programs or anything else that runs by itself.
 - A file in an archive has to come out before you can change it. **Take out of archive** puts a copy in the project, and the game uses that in place of the one in the archive. The archive isn't changed, and a copy that is there already is never replaced.
-- FO4Edit and the Creation Kit only open plugins that are in the game's own folder, so plugins can't be opened from here yet.
+- FO4Edit and the Creation Kit only work on plugins that are in the game's own folder. Put the project in the game first, and then plugins open in FO4Edit.
 - The list notices changes when you come back from another program.
 
 ### Tools
@@ -279,9 +281,36 @@ Double-click a project, or press **Look inside**.
 - If you have Creation Kit Platform Extended, the Creation Kit opens through it, as newer versions need that.
 - A notice shows if your Creation Kit and your game are from different sides of the 2024 update, as their files may not go together.
 
+### Starting from the game's own files
+
+- **Add from the game**, at the bottom of **Look inside**, lists what's in the archives of Fallout 4 and its add-ons. Type part of a name, such as `10mm pistol`, pick a kind, and press **Copy to the project**.
+- If a copy keeps its name and folder, your version replaces the game's everywhere it's used.
+- It only reads the game's archives, and never replaces a file that the project has already. Creation Club items aren't in the list.
+- Share only what you've changed, and check the rules of the site you share it on, above all for files from the add-ons.
+
+To take this part out of ModTether, delete `GameLibrary.cs` and `GameFilesForm`, its two methods in `IWorkshop`, `WorkshopGuard` and `WorkshopEngine`, its entries in `ModTether.csproj`, and `btnFromGame` in `ProjectFilesForm`.
+
+### Testing it in the game
+
+- **Put in the game** installs the project like any other mod, on top of the ones you have. It's in your mod list as **(testing)**. If it's a copy of a mod that is installed too, yours is the one the game uses.
+- After changing files in the project, press **Update the test** to put the new ones in.
+- **Take out of the game** uninstalls it, puts back whatever it replaced, and leaves the plugins switched on or off as they were.
+- Did you change something in the game's own folder, with FO4Edit or the Creation Kit? Both of those buttons notice, list what was changed or made since, and ask what belongs in the project. New files that you keep move to the project. What the project had before goes in `Older versions`.
+- Other mods' files, and what the tools leave behind for themselves, aren't in that list. A new text file or picture is, but isn't ticked, as it's usually not part of the mod.
+- The game has to be closed for all of this, and it's best to close FO4Edit and the Creation Kit too. Use a save you don't mind losing for your tests.
+
+### Packing it up
+
+- **Pack it up** makes one `.7z` file of the project in your mod folder, so it's in your mod list and installs like any other mod. It's also the file to share.
+- It asks for the version, which becomes part of the file's name. Packing the same version again replaces the last one, but only once the new one is whole.
+- A readme goes in beside the `Data` folder, with the name, version, author, description, and the mod it started from. To use your own, put a `Readme.txt` in the project's folder, beside `project.json`.
+- Files that are only of use to you are left out, such as Paint.NET, GIMP and Blender ones, and backups.
+- Is the project in the game, and did you change something there? Press **Update the test** first, so that it comes along.
+- Before you share something, make sure it's yours to share. If it started as a copy of a mod, ask its author.
+
 ### Changing the Workshop code
 
-Everything is in `Core/Workshop`, and uses nothing else from the app. The rest of the app only sees `IWorkshop`, and gets it from `WorkshopFactory`. Any error comes out as a `WorkshopException`, through `WorkshopGuard`. The app lends it one thing, an `IModSource` with the files of a mod to copy.
+Everything is in `Core/Workshop`, and uses nothing else from the app. The rest of the app only sees `IWorkshop`, and gets it from `WorkshopFactory`. Any error comes out as a `WorkshopException`, through `WorkshopGuard`. The app lends it two things: an `IModSource` with the files of a mod to copy, and an `IModPacker` that makes archives.
 
 | To change | Edit |
 |---|---|
@@ -292,12 +321,15 @@ Everything is in `Core/Workshop`, and uses nothing else from the app. The rest o
 | Which folders it uses | `WorkshopPlaces.cs` |
 | Which tool opens which kind of file | `FileKinds.cs` |
 | Listing a project's files, and taking them out of archives | `ProjectFiles.cs` |
+| Noticing changes made in the game, and bringing them back | `TestBench.cs`; the window for it is `TestChangesForm`, in `Forms` |
+| What goes in a packed mod, and its readme | `Packer.cs`; the window for it is `PackForm`, in `Forms` |
+| Which of the game's own archives are listed | `GameLibrary.cs`; its window is `GameFilesForm`, in `Forms` |
 | Reading `.ba2` archives | `ArchiveReader.cs`, and `TextureHeader.cs` for the start of a texture, which archives leave out |
 | Keeping files from other people's mods inside the project | `SafePath.cs` |
 | What it remembers | `WorkshopFiles.cs` |
 | Opening tools, and putting the parts together | `WorkshopEngine.cs` |
 | The blueprint headers | `Blueprint.cs`, in `Forms`. They look the same in every theme, and the rest of the page follows the theme |
-| Getting a mod's files ready to copy | `MainForm.Workshop.cs`, in `Forms` |
+| Getting a mod's files ready to copy, putting a project in the game, and packing with 7-Zip | `MainForm.Workshop.cs`, in `Forms`. It uses the same `ModEngine` as any other mod |
 
 ## Strongbox: backing up and restoring
 
@@ -397,6 +429,7 @@ Barlow (text) and Saira Stencil One (headings) are in the `Fonts` folder, and ar
 - `Forms/MainForm` - the main window (`.Designer.cs` and code-behind)
 - `Forms/AppIcon.cs` - the app's icon, `ModTether.ico`
 - `Forms/AppFonts.cs` - loads the app's own fonts
+- `Forms/HeadingPainter.cs` - draws the headings of lists, which Windows would leave white
 - `Forms/Theme.cs` - the Scrapyard (default), Blue, Light and Dark colours
 - `Core/ThemeFile.cs` - reads and checks a theme designer file, and keeps the imported ones
 - `Forms/ThemeReader.cs` - turns one of those files into a theme
@@ -436,7 +469,7 @@ Barlow (text) and Saira Stencil One (headings) are in the `Fonts` folder, and ar
 - `Core/Backups` - the backups themselves; see Changing the engine
 - `Forms/LoadOrderForm`, `Forms/SortForm`, `Forms/PluginRulesForm`, `Forms/MainForm.LoadOrder.cs`, `Forms/ILoadOrderHost.cs` and `Core/LoadOrder` - the load order; see Load order
 - `Forms/FlashbackForm`, `Forms/FlashbackPhotoForm`, `Forms/PhotoAlbum.cs`, `Forms/ScreenshotForm`, `Forms/Photo.cs`, `Forms/SavePhoto.cs`, `Forms/ScreenshotPhoto.cs`, `Forms/FilmStrip.cs`, `Forms/MainForm.Flashback.cs`, `Forms/IFlashbackHost.cs` and `Core/SavedGames` and `Core/Screenshots` - the album of saved games and pictures; see Flashback
-- `Forms/WorkshopForm`, `Forms/NewProjectForm`, `Forms/ProjectFilesForm`, `Forms/Blueprint.cs`, `Forms/MainForm.Workshop.cs`, `Forms/IWorkshopHost.cs` and `Core/Workshop` - making mods; see Workshop
+- `Forms/WorkshopForm`, `Forms/NewProjectForm`, `Forms/ProjectFilesForm`, `Forms/TestChangesForm`, `Forms/GameFilesForm`, `Forms/Blueprint.cs`, `Forms/MainForm.Workshop.cs`, `Forms/IWorkshopHost.cs` and `Core/Workshop` - making mods; see Workshop
 - `Forms/NexusForm` and `Core/Nexus` - signing in to Nexus Mods, and asking it about mods
 - `Forms/MainForm.Nexus.cs` and `Core/ModUpdates.cs` - the boxes and the request count, and working out if there is an update
 - `Forms/PcCard.cs` and `Forms/PcPictures.cs` - the row of PC parts, and the drawings

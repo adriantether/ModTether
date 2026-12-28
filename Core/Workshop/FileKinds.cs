@@ -25,9 +25,12 @@ namespace ModTether.Core.Workshop
     {
         public static readonly FileKind Other = new FileKind { Name = "Other", Endings = new string[0], Note = "ModTether doesn't know a tool for this one." };
 
+        /// <summary>WorkshopEngine has the rules for these, as they can only be changed while they're in the game.</summary>
+        public static readonly FileKind Plugin = new FileKind { Name = "Plugin", Endings = new[] { ".esp", ".esm", ".esl" } };
+
         public static readonly List<FileKind> All = new List<FileKind>
         {
-            new FileKind { Name = "Plugin", Endings = new[] { ".esp", ".esm", ".esl" }, Note = "FO4Edit and the Creation Kit only open plugins that are in the game's own folder." },
+            Plugin,
             new FileKind { Name = "Texture", Endings = new[] { ".dds" }, Tools = new[] { "paint-net", "gimp" } },
             new FileKind { Name = "Model", Endings = new[] { ".nif", ".btr", ".bto" }, Tools = new[] { "nifskope" } },
             new FileKind { Name = "Material", Endings = new[] { ".bgsm", ".bgem" }, Tools = new[] { "material-editor" } },

@@ -64,24 +64,74 @@ namespace ModTether.Core.Workshop
             Run(() => _workshop.Save(project));
         }
 
+        public void Delete(ModProject project)
+        {
+            Run(() => _workshop.Delete(project));
+        }
+
+        public PackPlan PlanPack(ModProject project)
+        {
+            return Run(() => _workshop.PlanPack(project));
+        }
+
+        public string Pack(ModProject project, IModPacker packer, string folder, IProgress<int> progress)
+        {
+            return Run(() => _workshop.Pack(project, packer, folder, progress));
+        }
+
         public List<ProjectFile> LoadFiles(ModProject project)
         {
             return Run(() => _workshop.LoadFiles(project));
         }
 
-        public OpeningPlan PlanOpening(ProjectFile file)
+        public OpeningPlan PlanOpening(ModProject project, ProjectFile file)
         {
-            return Run(() => _workshop.PlanOpening(file));
+            return Run(() => _workshop.PlanOpening(project, file));
         }
 
-        public void OpenFile(ProjectFile file)
+        public void OpenFile(ModProject project, ProjectFile file)
         {
-            Run(() => _workshop.OpenFile(file));
+            Run(() => _workshop.OpenFile(project, file));
         }
 
         public int TakeOut(ModProject project, List<ProjectFile> files, IProgress<int> progress)
         {
             return Run(() => _workshop.TakeOut(project, files, progress));
+        }
+
+        public List<ProjectFile> LoadGameFiles(IProgress<int> progress)
+        {
+            return Run(() => _workshop.LoadGameFiles(progress));
+        }
+
+        public int CopyFromGame(ModProject project, List<ProjectFile> files, IProgress<int> progress)
+        {
+            return Run(() => _workshop.CopyFromGame(project, files, progress));
+        }
+
+        public Dictionary<string, string> FilesToTest(ModProject project)
+        {
+            return Run(() => _workshop.FilesToTest(project));
+        }
+
+        public void StartTest(ModProject project)
+        {
+            Run(() => _workshop.StartTest(project));
+        }
+
+        public List<TestChange> FindChanges(ModProject project, ICollection<string> others)
+        {
+            return Run(() => _workshop.FindChanges(project, others));
+        }
+
+        public void BringBack(ModProject project, List<TestChange> changes)
+        {
+            Run(() => _workshop.BringBack(project, changes));
+        }
+
+        public void EndTest(ModProject project)
+        {
+            Run(() => _workshop.EndTest(project));
         }
 
         private static void Run(Action job)

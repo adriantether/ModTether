@@ -9,6 +9,8 @@ namespace ModTether.Core.Workshop
     /// Keeps projects, each in a folder of its own:
     ///   project.json      its details
     ///   Mod files         what goes in the mod, laid out as in the game folder, so textures are in Mod files\Data\Textures
+    ///   Older versions    files that were replaced by newer ones from the game
+    ///   test.json         only there while the project is in the game; see TestBench
     ///   Working files     anything that doesn't go in the mod, such as Blender and GIMP files
     /// </summary>
     internal static class ProjectStore
@@ -107,6 +109,16 @@ namespace ModTether.Core.Workshop
         public static void Save(ModProject project)
         {
             WorkshopFiles.Save(Path.Combine(project.Folder, DetailsFile), project);
+        }
+
+        /// <param name="recycle">Sends a folder to the Recycle Bin.</param>
+        public static void Delete(ModProject project, Action<string> recycle)
+        {
+            if (TestBench.HasRecord(project))
+                throw new WorkshopException("This project is in the game for testing. Press Take out of the game first.");
+            if (!File.Exists(Path.Combine(project.Folder, DetailsFile)))
+                throw new WorkshopException("This project's folder isn't there any more:" + Environment.NewLine + project.Folder);
+            recycle(project.Folder);
         }
 
         /// <summary>Only ever used on a folder that Create has just made.</summary>

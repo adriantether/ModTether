@@ -235,6 +235,69 @@ namespace ModTether.Core
             }
         }
 
+        /// <summary>The same for files that aren't in an archive. Install moves files, so it gets copies.</summary>
+        /// <param name="files">From each file's place in the game folder to where it is now.</param>
+        public StagedMod Stage(Dictionary<string, string> files, Action<int> percent)
+        {
+            var staged = new StagedMod { Folder = Path.Combine(_work, "Temp", Guid.NewGuid().ToString("N").Substring(0, 8)) };
+            try
+            {
+                int done = 0;
+                foreach (KeyValuePair<string, string> file in files)
+                {
+                    GamePath(file.Key); // Refuses a place outside the game.
+                    string copy = InsideFolder(staged.Folder, file.Key);
+                    Directory.CreateDirectory(Path.GetDirectoryName(copy));
+                    File.Copy(file.Value, copy);
+                    File.SetAttributes(copy, FileAttributes.Normal);
+                    percent(++done * 100 / files.Count);
+                }
+                staged.Files = files.Keys.ToList();
+                staged.Map = files.Keys.ToDictionary(f => f, f => f);
+                return staged;
+            }
+            catch
+            {
+                Discard(staged);
+                throw;
+            }
+        }
+
+        /// <summary>The record of a project of the user's own, new or from an earlier test.</summary>
+        public ModEntry EntryForProject(string folder, string name)
+        {
+            ModEntry mod = Mods.FirstOrDefault(m => folder.Equals(m.Project, StringComparison.OrdinalIgnoreCase));
+            if (mod == null)
+            {
+                mod = new ModEntry { Id = NewId(name), Project = folder, Category = CategoryList.Uncategorised, Placed = true };
+                Mods.Add(mod);
+            }
+            mod.Name = name;
+            return mod;
+        }
+
+        /// <summary>Which of these plugins are in the game already, but switched off.</summary>
+        public List<string> PluginsOff(IEnumerable<string> files)
+        {
+            return PluginsIn(files.Select(f => new InstalledFile { Path = f })).Where(p => File.Exists(GamePath("Data/" + p)) && !IsOfficialPlugin(p) && !_plugins.IsActive(p)).ToList();
+        }
+
+        /// <summary>Takes a project out after a test, and leaves the plugins as they were before it.</summary>
+        public void UninstallProject(ModEntry mod)
+        {
+            Uninstall(mod);
+            if (mod.WereOff != null && mod.WereOff.Count > 0)
+                _plugins.Remove(mod.WereOff);
+            mod.WereOff = null;
+            Save(mod);
+        }
+
+        /// <summary>Files in the game that belong to mods installed after this one.</summary>
+        public HashSet<string> FilesOnTopOf(ModEntry mod)
+        {
+            return new HashSet<string>(Mods.Where(m => m != mod && m.IsInstalled() && m.InstallOrder > mod.InstallOrder).SelectMany(m => m.Files).Select(f => f.Path), StringComparer.OrdinalIgnoreCase);
+        }
+
         public void Discard(StagedMod staged)
         {
             TryDeleteFolder(staged.Folder);
@@ -280,7 +343,7 @@ namespace ModTether.Core
             mod.Needs = ReadNeeds(staged, map);
             mod.InstallOrder = NextOrder();
             mod.State = ModState.Installing;
-            mod.AddLog("Installing " + mod.ArchiveFile + " (" + plan.Count + " files)");
+            mod.AddLog("Installing " + (mod.ArchiveFile ?? mod.Name) + " (" + plan.Count + " files)");
             foreach (string choice in picked ?? new List<string>())
                 mod.AddLog("Chosen: " + choice);
             Save(mod);

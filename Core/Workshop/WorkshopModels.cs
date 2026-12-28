@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace ModTether.Core.Workshop
 {
@@ -74,6 +76,43 @@ namespace ModTether.Core.Workshop
         public string Text { get; set; }
 
         internal string Program; // Null to leave it to Windows.
+    }
+
+    /// <summary>A file that was changed or made in the game's folder while a project was in the game.</summary>
+    public class TestChange
+    {
+        /// <summary>Its place in the game folder, with forward slashes.</summary>
+        public string Path { get; set; }
+        public string Kind { get; set; }
+        public long Size { get; set; }
+        /// <summary>True if it isn't in the project yet.</summary>
+        public bool IsNew { get; set; }
+        /// <summary>True if the user also changed it in the project since, so that one of the two has to give way.</summary>
+        public bool IsAlsoChangedHere { get; set; }
+        /// <summary>False for something that probably isn't part of the mod.</summary>
+        public bool IsLikely { get; set; }
+    }
+
+    /// <summary>What goes in a packed mod.</summary>
+    public class PackPlan
+    {
+        /// <summary>Their places in the game folder, with forward slashes.</summary>
+        public List<string> Files { get; set; }
+        /// <summary>Files that aren't of any use to the people who install it.</summary>
+        public List<string> LeftOut { get; set; }
+        public long Size { get; set; }
+        /// <summary>True if the project is in the game now, where it may have changes that aren't in the project yet.</summary>
+        public bool IsBeingTested { get; set; }
+
+        internal string Name;
+
+        /// <summary>The name of the packed file for a version.</summary>
+        public string FileFor(string version)
+        {
+            string name = (Name + " " + version).Trim();
+            // A project's name can be changed to anything, but a file's can't.
+            return new string(name.Select(c => c < ' ' || "\\/:*?\"<>|".IndexOf(c) >= 0 ? '-' : c).ToArray()) + ".7z";
+        }
     }
 
     public class ProjectDetails

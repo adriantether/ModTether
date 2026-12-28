@@ -48,6 +48,7 @@ namespace ModTether.Forms
             this.lblEmpty = new System.Windows.Forms.Label();
             this.lblFile = new System.Windows.Forms.Label();
             this.btnClose = new System.Windows.Forms.Button();
+            this.btnFromGame = new System.Windows.Forms.Button();
             this.lblStatus = new System.Windows.Forms.Label();
             this.pnlBottom = new System.Windows.Forms.Panel();
             this.pnlHeader.SuspendLayout();
@@ -234,17 +235,29 @@ namespace ModTether.Forms
             this.btnClose.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right));
             this.btnClose.Location = new System.Drawing.Point(748, 4);
             this.btnClose.Size = new System.Drawing.Size(100, 32);
-            this.btnClose.TabIndex = 1;
+            this.btnClose.TabIndex = 2;
             this.btnClose.Text = "Close";
             this.btnClose.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnClose.UseVisualStyleBackColor = true;
             this.btnClose.Name = "btnClose";
             // 
+            // btnFromGame
+            // 
+            this.btnFromGame.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right));
+            this.btnFromGame.Location = new System.Drawing.Point(570, 4);
+            this.btnFromGame.Size = new System.Drawing.Size(172, 32);
+            this.btnFromGame.TabIndex = 1;
+            this.btnFromGame.Text = "Add from the game...";
+            this.btnFromGame.UseVisualStyleBackColor = true;
+            this.btnFromGame.Click += new System.EventHandler(this.btnFromGame_Click);
+            this.toolTip.SetToolTip(this.btnFromGame, "Finds one of the game's own textures or models, and copies it to the project");
+            this.btnFromGame.Name = "btnFromGame";
+            // 
             // lblStatus
             // 
             this.lblStatus.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right));
             this.lblStatus.Location = new System.Drawing.Point(12, 10);
-            this.lblStatus.Size = new System.Drawing.Size(724, 22);
+            this.lblStatus.Size = new System.Drawing.Size(546, 22);
             this.lblStatus.TabIndex = 0;
             this.lblStatus.AutoEllipsis = true;
             this.lblStatus.UseMnemonic = false;
@@ -256,6 +269,7 @@ namespace ModTether.Forms
             this.pnlBottom.Size = new System.Drawing.Size(860, 46);
             this.pnlBottom.TabIndex = 5;
             this.pnlBottom.Controls.Add(this.btnClose);
+            this.pnlBottom.Controls.Add(this.btnFromGame);
             this.pnlBottom.Controls.Add(this.lblStatus);
             this.pnlBottom.Name = "pnlBottom";
             // 
@@ -309,6 +323,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.Label lblEmpty;
         private System.Windows.Forms.Label lblFile;
         private System.Windows.Forms.Button btnClose;
+        private System.Windows.Forms.Button btnFromGame;
         private System.Windows.Forms.Label lblStatus;
         private System.Windows.Forms.Panel pnlBottom;
     }

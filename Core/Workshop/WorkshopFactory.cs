@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using Microsoft.VisualBasic.FileIO;
 
 namespace ModTether.Core.Workshop
 {
@@ -9,13 +10,15 @@ namespace ModTether.Core.Workshop
         /// <param name="gameFolder">Null if the game hasn't been found. The tools kept in its folder are then missing.</param>
         public static IWorkshop Create(string gameFolder)
         {
-            return Create(WorkshopPlaces.OnThisPc(gameFolder), start => Process.Start(start)?.Dispose());
+            // With all its dialogs, Windows asks first if something is too big for the Recycle Bin.
+            return Create(WorkshopPlaces.OnThisPc(gameFolder), start => Process.Start(start)?.Dispose(),
+                folder => FileSystem.DeleteDirectory(folder, UIOption.AllDialogs, RecycleOption.SendToRecycleBin, UICancelOption.DoNothing));
         }
 
-        /// <summary>For tests, with folders of their own.</summary>
-        internal static IWorkshop Create(WorkshopPlaces places, Action<ProcessStartInfo> start)
+        /// <summary>For tests, with folders and a bin of their own.</summary>
+        internal static IWorkshop Create(WorkshopPlaces places, Action<ProcessStartInfo> start, Action<string> recycle)
         {
-            return new WorkshopGuard(new WorkshopEngine(places, start));
+            return new WorkshopGuard(new WorkshopEngine(places, start, recycle));
         }
     }
 }

@@ -2,12 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
 namespace ModTether.Core
 {
-    /// <summary>Unpacks archives with the 7-Zip program. Handles .7z, .zip and .rar alike.</summary>
+    /// <summary>Unpacks archives with the 7-Zip program, .7z, .zip and .rar alike, and makes new .7z ones.</summary>
     public class SevenZip
     {
         private readonly string _exe;
@@ -25,12 +26,7 @@ namespace ModTether.Core
             if (only != null)
                 arguments.AddRange(only);
 
-            Run(arguments, line =>
-            {
-                Match match = Regex.Match(line, @"^\s*(\d{1,3})%");
-                if (match.Success && percent != null)
-                    percent(Math.Min(100, int.Parse(match.Groups[1].Value)));
-            });
+            Run(arguments, line => ReadPercent(line, percent));
         }
 
         /// <summary>Reads what is in an archive without unpacking it.</summary>
@@ -67,12 +63,38 @@ namespace ModTether.Core
             return items;
         }
 
-        private void Run(List<string> arguments, Action<string> onLine)
+        /// <summary>Adds files to a .7z archive, and makes it if it isn't there.</summary>
+        /// <param name="files">Their places in the folder, with forward slashes. They keep those in the archive.</param>
+        public void Add(string archive, string folder, IEnumerable<string> files, Action<int> percent)
+        {
+            string list = Path.GetTempFileName(); // There can be too many for a command line.
+            try
+            {
+                File.WriteAllLines(list, files.Select(f => f.Replace('/', Path.DirectorySeparatorChar)), new UTF8Encoding(false));
+                Run(new List<string> { "a", "-t7z", "-y", "-bsp1", "-spd", "-scsUTF-8", archive, "@" + list }, line => ReadPercent(line, percent),
+                    folder, "7-Zip could not pack these files. One may be open in another program, or the drive may be full.");
+            }
+            finally
+            {
+                File.Delete(list);
+            }
+        }
+
+        private static void ReadPercent(string line, Action<int> percent)
+        {
+            Match match = Regex.Match(line, @"^\s*(\d{1,3})%");
+            if (match.Success && percent != null)
+                percent(Math.Min(100, int.Parse(match.Groups[1].Value)));
+        }
+
+        private void Run(List<string> arguments, Action<string> onLine, string workingFolder = null,
+            string problem = "7-Zip could not read this file. The download may be damaged, incomplete or password protected.")
         {
             var start = new ProcessStartInfo(_exe)
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,
+                WorkingDirectory = workingFolder ?? "",
                 RedirectStandardInput = true,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
@@ -111,7 +133,7 @@ namespace ModTether.Core
 
                 if (process.ExitCode != 0)
                 {
-                    throw new ModException("7-Zip could not read this file. The download may be damaged, incomplete or password protected."
+                    throw new ModException(problem
                         + Environment.NewLine + Environment.NewLine + errors.ToString().Trim());
                 }
             }

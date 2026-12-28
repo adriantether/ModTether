@@ -6,22 +6,26 @@ using System.Linq;
 
 namespace ModTether.Core.Workshop
 {
-    /// <summary>Brings the parts of the Workshop together: ToolCatalog and ToolFinder for the tools, ProjectStore for the projects, and ProjectFiles and FileKinds for
+    /// <summary>Brings the parts of the Workshop together: ToolCatalog and ToolFinder for the tools, ProjectStore for the projects, Packer to pack them, and ProjectFiles and FileKinds for
     /// what is in them.</summary>
     internal class WorkshopEngine : IWorkshop
     {
         private readonly WorkshopPlaces _places;
         private readonly ToolFinder _finder;
         private readonly Action<ProcessStartInfo> _start;
+        private readonly Action<string> _recycle;
         private readonly string _settingsPath;
         private WorkshopSettings _settings;
+        private List<ProjectFile> _gameFiles; // Null until they're asked for.
 
         /// <param name="start">Opens a program. Tests hand over something that only takes notes.</param>
-        public WorkshopEngine(WorkshopPlaces places, Action<ProcessStartInfo> start)
+        /// <param name="recycle">Sends a folder to the Recycle Bin.</param>
+        public WorkshopEngine(WorkshopPlaces places, Action<ProcessStartInfo> start, Action<string> recycle)
         {
             _places = places;
             _finder = new ToolFinder(places);
             _start = start;
+            _recycle = recycle;
             _settingsPath = Path.Combine(places.OwnFolder, "workshop.json");
         }
 
@@ -160,6 +164,21 @@ namespace ModTether.Core.Workshop
             RememberAuthor(project.Details.Author);
         }
 
+        public void Delete(ModProject project)
+        {
+            ProjectStore.Delete(project, _recycle);
+        }
+
+        public PackPlan PlanPack(ModProject project)
+        {
+            return Packer.Plan(project);
+        }
+
+        public string Pack(ModProject project, IModPacker packer, string folder, IProgress<int> progress)
+        {
+            return Packer.Pack(project, packer, folder, progress);
+        }
+
         private void RememberAuthor(string author)
         {
             if (string.IsNullOrWhiteSpace(author) || author == Settings.LastAuthor)
@@ -180,9 +199,55 @@ namespace ModTether.Core.Workshop
             return ProjectFiles.TakeOut(project, files, progress);
         }
 
-        public OpeningPlan PlanOpening(ProjectFile file)
+        // ---------------------------------------------------------------- the game's own files
+
+        public List<ProjectFile> LoadGameFiles(IProgress<int> progress)
+        {
+            return _gameFiles = _gameFiles ?? GameLibrary.Load(Game, progress);
+        }
+
+        public int CopyFromGame(ModProject project, List<ProjectFile> files, IProgress<int> progress)
+        {
+            return GameLibrary.Copy(project, files, progress);
+        }
+
+        // ---------------------------------------------------------------- testing
+
+        private string Game
+        {
+            get { return _places.GameFolder ?? throw new WorkshopException("Fallout 4 hasn't been found yet. Choose its folder in the Settings menu."); }
+        }
+
+        public Dictionary<string, string> FilesToTest(ModProject project)
+        {
+            return TestBench.FilesOf(project);
+        }
+
+        public void StartTest(ModProject project)
+        {
+            TestBench.Start(project, Game);
+        }
+
+        public List<TestChange> FindChanges(ModProject project, ICollection<string> others)
+        {
+            return TestBench.FindChanges(project, Game, others);
+        }
+
+        public void BringBack(ModProject project, List<TestChange> changes)
+        {
+            TestBench.BringBack(project, Game, changes);
+        }
+
+        public void EndTest(ModProject project)
+        {
+            TestBench.End(project);
+        }
+
+        public OpeningPlan PlanOpening(ModProject project, ProjectFile file)
         {
             FileKind kind = FileKinds.Of(file.Name);
+            if (kind == FileKinds.Plugin)
+                return PlanPlugin(project);
             if (kind.IsText)
                 return new OpeningPlan { CanOpen = true, Text = "Opens in Notepad.", Program = "notepad.exe" };
             foreach (ToolInfo tool in kind.Tools.Select(InfoOf))
@@ -199,13 +264,33 @@ namespace ModTether.Core.Workshop
             };
         }
 
-        public void OpenFile(ProjectFile file)
+        /// <summary>FO4Edit reads the game's Data folder, so that's where a plugin has to be to work on it.</summary>
+        private OpeningPlan PlanPlugin(ModProject project)
+        {
+            string path = PathOf(InfoOf(ToolCatalog.PluginEditor));
+            if (path == null)
+                return new OpeningPlan { Text = "To change it you need FO4Edit. See the Tools page of the Workshop." };
+            if (!TestBench.HasRecord(project))
+                return new OpeningPlan { Text = "FO4Edit only works on plugins that are in the game's own folder. Press Put in the game first, on the Workshop's page." };
+            return new OpeningPlan
+            {
+                CanOpen = true,
+                Text = "Opens FO4Edit, for the copy that's in the game. Tick just this plugin when it asks. Your changes come back here when you update the test or take it out."
+            };
+        }
+
+        public void OpenFile(ModProject project, ProjectFile file)
         {
             if (file.Place == FilePlace.InArchive)
                 throw new WorkshopException("It has to be taken out of its archive first.");
-            OpeningPlan plan = PlanOpening(file);
+            OpeningPlan plan = PlanOpening(project, file);
             if (!plan.CanOpen)
                 throw new WorkshopException(plan.Text);
+            if (FileKinds.Of(file.Name) == FileKinds.Plugin)
+            {
+                OpenTool(ToolCatalog.PluginEditor);
+                return;
+            }
             if (!File.Exists(file.Path))
                 throw new WorkshopException("That file isn't there any more:" + Environment.NewLine + file.Path);
             _start(plan.Program == null

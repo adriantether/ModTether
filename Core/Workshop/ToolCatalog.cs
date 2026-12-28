@@ -24,6 +24,7 @@ namespace ModTether.Core.Workshop
     {
         public const string CreationKit = "creation-kit";
         public const string CreationKitFixes = "ckpe";
+        public const string PluginEditor = "fo4edit";
 
         private const string First = "The basics";
         private const string Looks = "Looks";
@@ -44,7 +45,7 @@ namespace ModTether.Core.Workshop
             },
             new ToolInfo
             {
-                Id = "fo4edit", Name = "FO4Edit", Group = First, Purpose = "Quick changes to plugins, and seeing what clashes",
+                Id = PluginEditor, Name = "FO4Edit", Group = First, Purpose = "Quick changes to plugins, and seeing what clashes",
                 Link = "https://www.nexusmods.com/fallout4/mods/2737", Files = new[] { "FO4Edit64.exe", "FO4Edit.exe" },
                 Places = new[] { "{game}", @"{game}\FO4Edit", @"{game}\Tools\FO4Edit", @"{programs}\FO4Edit" }
             },

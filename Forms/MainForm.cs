@@ -1019,7 +1019,7 @@ namespace ModTether.Forms
                 return;
             }
             ModEntry mod = _current;
-            if (GameIsRunning())
+            if (IsForWorkshop(mod) || GameIsRunning())
                 return;
 
             string question = "Uninstall " + mod.Name + "?" + Environment.NewLine + Environment.NewLine

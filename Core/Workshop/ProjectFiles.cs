@@ -14,7 +14,7 @@ namespace ModTether.Core.Workshop
             string data = Path.Combine(project.GetModFolder(), "Data");
             foreach (string path in Directory.GetFiles(project.GetFolder(), "*", SearchOption.AllDirectories).OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
             {
-                if (path == Path.Combine(project.GetFolder(), ProjectStore.DetailsFile) || path.EndsWith(".unfinished"))
+                if (path == Path.Combine(project.GetFolder(), ProjectStore.DetailsFile) || TestBench.IsRecord(project, path) || path.EndsWith(".unfinished"))
                     continue;
                 string folder = IsIn(path, data) ? data : IsIn(path, project.GetModFolder()) ? project.GetModFolder() : project.GetFolder();
                 var file = new ProjectFile

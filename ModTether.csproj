@@ -195,6 +195,33 @@
     <EmbeddedResource Update="Forms\WorkshopForm.resx">
       <DependentUpon>WorkshopForm.cs</DependentUpon>
     </EmbeddedResource>
+    <Compile Update="Forms\GameFilesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\GameFilesForm.Designer.cs">
+      <DependentUpon>GameFilesForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\GameFilesForm.resx">
+      <DependentUpon>GameFilesForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\TestChangesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\TestChangesForm.Designer.cs">
+      <DependentUpon>TestChangesForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\TestChangesForm.resx">
+      <DependentUpon>TestChangesForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\PackForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\PackForm.Designer.cs">
+      <DependentUpon>PackForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\PackForm.resx">
+      <DependentUpon>PackForm.cs</DependentUpon>
+    </EmbeddedResource>
     <Compile Update="Forms\ProjectFilesForm.cs">
       <SubType>Form</SubType>
     </Compile>

@@ -48,6 +48,11 @@ namespace ModTether.Core
         /// <summary>What the last look on Nexus found, or null.</summary>
         public UpdateCheck LastCheck { get; set; }
 
+        /// <summary>For a project of the user's own that is in the game for testing: its folder. Null for any other mod.</summary>
+        public string Project { get; set; }
+        /// <summary>For such a project: plugins of other mods that it replaced, and that were switched off. They go off again after the test.</summary>
+        public List<string> WereOff { get; set; }
+
         public ModState State { get; set; }
         public int InstallOrder { get; set; }
         public DateTime? InstalledOn { get; set; }

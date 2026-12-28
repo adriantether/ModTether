@@ -224,13 +224,11 @@ namespace ModTether.Forms
         /// <summary>Title bars and scroll bars are drawn by Windows, which has to be asked for its dark ones.</summary>
         private void ApplyToWindows(Control control)
         {
+            // Pages that haven't been opened yet have no window to ask, and some changes give a control a new one. Do it when they get it.
+            control.HandleCreated -= HandleCreated;
+            control.HandleCreated += HandleCreated;
             if (!control.IsHandleCreated)
-            {
-                // Pages that haven't been opened yet have no window to ask. Do it when they get one.
-                control.HandleCreated -= HandleCreated;
-                control.HandleCreated += HandleCreated;
                 return;
-            }
             try
             {
                 if (control is Form)
@@ -246,6 +244,8 @@ namespace ModTether.Forms
                 else if (control is TreeView || control is ListView || control is TextBox || control is ScrollableControl)
                     SetWindowTheme(control.Handle, IsDark ? "DarkMode_Explorer" : "Explorer", null);
 
+                if (control is ListView list && list.OwnerDraw)
+                    HeadingPainter.Attach(list, this);
                 if (control is TreeView)
                 {
                     IntPtr tips = SendMessage(control.Handle, GetTreeToolTips, IntPtr.Zero, IntPtr.Zero);
@@ -388,15 +388,23 @@ namespace ModTether.Forms
 
         // ---------------------------------------------------------------- lists
 
-        /// <summary>Draws a list's column headings, which otherwise stay light in the dark theme.</summary>
+        /// <summary>Draws a list's column headings, which otherwise stay light in the dark theme. HeadingPainter gets there first on Windows.</summary>
         public void DrawHeading(DrawListViewColumnHeaderEventArgs e)
         {
+            DrawHeading(e.Graphics, e.Bounds, e.Header, e.Font);
+        }
+
+        /// <param name="column">Null for the empty part after the last one.</param>
+        internal void DrawHeading(Graphics g, Rectangle bounds, ColumnHeader column, Font font)
+        {
             using (var back = new SolidBrush(ListHeading.IsEmpty ? ButtonBack : ListHeading))
-                e.Graphics.FillRectangle(back, e.Bounds);
+                g.FillRectangle(back, bounds);
             using (var line = new Pen(Border))
-                e.Graphics.DrawLine(line, e.Bounds.Left, e.Bounds.Bottom - 1, e.Bounds.Right, e.Bounds.Bottom - 1);
-            TextFormatFlags side = e.Header.TextAlign == HorizontalAlignment.Right ? TextFormatFlags.Right : TextFormatFlags.Left;
-            TextRenderer.DrawText(e.Graphics, e.Header.Text, e.Font, Rectangle.Inflate(e.Bounds, -4, 0), Text,
+                g.DrawLine(line, bounds.Left, bounds.Bottom - 1, bounds.Right, bounds.Bottom - 1);
+            if (column == null)
+                return;
+            TextFormatFlags side = column.TextAlign == HorizontalAlignment.Right ? TextFormatFlags.Right : TextFormatFlags.Left;
+            TextRenderer.DrawText(g, column.Text, font, Rectangle.Inflate(bounds, -4, 0), Text,
                 side | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
         }
 

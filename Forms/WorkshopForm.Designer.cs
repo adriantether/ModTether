@@ -38,7 +38,7 @@ namespace ModTether.Forms
             this.tabTools = new System.Windows.Forms.TabPage();
             this.listProjects = new System.Windows.Forms.ListView();
             this.colProject = new System.Windows.Forms.ColumnHeader();
-            this.colVersion = new System.Windows.Forms.ColumnHeader();
+            this.colInGame = new System.Windows.Forms.ColumnHeader();
             this.colFrom = new System.Windows.Forms.ColumnHeader();
             this.colChanged = new System.Windows.Forms.ColumnHeader();
             this.lblNoProjects = new System.Windows.Forms.Label();
@@ -46,8 +46,12 @@ namespace ModTether.Forms
             this.pnlProjects = new System.Windows.Forms.FlowLayoutPanel();
             this.btnNew = new System.Windows.Forms.Button();
             this.btnLook = new System.Windows.Forms.Button();
+            this.btnTest = new System.Windows.Forms.Button();
+            this.btnTakeOut = new System.Windows.Forms.Button();
+            this.btnPack = new System.Windows.Forms.Button();
             this.btnOpenProject = new System.Windows.Forms.Button();
             this.btnDetails = new System.Windows.Forms.Button();
+            this.btnDelete = new System.Windows.Forms.Button();
             this.btnProjectFolder = new System.Windows.Forms.Button();
             this.listTools = new System.Windows.Forms.ListView();
             this.colTool = new System.Windows.Forms.ColumnHeader();
@@ -159,7 +163,7 @@ namespace ModTether.Forms
             this.listProjects.Resize += new System.EventHandler(this.list_Resize);
             this.listProjects.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
             this.colProject,
-            this.colVersion,
+            this.colInGame,
             this.colFrom,
             this.colChanged});
             this.listProjects.Name = "listProjects";
@@ -169,10 +173,10 @@ namespace ModTether.Forms
             this.colProject.Text = "Project";
             this.colProject.Width = 200;
             // 
-            // colVersion
+            // colInGame
             // 
-            this.colVersion.Text = "Version";
-            this.colVersion.Width = 70;
+            this.colInGame.Text = "In the game";
+            this.colInGame.Width = 95;
             // 
             // colFrom
             // 
@@ -214,8 +218,12 @@ namespace ModTether.Forms
             this.pnlProjects.AutoSize = true;
             this.pnlProjects.Controls.Add(this.btnNew);
             this.pnlProjects.Controls.Add(this.btnLook);
+            this.pnlProjects.Controls.Add(this.btnTest);
+            this.pnlProjects.Controls.Add(this.btnTakeOut);
+            this.pnlProjects.Controls.Add(this.btnPack);
             this.pnlProjects.Controls.Add(this.btnOpenProject);
             this.pnlProjects.Controls.Add(this.btnDetails);
+            this.pnlProjects.Controls.Add(this.btnDelete);
             this.pnlProjects.Controls.Add(this.btnProjectFolder);
             this.pnlProjects.Name = "pnlProjects";
             // 
@@ -241,11 +249,44 @@ namespace ModTether.Forms
             this.toolTip.SetToolTip(this.btnLook, "Lists the project's files, and opens them in the right tools");
             this.btnLook.Name = "btnLook";
             // 
+            // btnTest
+            // 
+            this.btnTest.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
+            this.btnTest.Size = new System.Drawing.Size(140, 32);
+            this.btnTest.TabIndex = 2;
+            this.btnTest.Text = "Put in the game";
+            this.btnTest.UseVisualStyleBackColor = true;
+            this.btnTest.Click += new System.EventHandler(this.btnTest_Click);
+            this.toolTip.SetToolTip(this.btnTest, "Installs the project like any other mod, so that you can try it");
+            this.btnTest.Name = "btnTest";
+            // 
+            // btnTakeOut
+            // 
+            this.btnTakeOut.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
+            this.btnTakeOut.Size = new System.Drawing.Size(150, 32);
+            this.btnTakeOut.TabIndex = 3;
+            this.btnTakeOut.Text = "Take out of the game";
+            this.btnTakeOut.UseVisualStyleBackColor = true;
+            this.btnTakeOut.Click += new System.EventHandler(this.btnTakeOut_Click);
+            this.toolTip.SetToolTip(this.btnTakeOut, "Uninstalls it, and brings back what you changed there");
+            this.btnTakeOut.Name = "btnTakeOut";
+            // 
+            // btnPack
+            // 
+            this.btnPack.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
+            this.btnPack.Size = new System.Drawing.Size(120, 32);
+            this.btnPack.TabIndex = 4;
+            this.btnPack.Text = "Pack it up...";
+            this.btnPack.UseVisualStyleBackColor = true;
+            this.btnPack.Click += new System.EventHandler(this.btnPack_Click);
+            this.toolTip.SetToolTip(this.btnPack, "Makes one file of the project, to install or share");
+            this.btnPack.Name = "btnPack";
+            // 
             // btnOpenProject
             // 
             this.btnOpenProject.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
             this.btnOpenProject.Size = new System.Drawing.Size(110, 32);
-            this.btnOpenProject.TabIndex = 2;
+            this.btnOpenProject.TabIndex = 5;
             this.btnOpenProject.Text = "Open folder";
             this.btnOpenProject.UseVisualStyleBackColor = true;
             this.btnOpenProject.Click += new System.EventHandler(this.btnOpenProject_Click);
@@ -256,18 +297,29 @@ namespace ModTether.Forms
             // 
             this.btnDetails.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
             this.btnDetails.Size = new System.Drawing.Size(100, 32);
-            this.btnDetails.TabIndex = 3;
+            this.btnDetails.TabIndex = 6;
             this.btnDetails.Text = "Details...";
             this.btnDetails.UseVisualStyleBackColor = true;
             this.btnDetails.Click += new System.EventHandler(this.btnDetails_Click);
             this.toolTip.SetToolTip(this.btnDetails, "Changes the name, version, author and description");
             this.btnDetails.Name = "btnDetails";
             // 
+            // btnDelete
+            // 
+            this.btnDelete.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
+            this.btnDelete.Size = new System.Drawing.Size(100, 32);
+            this.btnDelete.TabIndex = 7;
+            this.btnDelete.Text = "Delete...";
+            this.btnDelete.UseVisualStyleBackColor = true;
+            this.btnDelete.Click += new System.EventHandler(this.btnDelete_Click);
+            this.toolTip.SetToolTip(this.btnDelete, "Sends the project to the Recycle Bin");
+            this.btnDelete.Name = "btnDelete";
+            // 
             // btnProjectFolder
             // 
             this.btnProjectFolder.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
             this.btnProjectFolder.Size = new System.Drawing.Size(160, 32);
-            this.btnProjectFolder.TabIndex = 4;
+            this.btnProjectFolder.TabIndex = 8;
             this.btnProjectFolder.Text = "Where they're kept...";
             this.btnProjectFolder.UseVisualStyleBackColor = true;
             this.btnProjectFolder.Click += new System.EventHandler(this.btnProjectFolder_Click);
@@ -448,7 +500,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.TabPage tabTools;
         private System.Windows.Forms.ListView listProjects;
         private System.Windows.Forms.ColumnHeader colProject;
-        private System.Windows.Forms.ColumnHeader colVersion;
+        private System.Windows.Forms.ColumnHeader colInGame;
         private System.Windows.Forms.ColumnHeader colFrom;
         private System.Windows.Forms.ColumnHeader colChanged;
         private System.Windows.Forms.Label lblNoProjects;
@@ -456,8 +508,12 @@ namespace ModTether.Forms
         private System.Windows.Forms.FlowLayoutPanel pnlProjects;
         private System.Windows.Forms.Button btnNew;
         private System.Windows.Forms.Button btnLook;
+        private System.Windows.Forms.Button btnTest;
+        private System.Windows.Forms.Button btnTakeOut;
+        private System.Windows.Forms.Button btnPack;
         private System.Windows.Forms.Button btnOpenProject;
         private System.Windows.Forms.Button btnDetails;
+        private System.Windows.Forms.Button btnDelete;
         private System.Windows.Forms.Button btnProjectFolder;
         private System.Windows.Forms.ListView listTools;
         private System.Windows.Forms.ColumnHeader colTool;
