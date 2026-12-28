@@ -37,6 +37,45 @@ namespace ModTether.Core.Workshop
         }
     }
 
+    public enum FilePlace
+    {
+        /// <summary>In the mod, as a file of its own.</summary>
+        Loose,
+        /// <summary>In the mod, inside a .ba2 archive.</summary>
+        InArchive,
+        /// <summary>With the project's other files, such as Blender ones.</summary>
+        NotInMod
+    }
+
+    /// <summary>A file in a project, or in one of its archives.</summary>
+    public class ProjectFile
+    {
+        /// <summary>Its place in the game's Data folder, with forward slashes. In the project's folder if it isn't in the mod.</summary>
+        public string Name { get; set; }
+        /// <summary>Such as Texture or Model.</summary>
+        public string Kind { get; set; }
+        public long Size { get; set; }
+        public FilePlace Place { get; set; }
+        /// <summary>Where it is on the disk. For a file in an archive, that's the archive.</summary>
+        public string Path { get; set; }
+        /// <summary>True for one in an archive that also has a loose copy. The game uses the loose one.</summary>
+        public bool IsReplaced { get; set; }
+        /// <summary>What is wrong with it, or null.</summary>
+        public string Problem { get; set; }
+
+        internal ArchivedFile Archived;
+    }
+
+    /// <summary>What happens if the user opens a file.</summary>
+    public class OpeningPlan
+    {
+        public bool CanOpen { get; set; }
+        /// <summary>For the user: what it opens in, or why it can't be opened.</summary>
+        public string Text { get; set; }
+
+        internal string Program; // Null to leave it to Windows.
+    }
+
     public class ProjectDetails
     {
         public string Name { get; set; }

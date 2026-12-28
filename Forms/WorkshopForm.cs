@@ -114,7 +114,7 @@ namespace ModTether.Forms
         private void ShowProject()
         {
             ModProject project = Project;
-            btnOpenProject.Enabled = btnDetails.Enabled = project != null;
+            btnLook.Enabled = btnOpenProject.Enabled = btnDetails.Enabled = project != null;
             if (project == null)
             {
                 lblProject.Text = "";
@@ -136,7 +136,7 @@ namespace ModTether.Forms
 
         private void listProjects_ItemActivate(object sender, EventArgs e)
         {
-            btnOpenProject.PerformClick();
+            btnLook.PerformClick();
         }
 
         private async void btnNew_Click(object sender, EventArgs e)
@@ -163,6 +163,13 @@ namespace ModTether.Forms
             if (IsDisposed)
                 return;
             await ShowProjectsAsync(project?.GetFolder());
+        }
+
+        private async void btnLook_Click(object sender, EventArgs e)
+        {
+            using (var form = new ProjectFilesForm(_workshop, _host, Project, _theme))
+                form.ShowDialog(this);
+            await ShowProjectsAsync();
         }
 
         private void btnOpenProject_Click(object sender, EventArgs e)

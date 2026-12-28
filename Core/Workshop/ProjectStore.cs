@@ -13,7 +13,7 @@ namespace ModTether.Core.Workshop
     /// </summary>
     internal static class ProjectStore
     {
-        private const string DetailsFile = "project.json";
+        public const string DetailsFile = "project.json";
 
         public static List<ModProject> Load(string folder)
         {
@@ -90,15 +90,12 @@ namespace ModTether.Core.Workshop
         {
             if (source.Files.Count == 0)
                 throw new WorkshopException("There are no files to copy from " + source.Name + ".");
-            string root = Path.GetFullPath(folder) + Path.DirectorySeparatorChar;
             List<KeyValuePair<string, FileInfo>> files = source.Files.Select(f => new KeyValuePair<string, FileInfo>(f.Key, new FileInfo(f.Value))).ToList();
             long all = Math.Max(1, files.Sum(f => f.Value.Length));
             long done = 0;
             foreach (KeyValuePair<string, FileInfo> file in files)
             {
-                string target = Path.GetFullPath(Path.Combine(root, file.Key.Replace('/', Path.DirectorySeparatorChar)));
-                if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-                    throw new WorkshopException("This mod has a file that would go outside the project, so nothing was copied.");
+                string target = SafePath.Inside(folder, file.Key);
                 Directory.CreateDirectory(Path.GetDirectoryName(target));
                 file.Value.CopyTo(target, false);
                 File.SetAttributes(target, FileAttributes.Normal); // A copy to work on shouldn't be read-only.

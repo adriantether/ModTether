@@ -64,6 +64,26 @@ namespace ModTether.Core.Workshop
             Run(() => _workshop.Save(project));
         }
 
+        public List<ProjectFile> LoadFiles(ModProject project)
+        {
+            return Run(() => _workshop.LoadFiles(project));
+        }
+
+        public OpeningPlan PlanOpening(ProjectFile file)
+        {
+            return Run(() => _workshop.PlanOpening(file));
+        }
+
+        public void OpenFile(ProjectFile file)
+        {
+            Run(() => _workshop.OpenFile(file));
+        }
+
+        public int TakeOut(ModProject project, List<ProjectFile> files, IProgress<int> progress)
+        {
+            return Run(() => _workshop.TakeOut(project, files, progress));
+        }
+
         private static void Run(Action job)
         {
             Run(() =>

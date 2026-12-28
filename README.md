@@ -23,7 +23,7 @@ Not in a release yet:
 
 - Strongbox, with regular backups, checksums, and a stop that undoes
 - A load order page with its own sorter, locks and rules. Updating a mod now keeps its plugins' place in the order, and a button on the main window says when the order needs a look
-- The start of the Workshop, for making mods: projects, and a shelf of tools
+- The start of the Workshop, for making mods: projects, a shelf of tools, and a look inside a project, `.ba2` archives included
 - Clicking a mod or modpack in the list closes the open tool and shows it
 - Letters with tails, such as g and y, are no longer cut off on the Workbench pages
 - Signing in to Nexus Mods and checking the mods you tick for updates, with a count of the requests used and left, for testing. The app has to be registered with Nexus before this can be released
@@ -205,7 +205,7 @@ It asks the app for one thing, an `IPluginFile` to read and write the game's lis
 
 ## Workshop: making mods
 
-**Workbench > Workshop (make mods)**, or Ctrl+K. This is the first part of it: projects and tools. Testing a project in the game and packing it up come next.
+**Workbench > Workshop (make mods)**, or Ctrl+K. It's in progress: projects, looking inside them, and the tools. Testing a project in the game and packing it up come next.
 
 ### My projects
 
@@ -221,6 +221,16 @@ It asks the app for one thing, an `IPluginFile` to read and write the game's lis
 | `project.json` | The name, version, author and description, and the mod it started from |
 
 To remove a project, delete its folder in Windows.
+
+### Looking inside a project
+
+Double-click a project, or press **Look inside**.
+
+- Lists every file with its kind and size, and also the files inside the mod's `.ba2` archives. Pick a kind, or type part of a name to find one.
+- **Open** uses the right tool: textures in Paint.NET or GIMP, models in NifSkope, materials in Material Editor, and scripts and text in Notepad. It never opens programs or anything else that runs by itself.
+- A file in an archive has to come out before you can change it. **Take out of archive** puts a copy in the project, and the game uses that in place of the one in the archive. The archive isn't changed, and a copy that is there already is never replaced.
+- FO4Edit and the Creation Kit only open plugins that are in the game's own folder, so plugins can't be opened from here yet.
+- The list notices changes when you come back from another program.
 
 ### Tools
 
@@ -240,6 +250,10 @@ Everything is in `Core/Workshop`, and uses nothing else from the app. The rest o
 | How tools are looked for, and the Creation Kit version check | `ToolFinder.cs` |
 | What is in a project's folder, and copying a mod into it | `ProjectStore.cs` |
 | Which folders it uses | `WorkshopPlaces.cs` |
+| Which tool opens which kind of file | `FileKinds.cs` |
+| Listing a project's files, and taking them out of archives | `ProjectFiles.cs` |
+| Reading `.ba2` archives | `ArchiveReader.cs`, and `TextureHeader.cs` for the start of a texture, which archives leave out |
+| Keeping files from other people's mods inside the project | `SafePath.cs` |
 | What it remembers | `WorkshopFiles.cs` |
 | Opening tools, and putting the parts together | `WorkshopEngine.cs` |
 | The blueprint headers | `Blueprint.cs`, in `Forms`. They look the same in every theme, and the rest of the page follows the theme |
@@ -381,7 +395,7 @@ Barlow (text) and Saira Stencil One (headings) are in the `Fonts` folder, and ar
 - `Forms/MainForm.Strongbox.cs` and `Forms/IStrongboxHost.cs` - opens Strongbox, and offers a backup when one is due
 - `Core/Backups` - the backups themselves; see Changing the engine
 - `Forms/LoadOrderForm`, `Forms/SortForm`, `Forms/PluginRulesForm`, `Forms/MainForm.LoadOrder.cs`, `Forms/ILoadOrderHost.cs` and `Core/LoadOrder` - the load order; see Load order
-- `Forms/WorkshopForm`, `Forms/NewProjectForm`, `Forms/Blueprint.cs`, `Forms/MainForm.Workshop.cs`, `Forms/IWorkshopHost.cs` and `Core/Workshop` - making mods; see Workshop
+- `Forms/WorkshopForm`, `Forms/NewProjectForm`, `Forms/ProjectFilesForm`, `Forms/Blueprint.cs`, `Forms/MainForm.Workshop.cs`, `Forms/IWorkshopHost.cs` and `Core/Workshop` - making mods; see Workshop
 - `Forms/NexusForm` and `Core/Nexus` - signing in to Nexus Mods, and asking it about mods
 - `Forms/MainForm.Nexus.cs` and `Core/ModUpdates.cs` - the boxes and the request count, and working out if there is an update
 - `Forms/PcCard.cs` and `Forms/PcPictures.cs` - the row of PC parts, and the drawings

@@ -45,6 +45,7 @@ namespace ModTether.Forms
             this.lblProject = new System.Windows.Forms.Label();
             this.pnlProjects = new System.Windows.Forms.FlowLayoutPanel();
             this.btnNew = new System.Windows.Forms.Button();
+            this.btnLook = new System.Windows.Forms.Button();
             this.btnOpenProject = new System.Windows.Forms.Button();
             this.btnDetails = new System.Windows.Forms.Button();
             this.btnProjectFolder = new System.Windows.Forms.Button();
@@ -212,6 +213,7 @@ namespace ModTether.Forms
             this.pnlProjects.Padding = new System.Windows.Forms.Padding(0, 0, 0, 6);
             this.pnlProjects.AutoSize = true;
             this.pnlProjects.Controls.Add(this.btnNew);
+            this.pnlProjects.Controls.Add(this.btnLook);
             this.pnlProjects.Controls.Add(this.btnOpenProject);
             this.pnlProjects.Controls.Add(this.btnDetails);
             this.pnlProjects.Controls.Add(this.btnProjectFolder);
@@ -228,11 +230,22 @@ namespace ModTether.Forms
             this.toolTip.SetToolTip(this.btnNew, "Starts a new mod, from nothing or from a copy of one you have");
             this.btnNew.Name = "btnNew";
             // 
+            // btnLook
+            // 
+            this.btnLook.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
+            this.btnLook.Size = new System.Drawing.Size(120, 32);
+            this.btnLook.TabIndex = 1;
+            this.btnLook.Text = "Look inside...";
+            this.btnLook.UseVisualStyleBackColor = true;
+            this.btnLook.Click += new System.EventHandler(this.btnLook_Click);
+            this.toolTip.SetToolTip(this.btnLook, "Lists the project's files, and opens them in the right tools");
+            this.btnLook.Name = "btnLook";
+            // 
             // btnOpenProject
             // 
             this.btnOpenProject.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
             this.btnOpenProject.Size = new System.Drawing.Size(110, 32);
-            this.btnOpenProject.TabIndex = 1;
+            this.btnOpenProject.TabIndex = 2;
             this.btnOpenProject.Text = "Open folder";
             this.btnOpenProject.UseVisualStyleBackColor = true;
             this.btnOpenProject.Click += new System.EventHandler(this.btnOpenProject_Click);
@@ -243,7 +256,7 @@ namespace ModTether.Forms
             // 
             this.btnDetails.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
             this.btnDetails.Size = new System.Drawing.Size(100, 32);
-            this.btnDetails.TabIndex = 2;
+            this.btnDetails.TabIndex = 3;
             this.btnDetails.Text = "Details...";
             this.btnDetails.UseVisualStyleBackColor = true;
             this.btnDetails.Click += new System.EventHandler(this.btnDetails_Click);
@@ -254,7 +267,7 @@ namespace ModTether.Forms
             // 
             this.btnProjectFolder.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
             this.btnProjectFolder.Size = new System.Drawing.Size(160, 32);
-            this.btnProjectFolder.TabIndex = 3;
+            this.btnProjectFolder.TabIndex = 4;
             this.btnProjectFolder.Text = "Where they're kept...";
             this.btnProjectFolder.UseVisualStyleBackColor = true;
             this.btnProjectFolder.Click += new System.EventHandler(this.btnProjectFolder_Click);
@@ -442,6 +455,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.Label lblProject;
         private System.Windows.Forms.FlowLayoutPanel pnlProjects;
         private System.Windows.Forms.Button btnNew;
+        private System.Windows.Forms.Button btnLook;
         private System.Windows.Forms.Button btnOpenProject;
         private System.Windows.Forms.Button btnDetails;
         private System.Windows.Forms.Button btnProjectFolder;

@@ -6,7 +6,8 @@ using System.Linq;
 
 namespace ModTether.Core.Workshop
 {
-    /// <summary>Brings the parts of the Workshop together: ToolCatalog and ToolFinder for the tools, and ProjectStore for the projects.</summary>
+    /// <summary>Brings the parts of the Workshop together: ToolCatalog and ToolFinder for the tools, ProjectStore for the projects, and ProjectFiles and FileKinds for
+    /// what is in them.</summary>
     internal class WorkshopEngine : IWorkshop
     {
         private readonly WorkshopPlaces _places;
@@ -165,6 +166,51 @@ namespace ModTether.Core.Workshop
                 return;
             Settings.LastAuthor = author;
             KeepSettings();
+        }
+
+        // ---------------------------------------------------------------- the files in a project
+
+        public List<ProjectFile> LoadFiles(ModProject project)
+        {
+            return ProjectFiles.Load(project);
+        }
+
+        public int TakeOut(ModProject project, List<ProjectFile> files, IProgress<int> progress)
+        {
+            return ProjectFiles.TakeOut(project, files, progress);
+        }
+
+        public OpeningPlan PlanOpening(ProjectFile file)
+        {
+            FileKind kind = FileKinds.Of(file.Name);
+            if (kind.IsText)
+                return new OpeningPlan { CanOpen = true, Text = "Opens in Notepad.", Program = "notepad.exe" };
+            foreach (ToolInfo tool in kind.Tools.Select(InfoOf))
+            {
+                string path = PathOf(tool);
+                if (path != null)
+                    return new OpeningPlan { CanOpen = true, Text = "Opens in " + tool.Name + ".", Program = path };
+            }
+            if (kind.IsForWindows)
+                return new OpeningPlan { CanOpen = true, Text = "Opens in the program that Windows uses for these." };
+            return new OpeningPlan
+            {
+                Text = kind.Note ?? "To open it you need " + string.Join(" or ", kind.Tools.Select(t => InfoOf(t).Name)) + ". See the Tools page of the Workshop."
+            };
+        }
+
+        public void OpenFile(ProjectFile file)
+        {
+            if (file.Place == FilePlace.InArchive)
+                throw new WorkshopException("It has to be taken out of its archive first.");
+            OpeningPlan plan = PlanOpening(file);
+            if (!plan.CanOpen)
+                throw new WorkshopException(plan.Text);
+            if (!File.Exists(file.Path))
+                throw new WorkshopException("That file isn't there any more:" + Environment.NewLine + file.Path);
+            _start(plan.Program == null
+                ? new ProcessStartInfo(file.Path) { UseShellExecute = true }
+                : new ProcessStartInfo(plan.Program, "\"" + file.Path + "\"") { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(file.Path) });
         }
     }
 }

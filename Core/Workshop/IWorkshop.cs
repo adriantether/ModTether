@@ -44,5 +44,23 @@ namespace ModTether.Core.Workshop
 
         /// <summary>Changes a project's details. Its folder keeps its name.</summary>
         void Save(ModProject project);
+
+        // ---- the files in a project
+
+        /// <summary>Everything in a project, and in the archives of its mod.</summary>
+        List<ProjectFile> LoadFiles(ModProject project);
+
+        /// <summary>What a file would open in.</summary>
+        OpeningPlan PlanOpening(ProjectFile file);
+
+        /// <summary>Opens a file in the right tool. One in an archive has to be taken out first.</summary>
+        void OpenFile(ProjectFile file);
+
+        /// <summary>
+        /// Puts loose copies of files from archives in the project, where they can be changed. The game uses those in place of the ones in the
+        /// archive. Copies that are there already stay as they are. Returns how many were taken out.
+        /// </summary>
+        /// <param name="progress">Told the percentage that is done.</param>
+        int TakeOut(ModProject project, List<ProjectFile> files, IProgress<int> progress);
     }
 }
