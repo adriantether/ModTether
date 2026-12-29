@@ -9,6 +9,7 @@ namespace ModTether.Core.Looks
     internal class LooksEngine : ILooks
     {
         private const string Folder = "ModTether"; // All that this makes is in a folder with this name.
+        private const int SceneTexture = 1024; // As much as can be seen on a screen.
         private const int SplitSize = 128; // Large enough to see a belt, and small enough not to see every scratch.
         private const string Materials = "materials", Textures = "textures", Meshes = "meshes";
 
@@ -20,6 +21,8 @@ namespace ModTether.Core.Looks
         private readonly ILookSource _game;
         private readonly string _folder;
         private readonly Dictionary<string, TextureFile> _textures = new Dictionary<string, TextureFile>();
+        private readonly Dictionary<LookPart, KeyValuePair<string, LookPicture>> _originals = new Dictionary<LookPart, KeyValuePair<string, LookPicture>>();
+        private readonly Dictionary<LookPart, KeyValuePair<string, LookPicture>> _shown = new Dictionary<LookPart, KeyValuePair<string, LookPicture>>();
 
         public LooksEngine(ILookSource game, string folder)
         {
@@ -31,6 +34,8 @@ namespace ModTether.Core.Looks
 
         public ItemLook Find(IEnumerable<LookModel> models)
         {
+            _shown.Clear();
+            _originals.Clear();
             _textures.Clear(); // They're large, and the user has moved on to another item.
             var look = new ItemLook();
             foreach (LookModel model in models)
@@ -38,10 +43,11 @@ namespace ModTether.Core.Looks
                 byte[] file = _game.Read(Meshes + "/" + GameNames.Below(Meshes, model.Name));
                 if (file == null)
                     continue; // Some of the game's own items name models that were never finished.
+                look.Models.Add(model);
                 var swaps = new Dictionary<string, LookMaterial>();
                 foreach (KeyValuePair<string, LookMaterial> swap in model.Swaps)
                     swaps[GameNames.Below(Materials, swap.Key)] = swap.Value;
-                foreach (string name in ModelReader.Materials(file).Select(m => GameNames.Below(Materials, m)))
+                foreach (string name in new ModelReader(file).Materials.Select(m => GameNames.Below(Materials, m)))
                 {
                     if (!look.Materials.ContainsKey(name))
                         look.Materials[name] = swaps.TryGetValue(name, out LookMaterial swap) ? swap : new LookMaterial { Name = name };
@@ -138,8 +144,91 @@ namespace ModTether.Core.Looks
         private Dye DyeFor(LookPart part, LookColours colours)
         {
             bool isSplit = part.Colour == PartColour.Both && part.Split != null;
+            bool isNone = part.Colour == PartColour.None; // Then only its pieces can have one.
             return new Dye(OpenTexture(part.Texture), part.Strip == null ? null : OpenTexture(part.Strip), part.Shade,
-                part.Colour == PartColour.Second ? colours.Second : colours.Main, colours.Second, isSplit ? part.Split : null);
+                isNone ? null : part.Colour == PartColour.Second ? colours.Second : colours.Main, isNone ? null : colours.Second, isSplit ? part.Split : null, part.Map, part.Pieces);
+        }
+
+        // ---------------------------------------------------------------- in 3D
+
+        public List<string> ListScenes(ItemLook look)
+        {
+            List<LookModel> models = Shown(look);
+            // Such as the light, medium and heavy version of the same chest piece.
+            return models.Select(m => models.Count(o => o.Use == m.Use) == 1 ? m.Use : m.Use + ": " + Path.GetFileNameWithoutExtension(GameNames.Below(Meshes, m.Name))).ToList();
+        }
+
+        private static List<LookModel> Shown(ItemLook look)
+        {
+            return look.Models.Where(m => m.Use != null).GroupBy(m => m.Use + "|" + GameNames.Below(Meshes, m.Name)).Select(g => g.First()).ToList();
+        }
+
+        public LookScene OpenScene(ItemLook look, int number)
+        {
+            if (look.Scenes == null)
+            {
+                // All at once, as the pieces of one can be in the texture of another.
+                foreach (LookPart part in look.Parts)
+                    part.Map = new PieceMap();
+                look.Scenes = Shown(look).Select(m => BuildScene(look, m)).ToList();
+                foreach (LookPart part in look.Parts)
+                    part.Map.Finish();
+            }
+            return look.Scenes[number];
+        }
+
+        private LookScene BuildScene(ItemLook look, LookModel model)
+        {
+            var scene = new LookScene();
+            foreach (ModelShape shape in new ModelReader(_game.Read(Meshes + "/" + GameNames.Below(Meshes, model.Name))).ReadShapes())
+            {
+                string material = GameNames.Below(Materials, shape.Material);
+                LookPart part = !look.Materials.TryGetValue(material, out LookMaterial now) ? null
+                    : look.Parts.Find(p => p.Materials.Contains(GameNames.Below(Materials, now.Name)) && (p.Strip == null || now.Shade == null || now.Shade == p.Shade));
+                // Badges are see-through for the most part, and that isn't shown here. Of what else can't have a colour, only skin and gaps are worth showing.
+                if (part == null ? !material.StartsWith(Wearer) && !material.StartsWith(Shared) : part.IsBadge)
+                    continue;
+                int[] pieces = part?.Map.Add(shape);
+                for (int i = 0; i < shape.Corners.Length / 3; i++)
+                {
+                    var triangle = new LookScene.Triangle { Piece = -1 };
+                    for (int k = 0; k < 3; k++)
+                    {
+                        int point = shape.Corners[i * 3 + k];
+                        Array.Copy(shape.Places, point * 3, triangle.Places, k * 3, 3);
+                        Array.Copy(shape.Facing, point * 3, triangle.Facing, k * 3, 3);
+                        Array.Copy(shape.InTexture, point * 2, triangle.InTexture, k * 2, 2);
+                    }
+                    if (part != null)
+                    {
+                        var piece = new LookPiece { Part = part, Number = pieces[i] };
+                        triangle.Piece = scene.Pieces.FindIndex(p => p.IsSame(piece));
+                        if (triangle.Piece < 0)
+                        {
+                            triangle.Piece = scene.Pieces.Count;
+                            scene.Pieces.Add(piece);
+                        }
+                    }
+                    scene.Triangles.Add(triangle);
+                }
+            }
+            return scene;
+        }
+
+        public LookDrawing Draw(LookScene scene, LookColours colours, LookAngle angle, int width, int height, LookPiece? lit)
+        {
+            Dictionary<LookPart, LookPicture> textures = scene.Pieces.Select(p => p.Part).Distinct().ToDictionary(p => p, p => PictureFor(p, colours));
+            return scene.Draw(textures, angle, width, height, lit);
+        }
+
+        /// <summary>Turning something around draws it many times in the same colours, so the last picture of each part is kept.</summary>
+        private LookPicture PictureFor(LookPart part, LookColours colours)
+        {
+            string wanted = colours == null ? "" : colours.Main + "|" + colours.Second + "|" + part.Colour + "|" + string.Join(",", part.Pieces.Select(p => p.Key + "=" + p.Value));
+            Dictionary<LookPart, KeyValuePair<string, LookPicture>> kept = colours == null ? _originals : _shown;
+            if (!kept.TryGetValue(part, out KeyValuePair<string, LookPicture> shown) || shown.Key != wanted)
+                kept[part] = shown = new KeyValuePair<string, LookPicture>(wanted, Show(part, colours, SceneTexture));
+            return shown.Value;
         }
 
         // ---------------------------------------------------------------- making

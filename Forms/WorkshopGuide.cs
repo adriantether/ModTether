@@ -113,16 +113,29 @@ Easy edits starts from the version that your game uses now, so that mod's change
 # It works like weapons
 On the Workshop page, press Easy edits, and choose Armour and clothing at the top. Click something, type over the boxes, and press Save this change. Or press Make my own version, for a new one beside it. The page Changing a weapon explains the difference.
 
-# Give yours a colour
-On the page Make your own version, pick a main colour. The two pictures show the texture now, and in your colours. The folds, scratches and dirt stay, and the original keeps its own.
-- The second colour is for the smaller bits, such as belts, trim and boots. ModTether finds those by their colour on the original, so check the picture before you make it. Rust and dirt can fool it.
-- If the original is all one colour, there's no second one to change, and the page says so.
-- As it is keeps the original's colour. So a red vault suit can keep its yellow trim.
-- Some things have more than one texture, such as one for men and one for women, or a badge. Pick each from the list under the pictures, and next to it, which of your colours it gets.
+# Paint yours, piece by piece
+On the page Make your own version, yours is there in 3D, with the original beside it. The original in the game keeps its own colours.
+- Pick a colour, and click a piece, such as a tank, a hose or a sleeve. Each can have its own, as many as you like. Or press Paint all of it, and click the pieces that should be different after that.
+- Hold the mouse button down and move to turn it. The wheel zooms. For the small pieces, press Paint it bigger.
+- Undo last takes back one thing, and Undo all takes everything off again, after asking you.
+- The folds, scratches and dirt stay, in the new colour.
+
+# Things to know about painting
+- Sometimes two pieces light up together, such as a left and a right sleeve. They use the same bit of the texture, so they can't be different.
+- The version for men and the one for women can have textures of their own. If there's a list under the original, check the others in it too.
+- The game cuts its models up in its own way, so what looks like one piece can be several, or the other way round.
 - For another colour later, make another one, and delete the first.
 - If you put a better material on it at a workbench, the game may use the colour of that.
 - Weapons can't have a colour yet. Each part of one has its own textures.
 - With the high resolution pack, each texture is large, so a mod with a few of these can be 100 MB.
+
+# 2D options
+You can do without these. They show the flat textures, and split the colours of a whole texture in two: a main colour, and a second one for the smaller bits, such as belts, trim and boots. ModTether finds those by their colour on the original. As it is keeps the original's colour, so a red vault suit can keep its yellow trim.
+If something has more than one texture, you can also choose what each one gets.
+
+# Why is the second colour patchy?
+Because of rust. ModTether can only see the colours in the texture, not what they are. On a vault suit those are blue cloth and yellow trim, so it comes out neat. Power armour is bare metal, and the only other colour on it is rust. So make a chest piece red and orange, and the orange goes wherever the rust was, in blotches.
+The same goes for anything that's worn: dirt, scratches and faded paint are colours too. It can look good on something for a raider. For clean edges, click the pieces in 3D instead.
 
 # Three sorts of protection
 - Damage is for bullets and blows.

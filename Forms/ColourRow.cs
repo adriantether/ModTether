@@ -8,7 +8,7 @@ namespace ModTether.Forms
 {
     /// <summary>
     /// A row of buttons to pick a colour with. The name of each button in the designer says what it is: btnRed or btnRed2 is red, and there can be
-    /// ones for As it is, Same and Other.
+    /// ones for As it is, Same, Back and Other.
     /// </summary>
     internal class ColourRow
     {
@@ -28,6 +28,7 @@ namespace ModTether.Forms
         {
             _buttons = panel.Controls.OfType<Button>().ToList();
             _chosen = chosen;
+            Colour = Colours.TryGetValue(Kind(chosen), out Color start) ? start : (Color?)null;
             foreach (Button button in _buttons)
             {
                 button.AccessibleName = Describe(button);
@@ -42,9 +43,23 @@ namespace ModTether.Forms
         /// <summary>The colour, or null for as it is and for the same as the other row.</summary>
         public Color? Colour;
 
+        /// <summary>Chooses the button for a colour that was picked earlier.</summary>
+        public void Choose(Color? colour, bool isSame = false)
+        {
+            string kind = isSame ? "Same" : colour == null ? "AsItIs" : Colours.Where(c => c.Value == colour).Select(c => c.Key).FirstOrDefault() ?? "Other";
+            _chosen = _buttons.First(b => Kind(b) == kind);
+            Colour = isSame ? null : colour;
+        }
+
         public bool IsSame
         {
             get { return Kind(_chosen) == "Same"; }
+        }
+
+        /// <summary>True for the one that takes a colour off again.</summary>
+        public bool IsBack
+        {
+            get { return Kind(_chosen) == "Back"; }
         }
 
         /// <summary>What was picked, in words.</summary>
@@ -61,7 +76,7 @@ namespace ModTether.Forms
         private static string Describe(Button button)
         {
             string kind = Kind(button);
-            return kind == "AsItIs" ? "as it is" : kind == "Other" ? "your own" : kind == "Same" ? "same as the main one" : kind.ToLowerInvariant();
+            return kind == "AsItIs" ? "as it is" : kind == "Other" ? "your own" : kind == "Same" ? "same as the main one" : kind == "Back" ? "the colour it had before" : kind.ToLowerInvariant();
         }
 
         private bool Pick(Button button)

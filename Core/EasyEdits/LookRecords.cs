@@ -39,13 +39,28 @@ namespace ModTether.Core.EasyEdits
             return record.Fields.TakeWhile(f => f.Type != "OBTE");
         }
 
-        /// <summary>Each model in a record, with the number of its list of materials, or null.</summary>
-        public static IEnumerable<KeyValuePair<string, uint?>> Models(PluginRecord record)
+        /// <summary>A model in a record.</summary>
+        public class RecordModel
+        {
+            public string Name;
+            /// <summary>The number of its list of materials, or null.</summary>
+            public uint? Swap;
+            public string Use;
+        }
+
+        /// <summary>What a model is for. What you see of your own arms has the same textures, but isn't worth showing.</summary>
+        private static string UseOf(PluginRecord record, string[] model)
+        {
+            return record.Type != Worn ? "On the ground" : model[0] == "MOD2" ? "On a man" : model[0] == "MOD3" ? "On a woman" : null;
+        }
+
+        /// <summary>Each model in a record.</summary>
+        public static IEnumerable<RecordModel> Models(PluginRecord record)
         {
             foreach (string[] model in ModelsIn(record))
             {
                 PluginField swap = Own(record).FirstOrDefault(f => f.Type == model[1] && f.Data.Length == 4);
-                yield return new KeyValuePair<string, uint?>(PluginText.Decode(Own(record).First(f => f.Type == model[0]).Data), swap == null ? (uint?)null : Number(swap));
+                yield return new RecordModel { Name = PluginText.Decode(Own(record).First(f => f.Type == model[0]).Data), Swap = swap == null ? (uint?)null : Number(swap), Use = UseOf(record, model) };
             }
         }
 
@@ -348,7 +363,7 @@ namespace ModTether.Core.EasyEdits
         {
             var used = new HashSet<uint>(WornBy(armour).Concat(PartsOf(armour)));
             var swaps = new List<uint?> { TemplateSwap(armour) };
-            swaps.AddRange(mine.Records(Worn).Where(r => used.Contains(r.Id)).Concat(new[] { armour }).SelectMany(Models).Select(m => m.Value));
+            swaps.AddRange(mine.Records(Worn).Where(r => used.Contains(r.Id)).Concat(new[] { armour }).SelectMany(Models).Select(m => m.Swap));
             foreach (PluginRecord part in mine.Records(Part).Where(r => used.Contains(r.Id)))
             {
                 var brings = new List<uint>();

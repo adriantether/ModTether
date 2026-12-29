@@ -90,6 +90,7 @@ namespace ModTether.Forms
         {
             lblDamage.Text = IsArmour ? "Damage protection" : "Damage";
             lblRadiation.Visible = txtRadiation.Visible = lblRadiationWas.Visible = IsArmour;
+            btnMake.Text = IsArmour ? "Make my own version, and paint it..." : "Make my own version...";
             colName.Text = IsArmour ? "Armour or clothing" : "Weapon";
             colDamage.Text = IsArmour ? "Protection" : "Damage";
             colDamage.Width = IsArmour ? 175 : 130;

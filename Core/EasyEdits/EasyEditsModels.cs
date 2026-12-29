@@ -58,6 +58,8 @@ namespace ModTether.Core.EasyEdits
     {
         /// <summary>Its place in the game's meshes folder.</summary>
         public string Name { get; set; }
+        /// <summary>What it's for, such as On a man. Null for one that isn't worth showing.</summary>
+        public string Use { get; set; }
         /// <summary>The materials that the item has in place of the model's own.</summary>
         public Dictionary<string, ItemMaterial> Materials { get; set; }
     }

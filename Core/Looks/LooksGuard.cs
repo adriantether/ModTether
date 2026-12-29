@@ -23,6 +23,21 @@ namespace ModTether.Core.Looks
             return Run(() => _looks.Show(part, colours, size));
         }
 
+        public List<string> ListScenes(ItemLook look)
+        {
+            return Run(() => _looks.ListScenes(look));
+        }
+
+        public LookScene OpenScene(ItemLook look, int number)
+        {
+            return Run(() => _looks.OpenScene(look, number));
+        }
+
+        public LookDrawing Draw(LookScene scene, LookColours colours, LookAngle angle, int width, int height, LookPiece? lit)
+        {
+            return Run(() => _looks.Draw(scene, colours, angle, width, height, lit));
+        }
+
         public Dictionary<string, LookMaterial> Make(ItemLook look, LookColours colours, string name)
         {
             return Run(() => _looks.Make(look, colours, name));

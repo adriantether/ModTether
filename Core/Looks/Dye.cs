@@ -12,7 +12,7 @@ namespace ModTether.Core.Looks
     /// </summary>
     internal class Dye
     {
-        private const int SampleSize = 128;
+        private const int SampleSize = 256;
         private const float Unused = 0.03f; // Darker than this is mostly the empty space between the pieces.
         private const float Calm = 0.75f; // Brings light and dark a little closer together. Rust has so much of both that it would look like noise.
         private const float Shine = 0.6f; // How much of what is too bright for one colour goes to the others.
@@ -21,6 +21,9 @@ namespace ModTether.Core.Looks
         private readonly int _row;
         private readonly ColourSplit _split;
         private readonly Ink _main = new Ink(), _second = new Ink();
+        private readonly PieceMap _map;
+        private readonly Dictionary<int, Ink> _pieces = new Dictionary<int, Ink>();
+        private const int FirstPiece = 100; // Numbers below this are areas of the split.
 
         /// <summary>One of the two colours.</summary>
         private class Ink
@@ -37,10 +40,16 @@ namespace ModTether.Core.Looks
             _row = _strip == null ? 0 : Math.Min(_strip.Height - 1, (int)(shade * _strip.Height));
         }
 
+        /// <param name="pieces">The ones with a colour of their own.</param>
+        /// <param name="map">Where those are. It can be null if there are none.</param>
         /// <param name="split">Which places get the second colour, or null if it all gets the main one.</param>
-        public Dye(TextureFile texture, TextureFile strip, float shade, Color? main, Color? second, ColourSplit split) : this(strip, shade)
+        public Dye(TextureFile texture, TextureFile strip, float shade, Color? main, Color? second, ColourSplit split, PieceMap map, Dictionary<int, Color?> pieces) : this(strip, shade)
         {
             _split = split;
+            _map = map;
+            foreach (KeyValuePair<int, Color?> piece in pieces)
+                _pieces[piece.Key] = new Ink { Colour = piece.Value == null ? null : Split(piece.Value.Value.ToArgb()) };
+            var pieceLights = _pieces.Keys.ToDictionary(k => k, k => new List<float>());
             _main.Colour = main == null ? null : Split(main.Value.ToArgb());
             _second.Colour = second == null ? null : Split(second.Value.ToArgb());
             LookPicture sample = texture.Picture(SampleSize, null);
@@ -48,21 +57,24 @@ namespace ModTether.Core.Looks
             for (int i = 0; i < sample.Pixels.Length; i++)
             {
                 float[] colour = Real(Split(sample.Pixels[i]));
-                byte zone = Find((i % sample.Width + 0.5f) / sample.Width, (i / sample.Width + 0.5f) / sample.Height);
+                int zone = Find((i % sample.Width + 0.5f) / sample.Width, (i / sample.Width + 0.5f) / sample.Height);
                 if (Light(colour) > Unused)
-                    (SecondPart(colour, zone) > 0.5f ? secondLights : mainLights).Add(Light(colour));
+                    (zone >= FirstPiece ? pieceLights[zone - FirstPiece] : SecondPart(colour, zone) > 0.5f ? secondLights : mainLights).Add(Light(colour));
             }
             _main.Usual = mainLights.Count == 0 ? _main.Usual : mainLights.Average();
             _second.Usual = secondLights.Count == 0 ? _second.Usual : secondLights.Average();
+            foreach (KeyValuePair<int, List<float>> lights in pieceLights)
+                _pieces[lights.Key].Usual = lights.Value.Count == 0 ? _main.Usual : lights.Value.Average();
         }
 
         /// <summary>For a place in the texture, what Paint needs to know about it.</summary>
-        public byte Find(float across, float down)
+        public int Find(float across, float down)
         {
-            return _split == null ? (byte)0 : (byte)_split.ZoneAt(across, down);
+            int piece = _map == null || _pieces.Count == 0 ? -1 : _map.PieceAt(across, down);
+            return piece >= 0 && _pieces.ContainsKey(piece) ? FirstPiece + piece : _split == null ? 0 : (int)_split.ZoneAt(across, down);
         }
 
-        private float SecondPart(float[] colour, byte zone)
+        private float SecondPart(float[] colour, int zone)
         {
             return _split == null ? 0 : _split.SecondPart(colour, (ColourSplit.Zone)zone);
         }
@@ -84,14 +96,19 @@ namespace ModTether.Core.Looks
         }
 
         /// <summary>What it looks like without a new colour.</summary>
-        public void Show(float[] colour, byte kind)
+        public void Show(float[] colour, int kind)
         {
             Real(colour).CopyTo(colour, 0);
         }
 
-        public void Paint(float[] colour, byte kind)
+        public void Paint(float[] colour, int kind)
         {
             float[] real = Real(colour);
+            if (kind >= FirstPiece)
+            {
+                With(_pieces[kind - FirstPiece], real).CopyTo(colour, 0);
+                return;
+            }
             float second = SecondPart(real, kind);
             float[] one = second < 1 ? With(_main, real) : null, other = second > 0 ? With(_second, real) : null;
             for (int i = 0; i < 3; i++)

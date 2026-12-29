@@ -301,7 +301,10 @@ To take this part out of ModTether, delete `GameLibrary.cs` and `GameFilesForm`,
 - **Easy edits** changes a weapon's name, damage, value and weight in plain boxes. You don't need FO4Edit for it.
 - For armour and clothing it changes the name, value and weight, and the protection against damage, energy and radiation. Something without energy or radiation protection can be given it. How much power armour can take before it breaks stays as it is.
 - **Make my own version** adds a new weapon or piece of armour that is a copy of one in the game, with your own name, numbers and colour. It's all on one page: the type, what to start from, the name, the numbers and the colour. The original stays as it is, so enemies don't get yours. It takes the same ammo and parts.
-- Armour and clothing can have a main colour, and a second one for belts, trim and other smaller bits, with a picture of the texture before and after. The folds, scratches and dirt stay. ModTether finds the smaller bits by their colour on the original, so an item that's all one colour can't have a second. With more than one texture, each can have its own. For power armour, tick **Change its colour** first. Weapons can't have one yet, as each part of a weapon has its own textures.
+- **Paint it piece by piece, in 3D.** Yours is on the page in 3D, with the original beside it. Turn it around, pick a colour, and click a piece, such as a tank, a hose or a boot. Each can have a colour of its own, or press **Paint all of it**. The folds, scratches and dirt stay.
+- **2D options** shows the flat textures, with a main colour and a second one for belts, trim and other smaller bits. ModTether finds those by their colour on the original. On bare metal, such as power armour, the only other colour is rust, so there it comes out in blotches.
+- It asks before you lose any painting.
+- For power armour, tick **Change its colour** first. Weapons can't have one yet, as each part of a weapon has its own textures.
 - The recoloured textures are copies in the project, in `textures\ModTether` and `materials\ModTether`. Deleting your version deletes those too. They're as large as the game's own, so with the high resolution pack each can be 10 to 20 MB.
 - To get your own in the game, make it at a chemistry station, under Utility, or use the console. It's only there while the mod is: take the mod out, and it disappears from saved games.
 - The changes go in a small plugin in the project, with only the weapons you changed in it. The game's files and other people's mods are only read, never changed.
@@ -341,6 +344,10 @@ Everything is in `Core/Looks`, and uses nothing else from the app. The rest of t
 | How a colour is worked out | `Dye.cs` |
 | Telling a texture's two colours apart | `ColourSplit.cs` |
 | Following the trail from a model to its textures, and what's left alone | `LooksEngine.cs` |
+| Which bits of a model are one piece | `PieceMap.cs` |
+| Drawing it in 3D | `LookScene.cs`. It's a simple picture with one light, made without a graphics card |
+| Turning it with the mouse, and painting by clicking | `PieceCanvas.cs`, in `Forms`. Both the page and the large window, `PiecesForm`, use it |
+| The 2D options | `TexturesForm`, in `Forms` |
 | Reading models, materials and textures | `ModelReader.cs`, `MaterialFile.cs` and `TextureFile.cs` |
 | Where the game's files come from | `GameFileReader.cs`, in `Core/Workshop`, and `MainForm.EasyEdits.cs`, in `Forms` |
 | The colours to choose from | `ColourRow.cs` and `OwnWeaponForm`, in `Forms` |

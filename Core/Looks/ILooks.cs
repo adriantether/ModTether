@@ -17,6 +17,17 @@ namespace ModTether.Core.Looks
         /// <param name="size">The most it can be, in each direction.</param>
         LookPicture Show(LookPart part, LookColours colours, int size);
 
+        /// <summary>The item's models that can be shown in 3D, by name. Empty if there are none.</summary>
+        List<string> ListScenes(ItemLook look);
+
+        /// <summary>Gets one of those ready, with all the pieces that can have a colour of their own.</summary>
+        LookScene OpenScene(ItemLook look, int number);
+
+        /// <summary>Draws it, with the colours of the pieces.</summary>
+        /// <param name="colours">Null for the original, without any of the pieces that were painted.</param>
+        /// <param name="lit">The piece to show a little lighter, or null.</param>
+        LookDrawing Draw(LookScene scene, LookColours colours, LookAngle angle, int width, int height, LookPiece? lit);
+
         /// <summary>Makes the recoloured textures, and materials that use them, for each part that these colours change.</summary>
         /// <param name="name">A name of its own for this look, for its folders.</param>
         /// <returns>Every material that is different for this item, by the name that its models have for it.</returns>

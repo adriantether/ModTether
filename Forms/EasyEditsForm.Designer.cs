@@ -517,7 +517,7 @@ namespace ModTether.Forms
             this.btnMake.Text = "Make my own version...";
             this.btnMake.UseVisualStyleBackColor = true;
             this.btnMake.Click += new System.EventHandler(this.btnMake_Click);
-            this.toolTip.SetToolTip(this.btnMake, "Opens a page to make a new one of your own, with your name, numbers and colour. The one it starts from stays as it is, so enemies don't get yours.");
+            this.toolTip.SetToolTip(this.btnMake, "Opens a page to make a new one of your own, with your name and numbers. Armour and clothing you can paint piece by piece, in 3D. The one it starts from stays as it is, so enemies don't get yours.");
             this.btnMake.Name = "btnMake";
             // 
             // lblNote

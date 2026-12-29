@@ -58,7 +58,6 @@ namespace ModTether.Forms
             this.lblAboutIt = new System.Windows.Forms.Label();
             this.lblColour = new System.Windows.Forms.Label();
             this.chkColour = new ModTether.Forms.ThemedCheckBox();
-            this.lblSecond = new System.Windows.Forms.Label();
             this.pnlColours = new System.Windows.Forms.FlowLayoutPanel();
             this.btnAsItIs = new System.Windows.Forms.Button();
             this.btnBlack = new System.Windows.Forms.Button();
@@ -71,26 +70,19 @@ namespace ModTether.Forms
             this.btnPurple = new System.Windows.Forms.Button();
             this.btnPink = new System.Windows.Forms.Button();
             this.btnOther = new System.Windows.Forms.Button();
-            this.pnlSecond = new System.Windows.Forms.FlowLayoutPanel();
-            this.btnSame2 = new System.Windows.Forms.Button();
-            this.btnAsItIs2 = new System.Windows.Forms.Button();
-            this.btnBlack2 = new System.Windows.Forms.Button();
-            this.btnWhite2 = new System.Windows.Forms.Button();
-            this.btnRed2 = new System.Windows.Forms.Button();
-            this.btnOrange2 = new System.Windows.Forms.Button();
-            this.btnYellow2 = new System.Windows.Forms.Button();
-            this.btnGreen2 = new System.Windows.Forms.Button();
-            this.btnBlue2 = new System.Windows.Forms.Button();
-            this.btnPurple2 = new System.Windows.Forms.Button();
-            this.btnPink2 = new System.Windows.Forms.Button();
-            this.btnOther2 = new System.Windows.Forms.Button();
-            this.lblNoColour = new System.Windows.Forms.Label();
-            this.lblNow = new System.Windows.Forms.Label();
-            this.lblYours = new System.Windows.Forms.Label();
-            this.picNow = new System.Windows.Forms.PictureBox();
+            this.lblClick = new System.Windows.Forms.Label();
+            this.btnAll = new System.Windows.Forms.Button();
+            this.btnUndo = new System.Windows.Forms.Button();
+            this.btnClear = new System.Windows.Forms.Button();
             this.picYours = new System.Windows.Forms.PictureBox();
-            this.cboPart = new ModTether.Forms.ThemedComboBox();
-            this.cboUse = new ModTether.Forms.ThemedComboBox();
+            this.lblNow = new System.Windows.Forms.Label();
+            this.picNow = new System.Windows.Forms.PictureBox();
+            this.cboView = new ModTether.Forms.ThemedComboBox();
+            this.btnFront = new System.Windows.Forms.Button();
+            this.btnBehind = new System.Windows.Forms.Button();
+            this.btnPieces = new System.Windows.Forms.Button();
+            this.btnTextures = new System.Windows.Forms.Button();
+            this.lblNoColour = new System.Windows.Forms.Label();
             this.lblLook = new System.Windows.Forms.Label();
             this.lblProblem = new System.Windows.Forms.Label();
             this.btnMake = new System.Windows.Forms.Button();
@@ -98,14 +90,13 @@ namespace ModTether.Forms
             this.lblHelp = new System.Windows.Forms.Label();
             this.pnlHeader.SuspendLayout();
             this.pnlColours.SuspendLayout();
-            this.pnlSecond.SuspendLayout();
             this.SuspendLayout();
             // 
             // pnlHeader
             // 
             this.pnlHeader.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlHeader.Location = new System.Drawing.Point(0, 0);
-            this.pnlHeader.Size = new System.Drawing.Size(904, 66);
+            this.pnlHeader.Size = new System.Drawing.Size(930, 66);
             this.pnlHeader.TabIndex = 0;
             this.pnlHeader.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlHeader_Paint);
             this.pnlHeader.Resize += new System.EventHandler(this.pnlHeader_Resize);
@@ -118,7 +109,7 @@ namespace ModTether.Forms
             // 
             this.lblTitle.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right));
             this.lblTitle.Location = new System.Drawing.Point(12, 8);
-            this.lblTitle.Size = new System.Drawing.Size(880, 28);
+            this.lblTitle.Size = new System.Drawing.Size(906, 28);
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "Make your own version";
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 14.25F, System.Drawing.FontStyle.Bold);
@@ -128,7 +119,7 @@ namespace ModTether.Forms
             // 
             this.lblAbout.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right));
             this.lblAbout.Location = new System.Drawing.Point(14, 38);
-            this.lblAbout.Size = new System.Drawing.Size(878, 22);
+            this.lblAbout.Size = new System.Drawing.Size(904, 22);
             this.lblAbout.TabIndex = 1;
             this.lblAbout.Text = "";
             this.lblAbout.AutoEllipsis = true;
@@ -336,7 +327,7 @@ namespace ModTether.Forms
             // lblAboutIt
             // 
             this.lblAboutIt.Location = new System.Drawing.Point(12, 350);
-            this.lblAboutIt.Size = new System.Drawing.Size(368, 176);
+            this.lblAboutIt.Size = new System.Drawing.Size(368, 200);
             this.lblAboutIt.TabIndex = 30;
             this.lblAboutIt.UseMnemonic = false;
             this.lblAboutIt.Name = "lblAboutIt";
@@ -345,31 +336,22 @@ namespace ModTether.Forms
             // 
             this.lblColour.Location = new System.Drawing.Point(400, 81);
             this.lblColour.TabIndex = 40;
-            this.lblColour.Text = "Main colour";
+            this.lblColour.Text = "1. Pick a colour";
             this.lblColour.AutoSize = true;
             this.lblColour.UseMnemonic = false;
             this.lblColour.Name = "lblColour";
             // 
             // chkColour
             // 
-            this.chkColour.Location = new System.Drawing.Point(720, 79);
+            this.chkColour.Location = new System.Drawing.Point(730, 79);
             this.chkColour.TabIndex = 41;
             this.chkColour.Text = "Change its colour";
             this.chkColour.AutoSize = true;
             this.chkColour.UseVisualStyleBackColor = true;
             this.chkColour.Visible = false;
             this.chkColour.CheckedChanged += new System.EventHandler(this.chkColour_CheckedChanged);
-            this.toolTip.SetToolTip(this.chkColour, "Tick this to pick a colour for your power armour. Without it, yours looks the same as the original.");
+            this.toolTip.SetToolTip(this.chkColour, "Tick this to paint your power armour. Without it, yours looks the same as the original.");
             this.chkColour.Name = "chkColour";
-            // 
-            // lblSecond
-            // 
-            this.lblSecond.Location = new System.Drawing.Point(400, 144);
-            this.lblSecond.TabIndex = 43;
-            this.lblSecond.Text = "Second colour";
-            this.lblSecond.AutoSize = true;
-            this.lblSecond.UseMnemonic = false;
-            this.lblSecond.Name = "lblSecond";
             // 
             // pnlColours
             // 
@@ -397,7 +379,7 @@ namespace ModTether.Forms
             this.btnAsItIs.TabIndex = 0;
             this.btnAsItIs.Text = "As it is";
             this.btnAsItIs.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnAsItIs, "Leaves the main colour as it is on the original.");
+            this.toolTip.SetToolTip(this.btnAsItIs, "Gives a piece the colours that it has on the original.");
             this.btnAsItIs.Name = "btnAsItIs";
             // 
             // btnBlack
@@ -407,7 +389,7 @@ namespace ModTether.Forms
             this.btnBlack.TabIndex = 1;
             this.btnBlack.Text = "";
             this.btnBlack.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnBlack, "Black for most of it. The folds, scratches and dirt stay, in this colour.");
+            this.toolTip.SetToolTip(this.btnBlack, "Black. Pick this, and then click the pieces that should have it.");
             this.btnBlack.Name = "btnBlack";
             // 
             // btnWhite
@@ -417,7 +399,7 @@ namespace ModTether.Forms
             this.btnWhite.TabIndex = 2;
             this.btnWhite.Text = "";
             this.btnWhite.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnWhite, "White for most of it. The folds, scratches and dirt stay, in this colour.");
+            this.toolTip.SetToolTip(this.btnWhite, "White. Pick this, and then click the pieces that should have it.");
             this.btnWhite.Name = "btnWhite";
             // 
             // btnRed
@@ -427,7 +409,7 @@ namespace ModTether.Forms
             this.btnRed.TabIndex = 3;
             this.btnRed.Text = "";
             this.btnRed.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnRed, "Red for most of it. The folds, scratches and dirt stay, in this colour.");
+            this.toolTip.SetToolTip(this.btnRed, "Red. Pick this, and then click the pieces that should have it.");
             this.btnRed.Name = "btnRed";
             // 
             // btnOrange
@@ -437,7 +419,7 @@ namespace ModTether.Forms
             this.btnOrange.TabIndex = 4;
             this.btnOrange.Text = "";
             this.btnOrange.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnOrange, "Orange for most of it. The folds, scratches and dirt stay, in this colour.");
+            this.toolTip.SetToolTip(this.btnOrange, "Orange. Pick this, and then click the pieces that should have it.");
             this.btnOrange.Name = "btnOrange";
             // 
             // btnYellow
@@ -447,7 +429,7 @@ namespace ModTether.Forms
             this.btnYellow.TabIndex = 5;
             this.btnYellow.Text = "";
             this.btnYellow.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnYellow, "Yellow for most of it. The folds, scratches and dirt stay, in this colour.");
+            this.toolTip.SetToolTip(this.btnYellow, "Yellow. Pick this, and then click the pieces that should have it.");
             this.btnYellow.Name = "btnYellow";
             // 
             // btnGreen
@@ -457,7 +439,7 @@ namespace ModTether.Forms
             this.btnGreen.TabIndex = 6;
             this.btnGreen.Text = "";
             this.btnGreen.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnGreen, "Green for most of it. The folds, scratches and dirt stay, in this colour.");
+            this.toolTip.SetToolTip(this.btnGreen, "Green. Pick this, and then click the pieces that should have it.");
             this.btnGreen.Name = "btnGreen";
             // 
             // btnBlue
@@ -467,7 +449,7 @@ namespace ModTether.Forms
             this.btnBlue.TabIndex = 7;
             this.btnBlue.Text = "";
             this.btnBlue.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnBlue, "Blue for most of it. The folds, scratches and dirt stay, in this colour.");
+            this.toolTip.SetToolTip(this.btnBlue, "Blue. Pick this, and then click the pieces that should have it.");
             this.btnBlue.Name = "btnBlue";
             // 
             // btnPurple
@@ -477,7 +459,7 @@ namespace ModTether.Forms
             this.btnPurple.TabIndex = 8;
             this.btnPurple.Text = "";
             this.btnPurple.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnPurple, "Purple for most of it. The folds, scratches and dirt stay, in this colour.");
+            this.toolTip.SetToolTip(this.btnPurple, "Purple. Pick this, and then click the pieces that should have it.");
             this.btnPurple.Name = "btnPurple";
             // 
             // btnPink
@@ -487,7 +469,7 @@ namespace ModTether.Forms
             this.btnPink.TabIndex = 9;
             this.btnPink.Text = "";
             this.btnPink.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnPink, "Pink for most of it. The folds, scratches and dirt stay, in this colour.");
+            this.toolTip.SetToolTip(this.btnPink, "Pink. Pick this, and then click the pieces that should have it.");
             this.btnPink.Name = "btnPink";
             // 
             // btnOther
@@ -500,226 +482,153 @@ namespace ModTether.Forms
             this.toolTip.SetToolTip(this.btnOther, "Opens a window to pick any colour you like.");
             this.btnOther.Name = "btnOther";
             // 
-            // pnlSecond
+            // lblClick
             // 
-            this.pnlSecond.Location = new System.Drawing.Point(397, 163);
-            this.pnlSecond.Size = new System.Drawing.Size(498, 40);
-            this.pnlSecond.TabIndex = 44;
-            this.pnlSecond.WrapContents = false;
-            this.pnlSecond.Controls.Add(this.btnSame2);
-            this.pnlSecond.Controls.Add(this.btnAsItIs2);
-            this.pnlSecond.Controls.Add(this.btnBlack2);
-            this.pnlSecond.Controls.Add(this.btnWhite2);
-            this.pnlSecond.Controls.Add(this.btnRed2);
-            this.pnlSecond.Controls.Add(this.btnOrange2);
-            this.pnlSecond.Controls.Add(this.btnYellow2);
-            this.pnlSecond.Controls.Add(this.btnGreen2);
-            this.pnlSecond.Controls.Add(this.btnBlue2);
-            this.pnlSecond.Controls.Add(this.btnPurple2);
-            this.pnlSecond.Controls.Add(this.btnPink2);
-            this.pnlSecond.Controls.Add(this.btnOther2);
-            this.pnlSecond.Name = "pnlSecond";
+            this.lblClick.Location = new System.Drawing.Point(400, 150);
+            this.lblClick.TabIndex = 43;
+            this.lblClick.Text = "2. Click a piece, or";
+            this.lblClick.AutoSize = true;
+            this.lblClick.UseMnemonic = false;
+            this.lblClick.Name = "lblClick";
             // 
-            // btnSame2
+            // btnAll
             // 
-            this.btnSame2.Margin = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.btnSame2.Size = new System.Drawing.Size(58, 32);
-            this.btnSame2.TabIndex = 0;
-            this.btnSame2.Text = "Same";
-            this.btnSame2.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnSame2, "The second colour is the same as the main one, so it all gets one colour.");
-            this.btnSame2.Name = "btnSame2";
+            this.btnAll.Location = new System.Drawing.Point(545, 143);
+            this.btnAll.Size = new System.Drawing.Size(130, 30);
+            this.btnAll.TabIndex = 44;
+            this.btnAll.Text = "Paint all of it";
+            this.btnAll.UseVisualStyleBackColor = true;
+            this.btnAll.Click += new System.EventHandler(this.btnAll_Click);
+            this.toolTip.SetToolTip(this.btnAll, "Gives the whole item the colour you picked. You can click pieces to give them another colour after that.");
+            this.btnAll.Name = "btnAll";
             // 
-            // btnAsItIs2
+            // btnUndo
             // 
-            this.btnAsItIs2.Margin = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.btnAsItIs2.Size = new System.Drawing.Size(68, 32);
-            this.btnAsItIs2.TabIndex = 1;
-            this.btnAsItIs2.Text = "As it is";
-            this.btnAsItIs2.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnAsItIs2, "Leaves the second colour as it is on the original.");
-            this.btnAsItIs2.Name = "btnAsItIs2";
+            this.btnUndo.Location = new System.Drawing.Point(681, 143);
+            this.btnUndo.Size = new System.Drawing.Size(90, 30);
+            this.btnUndo.TabIndex = 45;
+            this.btnUndo.Text = "Undo last";
+            this.btnUndo.UseVisualStyleBackColor = true;
+            this.btnUndo.Click += new System.EventHandler(this.btnUndo_Click);
+            this.toolTip.SetToolTip(this.btnUndo, "Takes back only the last thing you painted.");
+            this.btnUndo.Name = "btnUndo";
             // 
-            // btnBlack2
+            // btnClear
             // 
-            this.btnBlack2.Margin = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.btnBlack2.Size = new System.Drawing.Size(25, 32);
-            this.btnBlack2.TabIndex = 2;
-            this.btnBlack2.Text = "";
-            this.btnBlack2.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnBlack2, "Black for the smaller bits, such as belts, straps and trim.");
-            this.btnBlack2.Name = "btnBlack2";
+            this.btnClear.Location = new System.Drawing.Point(777, 143);
+            this.btnClear.Size = new System.Drawing.Size(115, 30);
+            this.btnClear.TabIndex = 46;
+            this.btnClear.Text = "Undo all...";
+            this.btnClear.UseVisualStyleBackColor = true;
+            this.btnClear.Click += new System.EventHandler(this.btnClear_Click);
+            this.toolTip.SetToolTip(this.btnClear, "Takes all your painting off again. It asks you first.");
+            this.btnClear.Name = "btnClear";
             // 
-            // btnWhite2
+            // picYours
             // 
-            this.btnWhite2.Margin = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.btnWhite2.Size = new System.Drawing.Size(25, 32);
-            this.btnWhite2.TabIndex = 3;
-            this.btnWhite2.Text = "";
-            this.btnWhite2.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnWhite2, "White for the smaller bits, such as belts, straps and trim.");
-            this.btnWhite2.Name = "btnWhite2";
+            this.picYours.Location = new System.Drawing.Point(400, 182);
+            this.picYours.Size = new System.Drawing.Size(350, 330);
+            this.picYours.TabIndex = 47;
+            this.picYours.TabStop = false;
+            this.toolTip.SetToolTip(this.picYours, "Yours. Hold the mouse button down and move to turn it, use the wheel to zoom, and click a piece to paint it.");
+            this.picYours.Name = "picYours";
             // 
-            // btnRed2
+            // lblNow
             // 
-            this.btnRed2.Margin = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.btnRed2.Size = new System.Drawing.Size(25, 32);
-            this.btnRed2.TabIndex = 4;
-            this.btnRed2.Text = "";
-            this.btnRed2.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnRed2, "Red for the smaller bits, such as belts, straps and trim.");
-            this.btnRed2.Name = "btnRed2";
+            this.lblNow.Location = new System.Drawing.Point(762, 180);
+            this.lblNow.TabIndex = 48;
+            this.lblNow.Text = "The original";
+            this.lblNow.AutoSize = true;
+            this.lblNow.UseMnemonic = false;
+            this.lblNow.Name = "lblNow";
             // 
-            // btnOrange2
+            // picNow
             // 
-            this.btnOrange2.Margin = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.btnOrange2.Size = new System.Drawing.Size(25, 32);
-            this.btnOrange2.TabIndex = 5;
-            this.btnOrange2.Text = "";
-            this.btnOrange2.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnOrange2, "Orange for the smaller bits, such as belts, straps and trim.");
-            this.btnOrange2.Name = "btnOrange2";
+            this.picNow.Location = new System.Drawing.Point(762, 200);
+            this.picNow.Size = new System.Drawing.Size(156, 140);
+            this.picNow.TabIndex = 49;
+            this.picNow.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
+            this.picNow.TabStop = false;
+            this.toolTip.SetToolTip(this.picNow, "What it looks like now, from the same side as yours.");
+            this.picNow.Name = "picNow";
             // 
-            // btnYellow2
+            // cboView
             // 
-            this.btnYellow2.Margin = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.btnYellow2.Size = new System.Drawing.Size(25, 32);
-            this.btnYellow2.TabIndex = 6;
-            this.btnYellow2.Text = "";
-            this.btnYellow2.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnYellow2, "Yellow for the smaller bits, such as belts, straps and trim.");
-            this.btnYellow2.Name = "btnYellow2";
+            this.cboView.Location = new System.Drawing.Point(762, 348);
+            this.cboView.Size = new System.Drawing.Size(156, 24);
+            this.cboView.TabIndex = 50;
+            this.cboView.SelectedIndexChanged += new System.EventHandler(this.cboView_SelectedIndexChanged);
+            this.toolTip.SetToolTip(this.cboView, "The game has a model of its own for each of these. They can have different textures, so check them all.");
+            this.cboView.Name = "cboView";
             // 
-            // btnGreen2
+            // btnFront
             // 
-            this.btnGreen2.Margin = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.btnGreen2.Size = new System.Drawing.Size(25, 32);
-            this.btnGreen2.TabIndex = 7;
-            this.btnGreen2.Text = "";
-            this.btnGreen2.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnGreen2, "Green for the smaller bits, such as belts, straps and trim.");
-            this.btnGreen2.Name = "btnGreen2";
+            this.btnFront.Location = new System.Drawing.Point(762, 380);
+            this.btnFront.Size = new System.Drawing.Size(75, 30);
+            this.btnFront.TabIndex = 51;
+            this.btnFront.Text = "Front";
+            this.btnFront.UseVisualStyleBackColor = true;
+            this.btnFront.Click += new System.EventHandler(this.btnFront_Click);
+            this.toolTip.SetToolTip(this.btnFront, "Turns it to the front.");
+            this.btnFront.Name = "btnFront";
             // 
-            // btnBlue2
+            // btnBehind
             // 
-            this.btnBlue2.Margin = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.btnBlue2.Size = new System.Drawing.Size(25, 32);
-            this.btnBlue2.TabIndex = 8;
-            this.btnBlue2.Text = "";
-            this.btnBlue2.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnBlue2, "Blue for the smaller bits, such as belts, straps and trim.");
-            this.btnBlue2.Name = "btnBlue2";
+            this.btnBehind.Location = new System.Drawing.Point(843, 380);
+            this.btnBehind.Size = new System.Drawing.Size(75, 30);
+            this.btnBehind.TabIndex = 52;
+            this.btnBehind.Text = "Back";
+            this.btnBehind.UseVisualStyleBackColor = true;
+            this.btnBehind.Click += new System.EventHandler(this.btnBehind_Click);
+            this.toolTip.SetToolTip(this.btnBehind, "Turns it to the back.");
+            this.btnBehind.Name = "btnBehind";
             // 
-            // btnPurple2
+            // btnPieces
             // 
-            this.btnPurple2.Margin = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.btnPurple2.Size = new System.Drawing.Size(25, 32);
-            this.btnPurple2.TabIndex = 9;
-            this.btnPurple2.Text = "";
-            this.btnPurple2.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnPurple2, "Purple for the smaller bits, such as belts, straps and trim.");
-            this.btnPurple2.Name = "btnPurple2";
+            this.btnPieces.Location = new System.Drawing.Point(762, 416);
+            this.btnPieces.Size = new System.Drawing.Size(156, 30);
+            this.btnPieces.TabIndex = 53;
+            this.btnPieces.Text = "Paint it bigger...";
+            this.btnPieces.UseVisualStyleBackColor = true;
+            this.btnPieces.Click += new System.EventHandler(this.btnPieces_Click);
+            this.toolTip.SetToolTip(this.btnPieces, "Opens the same thing in a large window, for the small pieces.");
+            this.btnPieces.Name = "btnPieces";
             // 
-            // btnPink2
+            // btnTextures
             // 
-            this.btnPink2.Margin = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.btnPink2.Size = new System.Drawing.Size(25, 32);
-            this.btnPink2.TabIndex = 10;
-            this.btnPink2.Text = "";
-            this.btnPink2.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnPink2, "Pink for the smaller bits, such as belts, straps and trim.");
-            this.btnPink2.Name = "btnPink2";
-            // 
-            // btnOther2
-            // 
-            this.btnOther2.Margin = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.btnOther2.Size = new System.Drawing.Size(68, 32);
-            this.btnOther2.TabIndex = 11;
-            this.btnOther2.Text = "Other...";
-            this.btnOther2.UseVisualStyleBackColor = false;
-            this.toolTip.SetToolTip(this.btnOther2, "Opens a window to pick any colour you like.");
-            this.btnOther2.Name = "btnOther2";
+            this.btnTextures.Location = new System.Drawing.Point(762, 482);
+            this.btnTextures.Size = new System.Drawing.Size(156, 30);
+            this.btnTextures.TabIndex = 54;
+            this.btnTextures.Text = "2D options...";
+            this.btnTextures.UseVisualStyleBackColor = true;
+            this.btnTextures.Click += new System.EventHandler(this.btnTextures_Click);
+            this.toolTip.SetToolTip(this.btnTextures, "Shows the flat textures, with a main and a second colour, and what each texture gets. You can do without these.");
+            this.btnTextures.Name = "btnTextures";
             // 
             // lblNoColour
             // 
-            this.lblNoColour.Location = new System.Drawing.Point(400, 214);
-            this.lblNoColour.Size = new System.Drawing.Size(488, 180);
-            this.lblNoColour.TabIndex = 45;
+            this.lblNoColour.Location = new System.Drawing.Point(400, 182);
+            this.lblNoColour.Size = new System.Drawing.Size(518, 200);
+            this.lblNoColour.TabIndex = 55;
             this.lblNoColour.Padding = new System.Windows.Forms.Padding(14, 10, 14, 10);
             this.lblNoColour.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.lblNoColour.UseMnemonic = false;
             this.lblNoColour.Visible = false;
             this.lblNoColour.Name = "lblNoColour";
             // 
-            // lblNow
-            // 
-            this.lblNow.Location = new System.Drawing.Point(400, 209);
-            this.lblNow.TabIndex = 46;
-            this.lblNow.Text = "Now";
-            this.lblNow.AutoSize = true;
-            this.lblNow.UseMnemonic = false;
-            this.lblNow.Name = "lblNow";
-            // 
-            // lblYours
-            // 
-            this.lblYours.Location = new System.Drawing.Point(645, 209);
-            this.lblYours.TabIndex = 47;
-            this.lblYours.Text = "Yours";
-            this.lblYours.AutoSize = true;
-            this.lblYours.UseMnemonic = false;
-            this.lblYours.Name = "lblYours";
-            // 
-            // picNow
-            // 
-            this.picNow.Location = new System.Drawing.Point(400, 229);
-            this.picNow.Size = new System.Drawing.Size(205, 205);
-            this.picNow.TabIndex = 48;
-            this.picNow.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.picNow.TabStop = false;
-            this.toolTip.SetToolTip(this.picNow, "The original's texture: a flat sheet that the game wraps around it. That's why its pieces lie next to each other here.");
-            this.picNow.Name = "picNow";
-            // 
-            // picYours
-            // 
-            this.picYours.Location = new System.Drawing.Point(645, 229);
-            this.picYours.Size = new System.Drawing.Size(205, 205);
-            this.picYours.TabIndex = 48;
-            this.picYours.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.picYours.TabStop = false;
-            this.toolTip.SetToolTip(this.picYours, "The same sheet in your colours. This is what goes in your mod.");
-            this.picYours.Name = "picYours";
-            // 
-            // cboPart
-            // 
-            this.cboPart.Location = new System.Drawing.Point(400, 442);
-            this.cboPart.Size = new System.Drawing.Size(205, 24);
-            this.cboPart.TabIndex = 49;
-            this.cboPart.SelectedIndexChanged += new System.EventHandler(this.cboPart_SelectedIndexChanged);
-            this.toolTip.SetToolTip(this.cboPart, "This one has more than one texture. Choose which to look at. The names are Bethesda's own.");
-            this.cboPart.Name = "cboPart";
-            // 
-            // cboUse
-            // 
-            this.cboUse.Location = new System.Drawing.Point(645, 442);
-            this.cboUse.Size = new System.Drawing.Size(243, 24);
-            this.cboUse.TabIndex = 50;
-            this.cboUse.SelectedIndexChanged += new System.EventHandler(this.cboUse_SelectedIndexChanged);
-            this.toolTip.SetToolTip(this.cboUse, "Which of your colours the texture in the pictures gets. Badges and numbers start with none, or you couldn't read them any more.");
-            this.cboUse.Name = "cboUse";
-            // 
             // lblLook
             // 
-            this.lblLook.Location = new System.Drawing.Point(397, 476);
-            this.lblLook.Size = new System.Drawing.Size(495, 68);
-            this.lblLook.TabIndex = 51;
+            this.lblLook.Location = new System.Drawing.Point(397, 520);
+            this.lblLook.Size = new System.Drawing.Size(521, 56);
+            this.lblLook.TabIndex = 56;
             this.lblLook.UseMnemonic = false;
             this.lblLook.Name = "lblLook";
             // 
             // lblProblem
             // 
             this.lblProblem.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left));
-            this.lblProblem.Location = new System.Drawing.Point(12, 550);
-            this.lblProblem.Size = new System.Drawing.Size(640, 32);
+            this.lblProblem.Location = new System.Drawing.Point(12, 582);
+            this.lblProblem.Size = new System.Drawing.Size(660, 32);
             this.lblProblem.TabIndex = 60;
             this.lblProblem.AutoEllipsis = true;
             this.lblProblem.UseMnemonic = false;
@@ -729,7 +638,7 @@ namespace ModTether.Forms
             // btnMake
             // 
             this.btnMake.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right));
-            this.btnMake.Location = new System.Drawing.Point(676, 550);
+            this.btnMake.Location = new System.Drawing.Point(702, 582);
             this.btnMake.Size = new System.Drawing.Size(110, 32);
             this.btnMake.TabIndex = 61;
             this.btnMake.Text = "Make it";
@@ -741,7 +650,7 @@ namespace ModTether.Forms
             // btnCancel
             // 
             this.btnCancel.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right));
-            this.btnCancel.Location = new System.Drawing.Point(792, 550);
+            this.btnCancel.Location = new System.Drawing.Point(818, 582);
             this.btnCancel.Size = new System.Drawing.Size(100, 32);
             this.btnCancel.TabIndex = 62;
             this.btnCancel.Text = "Cancel";
@@ -753,7 +662,7 @@ namespace ModTether.Forms
             // lblHelp
             // 
             this.lblHelp.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.lblHelp.Size = new System.Drawing.Size(904, 44);
+            this.lblHelp.Size = new System.Drawing.Size(930, 44);
             this.lblHelp.TabIndex = 90;
             this.lblHelp.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
             this.lblHelp.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -767,7 +676,7 @@ namespace ModTether.Forms
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AcceptButton = this.btnMake;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(904, 638);
+            this.ClientSize = new System.Drawing.Size(930, 670);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
@@ -800,16 +709,20 @@ namespace ModTether.Forms
             this.Controls.Add(this.lblAboutIt);
             this.Controls.Add(this.lblColour);
             this.Controls.Add(this.chkColour);
-            this.Controls.Add(this.lblSecond);
             this.Controls.Add(this.pnlColours);
-            this.Controls.Add(this.pnlSecond);
-            this.Controls.Add(this.lblNoColour);
-            this.Controls.Add(this.lblNow);
-            this.Controls.Add(this.lblYours);
-            this.Controls.Add(this.picNow);
+            this.Controls.Add(this.lblClick);
+            this.Controls.Add(this.btnAll);
+            this.Controls.Add(this.btnUndo);
+            this.Controls.Add(this.btnClear);
             this.Controls.Add(this.picYours);
-            this.Controls.Add(this.cboPart);
-            this.Controls.Add(this.cboUse);
+            this.Controls.Add(this.lblNow);
+            this.Controls.Add(this.picNow);
+            this.Controls.Add(this.cboView);
+            this.Controls.Add(this.btnFront);
+            this.Controls.Add(this.btnBehind);
+            this.Controls.Add(this.btnPieces);
+            this.Controls.Add(this.btnTextures);
+            this.Controls.Add(this.lblNoColour);
             this.Controls.Add(this.lblLook);
             this.Controls.Add(this.lblProblem);
             this.Controls.Add(this.btnMake);
@@ -820,8 +733,6 @@ namespace ModTether.Forms
             this.pnlHeader.PerformLayout();
             this.pnlColours.ResumeLayout(false);
             this.pnlColours.PerformLayout();
-            this.pnlSecond.ResumeLayout(false);
-            this.pnlSecond.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
         }
@@ -857,7 +768,6 @@ namespace ModTether.Forms
         private System.Windows.Forms.Label lblAboutIt;
         private System.Windows.Forms.Label lblColour;
         private ModTether.Forms.ThemedCheckBox chkColour;
-        private System.Windows.Forms.Label lblSecond;
         private System.Windows.Forms.FlowLayoutPanel pnlColours;
         private System.Windows.Forms.Button btnAsItIs;
         private System.Windows.Forms.Button btnBlack;
@@ -870,26 +780,19 @@ namespace ModTether.Forms
         private System.Windows.Forms.Button btnPurple;
         private System.Windows.Forms.Button btnPink;
         private System.Windows.Forms.Button btnOther;
-        private System.Windows.Forms.FlowLayoutPanel pnlSecond;
-        private System.Windows.Forms.Button btnSame2;
-        private System.Windows.Forms.Button btnAsItIs2;
-        private System.Windows.Forms.Button btnBlack2;
-        private System.Windows.Forms.Button btnWhite2;
-        private System.Windows.Forms.Button btnRed2;
-        private System.Windows.Forms.Button btnOrange2;
-        private System.Windows.Forms.Button btnYellow2;
-        private System.Windows.Forms.Button btnGreen2;
-        private System.Windows.Forms.Button btnBlue2;
-        private System.Windows.Forms.Button btnPurple2;
-        private System.Windows.Forms.Button btnPink2;
-        private System.Windows.Forms.Button btnOther2;
-        private System.Windows.Forms.Label lblNoColour;
-        private System.Windows.Forms.Label lblNow;
-        private System.Windows.Forms.Label lblYours;
-        private System.Windows.Forms.PictureBox picNow;
+        private System.Windows.Forms.Label lblClick;
+        private System.Windows.Forms.Button btnAll;
+        private System.Windows.Forms.Button btnUndo;
+        private System.Windows.Forms.Button btnClear;
         private System.Windows.Forms.PictureBox picYours;
-        private ModTether.Forms.ThemedComboBox cboPart;
-        private ModTether.Forms.ThemedComboBox cboUse;
+        private System.Windows.Forms.Label lblNow;
+        private System.Windows.Forms.PictureBox picNow;
+        private ModTether.Forms.ThemedComboBox cboView;
+        private System.Windows.Forms.Button btnFront;
+        private System.Windows.Forms.Button btnBehind;
+        private System.Windows.Forms.Button btnPieces;
+        private System.Windows.Forms.Button btnTextures;
+        private System.Windows.Forms.Label lblNoColour;
         private System.Windows.Forms.Label lblLook;
         private System.Windows.Forms.Label lblProblem;
         private System.Windows.Forms.Button btnMake;

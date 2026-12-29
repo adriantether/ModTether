@@ -24,6 +24,8 @@ namespace ModTether.Core.Looks
     {
         /// <summary>Its place in the game's meshes folder.</summary>
         public string Name { get; set; }
+        /// <summary>What it's for, to choose it by. Null for one that isn't worth showing, such as what you see of your own arms.</summary>
+        public string Use { get; set; }
         /// <summary>The materials that this item already uses in place of the model's own.</summary>
         public Dictionary<string, LookMaterial> Swaps { get; set; } = new Dictionary<string, LookMaterial>(StringComparer.OrdinalIgnoreCase);
     }
@@ -48,7 +50,7 @@ namespace ModTether.Core.Looks
         /// <summary>True if a texture is any different with these.</summary>
         public bool Changes(LookPart part)
         {
-            return (part.Colour != PartColour.None && part.Colour != PartColour.Second && Main != null) || (part.Colour != PartColour.None && part.Colour != PartColour.Main && Second != null);
+            return part.Pieces.Count > 0 || (part.Colour != PartColour.None && part.Colour != PartColour.Second && Main != null) || (part.Colour != PartColour.None && part.Colour != PartColour.Main && Second != null);
         }
     }
 
@@ -66,6 +68,10 @@ namespace ModTether.Core.Looks
         /// <summary>True for a picture on top of something else, such as a badge or a number. Those start out with no colour.</summary>
         public bool IsBadge { get; set; }
 
+        /// <summary>The pieces that have a colour of their own, by number. That goes over the other colours. Null leaves a piece as it is on the original.</summary>
+        public Dictionary<int, Color?> Pieces { get; } = new Dictionary<int, Color?>();
+
+        internal PieceMap Map; // Null until a scene is opened.
         internal string Texture;
         internal string Strip; // Where it gets its colours from, or null if the texture has them itself.
         internal float Shade;
@@ -81,6 +87,9 @@ namespace ModTether.Core.Looks
         public string Problem { get; set; }
         /// <summary>How many of its materials couldn't be read. Those stay as they are.</summary>
         public int Missed { get; set; }
+
+        internal readonly List<LookModel> Models = new List<LookModel>();
+        internal List<LookScene> Scenes; // Null until the first is opened.
 
         /// <summary>What each material in the models is for this item now.</summary>
         internal readonly Dictionary<string, LookMaterial> Materials = new Dictionary<string, LookMaterial>(StringComparer.OrdinalIgnoreCase);

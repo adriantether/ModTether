@@ -410,18 +410,24 @@ namespace ModTether.Core.EasyEdits
             var models = new List<ItemModel>();
             foreach (Found record in new[] { new Found { Record = source.Record, File = source.File, Plugin = source.Plugin } }.Concat(LookRecords.WornBy(source.Record).Select(id => found.Find(LookRecords.Worn, id))).Where(r => r != null))
             {
-                foreach (KeyValuePair<string, uint?> model in LookRecords.Models(record.Record))
+                foreach (LookRecords.RecordModel model in LookRecords.Models(record.Record))
                 {
-                    Dictionary<string, ItemMaterial> materials = model.Value == null ? new Dictionary<string, ItemMaterial>(StringComparer.OrdinalIgnoreCase)
-                        : found.Materials(new[] { found.Here(record, model.Value.Value) });
+                    Dictionary<string, ItemMaterial> materials = model.Swap == null ? new Dictionary<string, ItemMaterial>(StringComparer.OrdinalIgnoreCase)
+                        : found.Materials(new[] { found.Here(record, model.Swap.Value) });
                     foreach (KeyValuePair<string, ItemMaterial> material in over)
                         materials[material.Key] = material.Value;
-                    models.Add(new ItemModel { Name = model.Key, Materials = materials });
+                    models.Add(new ItemModel { Name = model.Name, Use = model.Use, Materials = materials });
                 }
             }
-            models.AddRange(parts.Select(LookRecords.ModelOf).Where(m => m != null).Select(m => new ItemModel { Name = m, Materials = new Dictionary<string, ItemMaterial>(over, StringComparer.OrdinalIgnoreCase) }));
+            models.AddRange(parts.Select(LookRecords.ModelOf).Where(m => m != null).Select(m => new ItemModel { Name = m, Use = Whole, Materials = new Dictionary<string, ItemMaterial>(over, StringComparer.OrdinalIgnoreCase) }));
+            // Show the best there is: a part, or else what it looks like when it's worn. On the ground is only for something that has nothing else.
+            string ground = models.Where(m => m.Use != null).Select(m => m.Use).FirstOrDefault(u => u.StartsWith("On the"));
+            foreach (ItemModel model in models.Where(m => m.Use != null && m.Use != Whole && (models.Any(o => o.Use == Whole) || (m.Use == ground && models.Any(o => o.Use != null && o.Use != ground)))).ToList())
+                model.Use = null;
             return models;
         }
+
+        private const string Whole = "The piece itself";
 
         public void SetMaterials(EasyItem own, Dictionary<string, ItemMaterial> materials)
         {

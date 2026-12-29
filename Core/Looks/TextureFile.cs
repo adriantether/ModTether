@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 
 namespace ModTether.Core.Looks
@@ -24,12 +25,10 @@ namespace ModTether.Core.Looks
 
         /// <summary>Changes a colour, given as red, green and blue from 0 to 1.</summary>
         /// <param name="kind">What the Finder said about the place that it's in.</param>
-        public delegate void Painter(float[] colour, byte kind);
+        public delegate void Painter(float[] colour, int kind);
 
-        /// <summary>For a place in the picture, from 0 to 1 across and down, a number below Kinds that the Painter gets.</summary>
-        public delegate byte Finder(float across, float down);
-
-        private const int Kinds = 3;
+        /// <summary>For a place in the picture, from 0 to 1 across and down, a number that the Painter gets.</summary>
+        public delegate int Finder(float across, float down);
 
         public TextureFile(byte[] data)
         {
@@ -131,19 +130,20 @@ namespace ModTether.Core.Looks
                     for (int i = 0; i < 3; i++)
                         colour[i] = _data[at + 2 - i] / 255f; // They're in there back to front.
                     int pixel = (at - from) / 4;
-                    paint(colour, find == null ? (byte)0 : find((pixel % wide + 0.5f) / wide, (pixel / wide + 0.5f) / high));
+                    paint(colour, find == null ? 0 : find((pixel % wide + 0.5f) / wide, (pixel / wide + 0.5f) / high));
                     for (int i = 0; i < 3; i++)
                         _data[at + 2 - i] = (byte)(Within(colour[i]) * 255 + 0.5f);
                 }
                 return;
             }
             // There are only 65,536 different ones, and a large texture has millions.
-            var known = new int[Kinds][];
+            var known = new Dictionary<int, int[]>();
             for (int at = from + _pack - 8; at < to; at += _pack)
             {
                 int block = (at - from) / _pack;
-                byte kind = find == null ? (byte)0 : find(Math.Min(1, (block % across * 4 + 2f) / wide), Math.Min(1, (block / across * 4 + 2f) / high));
-                int[] done = known[kind] = known[kind] ?? new int[65536];
+                int kind = find == null ? 0 : find(Math.Min(1, (block % across * 4 + 2f) / wide), Math.Min(1, (block / across * 4 + 2f) / high));
+                if (!known.TryGetValue(kind, out int[] done))
+                    known[kind] = done = new int[65536];
                 int first = Change(BitConverter.ToUInt16(_data, at), done, colour, paint, kind), second = Change(BitConverter.ToUInt16(_data, at + 2), done, colour, paint, kind);
                 uint pixels = BitConverter.ToUInt32(_data, at + 4);
                 if (_isDxt1)
@@ -179,7 +179,7 @@ namespace ModTether.Core.Looks
             }
         }
 
-        private static int Change(int packed, int[] done, float[] colour, Painter paint, byte kind)
+        private static int Change(int packed, int[] done, float[] colour, Painter paint, int kind)
         {
             if (done[packed] == 0)
             {
