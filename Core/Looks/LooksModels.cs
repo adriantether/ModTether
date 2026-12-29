@@ -79,6 +79,14 @@ namespace ModTether.Core.Looks
         /// <summary>The pieces that have a colour of their own, by number. That goes over the other colours. Null leaves a piece as it is on the original.</summary>
         public Dictionary<int, Color?> Pieces { get; } = new Dictionary<int, Color?>();
 
+        /// <summary>True if this is where it gets its look from.</summary>
+        /// <param name="texture">Its place in the Data folder, with forward slashes.</param>
+        public bool IsFrom(string texture)
+        {
+            string name = GameNames.Below("textures", texture);
+            return name == Texture || name == Strip;
+        }
+
         internal PieceMap Map; // Null until a scene is opened.
         internal string Texture;
         internal string Strip; // Where it gets its colours from, or null if the texture has them itself.

@@ -278,9 +278,31 @@ Double-click a project, or press **Look inside**.
 
 - Lists every file with its kind and size, and also the files inside the mod's `.ba2` archives. Pick a kind, or type part of a name to find one.
 - **Open** uses the right tool: textures in Paint.NET or GIMP, models in NifSkope, materials in Material Editor, and scripts and text in Notepad. It never opens programs or anything else that runs by itself.
+- A line above the list says what the end of a texture's name means. The ones to paint end in `_d`, and are green in the list. It's the same in **Add from the game**.
+- **Live view** shows a texture on the item that it belongs to, in 3D, and again each time you save it in a paint program. See below.
 - A file in an archive has to come out before you can change it. **Take out of archive** puts a copy in the project, and the game uses that in place of the one in the archive. The archive isn't changed, and a copy that is there already is never replaced.
 - FO4Edit and the Creation Kit only work on plugins that are in the game's own folder. Put the project in the game first, and then plugins open in FO4Edit.
 - The list notices changes when you come back from another program.
+
+### Live view: a texture in 3D while you paint it
+
+In **Look inside**, click a colour texture and press **Live view**. Then press **Open in Paint.NET**, change something, and save it there. The window shows the new version a moment later, flat and on the item.
+
+- It finds the items that use the texture by itself, also if it's only on one with some paint or upgrade. If there are more, choose another in the list.
+- Turn the item by holding the mouse button down. The wheel zooms. **Keep this window on top** keeps it in front of the paint program.
+- It says how to save the texture so that it stays as it was, and tells you if it was saved in a way that the game won't like, such as without mip maps or in another size.
+- **Put the old one back** puts it back to how it was when you opened the window.
+- It shows colours only. Bumps, shine, glow and see-through badges have to be looked at in the game.
+
+| To change | Edit |
+|---|---|
+| How textures are read and looked up | `LiveTexturesFactory.cs`: return your own `ILiveTextures` |
+| Reading a texture in any format | `DdsFile.cs`, and `Bc7Block.cs` for BC7 |
+| Finding the items that a texture is on | `ModelFinder.cs` |
+| What it says about how a texture was saved | `LiveTexturesEngine.cs` |
+| The window | `LiveTextureForm`, in `Forms` |
+
+All of it is in `Core/LiveTextures`, and it never changes a file. `Core/Looks` draws the item. `MainForm.LiveTextures.cs` lends both of them the game's files, with those of the project in place of them.
 
 ### Tools
 

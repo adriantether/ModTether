@@ -23,7 +23,7 @@ On the Workshop page, press New project. Give it a name, and leave it on Start f
 Press Look inside, then Add from the game. Type what you're looking for, such as bloatfly. Pick a file that says Texture: colour, and press Copy to the project.
 
 # 3. Change it
-Back in Look inside, click the file and press Open. It opens in Paint.NET or GIMP. If you don't have those yet, the Tools page has them, and both are free.
+Back in Look inside, click the file and press Live view, and there Open in Paint.NET. Each time you save it, the Live view shows it on the item in 3D. If you don't have Paint.NET yet, it's on the Tools page, and it's free.
 In Paint.NET, Adjustments > Invert Colors is a quick way to make a change you can't miss. Save it as a .dds with the same name in the same place. See Saving a texture.
 
 # 4. Try it
@@ -43,7 +43,7 @@ Most things in the game are a model with a few textures on it. The end of a text
 What you see. To make something pink, change this one.
 
 # Texture: bumps  (the name ends in _n)
-Dents, scratches and creases. It looks mostly blue and green, and it's meant to.
+Dents, scratches and creases. It looks strange, mostly a yellowish green, and it's meant to.
 
 # Texture: shine  (the name ends in _s)
 Which parts are shiny and which are dull. Painting this one doesn't change the colour.
@@ -177,12 +177,31 @@ In the console it's the same as for a weapon, but with ARMO in place of WEAP, as
 # Do enemies get it too?
 If you change a piece, yes, everybody who wears it does. If you make your own, only you have it."),
 
+            Page("Live view", @"
+# What it's for
+It shows a texture in 3D on the item that it belongs to, and shows it again every time you save it in Paint.NET. So you can see where your paint ends up, without starting the game each time.
+
+# How to use it
+In Look inside, click a file that says Texture: colour, and press Live view. It looks for the item by itself, which can take a moment. Press Open in Paint.NET, change something, and press Ctrl+S there. Tick Keep this window on top to see both at once.
+
+# Looking around
+Hold the mouse button on the item and move to turn it. The wheel zooms. If the texture is on several items, choose another in the list.
+
+# If I spoil it
+Put the old one back undoes everything since you opened the window. After you close it, that's gone.
+
+# A yellow line shows up
+Then something about how it was saved isn't right for the game. It says what, and what to choose instead.
+
+# What it can't show
+Bumps, shine, glow, and small see-through pictures such as badges. For those, put your project in the game. The light is simpler here too, so things look a bit different in the game."),
+
             Page("Saving a texture", @"
 # Keep the name and the folder
 The game finds a file by its name and place. Keep both the same, and your version is used everywhere the game uses its own. Change either, and nothing happens.
 
 # In Paint.NET
-Press Save. It asks for a format:
+Press Save. It asks for a format. The best one is what the texture had already, and the Live view tells you which that is. If you don't know:
 - For a colour texture, choose BC3 (DXT5).
 - For bumps or shine, choose BC5.
 - Leave Generate Mip Maps ticked.

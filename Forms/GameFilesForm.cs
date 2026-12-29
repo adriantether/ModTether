@@ -136,7 +136,7 @@ namespace ModTether.Forms
             ProjectFile file = _shown[e.ItemIndex];
             e.Item = new ListViewItem(new[] { file.Name.Replace('/', '\\'), file.Kind, file.Problem == null ? Describe(file.Size) : "", file.Problem ?? Path.GetFileNameWithoutExtension(file.Path) })
             {
-                ForeColor = file.Problem == null ? _theme.Text : _theme.Missing
+                ForeColor = file.Problem != null ? _theme.Missing : file.Kind == TextureKey.Paintable ? _theme.Installed : _theme.Text
             };
         }
 

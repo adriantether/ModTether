@@ -55,7 +55,7 @@ namespace ModTether.Core.Workshop
         private static readonly string[][] TextureParts =
         {
             new[] { "_d", "colour", "This one is the colours, so it's the one to paint." },
-            new[] { "_n", "bumps", "This one is the bumps and dents, not the colours. It's meant to be mostly blue and green." },
+            new[] { "_n", "bumps", "This one is the bumps and dents, not the colours. It's meant to look strange, mostly a yellowish green." },
             new[] { "_s", "shine", "This one is how shiny each part is, not the colours." },
             new[] { "_g", "glow", "This one is which parts glow in the dark." }
         };

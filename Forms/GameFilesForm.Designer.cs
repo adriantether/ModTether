@@ -34,6 +34,7 @@ namespace ModTether.Forms
             this.lblTitle = new System.Windows.Forms.Label();
             this.lblAbout = new System.Windows.Forms.Label();
             this.pnlTop = new System.Windows.Forms.FlowLayoutPanel();
+            this.keyTextures = new ModTether.Forms.TextureKey();
             this.lblFind = new System.Windows.Forms.Label();
             this.txtFind = new System.Windows.Forms.TextBox();
             this.cboKind = new ModTether.Forms.ThemedComboBox();
@@ -87,6 +88,14 @@ namespace ModTether.Forms
             this.lblAbout.AutoEllipsis = true;
             this.lblAbout.UseMnemonic = false;
             this.lblAbout.Name = "lblAbout";
+            // 
+            // keyTextures
+            // 
+            this.keyTextures.Dock = System.Windows.Forms.DockStyle.Top;
+            this.keyTextures.Size = new System.Drawing.Size(860, 30);
+            this.keyTextures.TabIndex = 80;
+            this.keyTextures.TabStop = false;
+            this.keyTextures.Name = "keyTextures";
             // 
             // pnlTop
             // 
@@ -275,6 +284,7 @@ namespace ModTether.Forms
             this.Controls.Add(this.lblOff);
             this.Controls.Add(this.lblHelp);
             this.Controls.Add(this.pnlBottom);
+            this.Controls.Add(this.keyTextures);
             this.Controls.Add(this.pnlTop);
             this.Controls.Add(this.pnlHeader);
             this.Name = "GameFilesForm";
@@ -298,6 +308,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.Label lblHelp;
         private System.Windows.Forms.Label lblAbout;
         private System.Windows.Forms.FlowLayoutPanel pnlTop;
+        private ModTether.Forms.TextureKey keyTextures;
         private System.Windows.Forms.Label lblFind;
         private System.Windows.Forms.TextBox txtFind;
         private ModTether.Forms.ThemedComboBox cboKind;

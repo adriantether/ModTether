@@ -145,6 +145,7 @@ namespace ModTether.Forms
                 // Then it just can't be opened.
             }
             btnOpen.Enabled = !_working && plan != null && plan.CanOpen;
+            btnLive.Enabled = !_working && file != null && CanShowLive(file);
             btnTakeOut.Enabled = !_working && files.Any(f => f.Place == FilePlace.InArchive && !f.IsReplaced);
             btnShow.Enabled = !_working && files.Count <= 1;
             btnFromGame.Enabled = !_working;
@@ -160,6 +161,12 @@ namespace ModTether.Forms
                 lblStatus.Text = _files.Count == 0 ? "" : _shown.Count.ToString("N0") + (_shown.Count == _files.Count ? "" : " of " + _files.Count.ToString("N0")) + " files, " + Describe(_shown.Sum(f => f.Size));
         }
 
+        /// <summary>One in an archive can't be changed, so it has to be taken out first.</summary>
+        private static bool CanShowLive(ProjectFile file)
+        {
+            return file.Place == FilePlace.Loose && file.Problem == null && file.Name.EndsWith(".dds", StringComparison.OrdinalIgnoreCase);
+        }
+
         /// <summary>What the user can do next.</summary>
         private string WhatNext()
         {
@@ -172,6 +179,8 @@ namespace ModTether.Forms
                 return "Click a file to see what it is. To change how something looks, look for Texture: colour.";
             if (files.Any(f => f.Place == FilePlace.InArchive && !f.IsReplaced))
                 return "Next: this is inside an archive. Press Take out of archive to get a copy you can change.";
+            if (files.Count == 1 && btnOpen.Enabled && CanShowLive(files[0]))
+                return "Next: press Live view to paint it and see it in 3D each time you save. Then close this window and press Put in the game, or Update the test if it's there already.";
             return btnOpen.Enabled ? "Next: press Open to change it, and save it with the same name in the same place. Then close this window and press Put in the game, or Update the test if it's there already."
                 : files.Count > 1 ? "You can open one file at a time. Click just one."
                 : "This one can't be opened yet. The text above says what it needs, or why. For a program you don't have, go to the Tools page of the Workshop.";
@@ -184,6 +193,8 @@ namespace ModTether.Forms
             int count = Selected.Count;
             if (button == btnOpen)
                 return count == 0 ? "no file is selected. Click one first." : count > 1 ? "more than one file is selected. Click just one." : "there's nothing to open this one with yet. The text above the buttons says more.";
+            if (button == btnLive)
+                return count == 0 ? "no file is selected. Click a texture first." : count > 1 ? "more than one file is selected. Click just one." : Selected[0].Place == FilePlace.InArchive ? "this file is inside an archive. Take it out first." : "that's only for the textures in your mod, which end in .dds.";
             if (button == btnTakeOut)
                 return count == 0 ? "no file is selected. Click one first." : "this file isn't inside an archive, or you have a copy of it already.";
             return button == btnShow ? "more than one file is selected. Click just one." : null;
@@ -236,7 +247,7 @@ namespace ModTether.Forms
             string place = file.Place == FilePlace.InArchive ? "In " + Path.GetFileName(file.Path) : file.Place == FilePlace.NotInMod ? "Not in the mod" : "";
             e.Item = new ListViewItem(new[] { file.Name.Replace('/', '\\'), file.Kind, Describe(file.Size), place })
             {
-                ForeColor = file.Problem != null ? _theme.Missing : file.IsReplaced || file.Place == FilePlace.NotInMod ? _theme.Muted : _theme.Text
+                ForeColor = file.Problem != null ? _theme.Missing : file.IsReplaced || file.Place == FilePlace.NotInMod ? _theme.Muted : file.Kind == TextureKey.Paintable ? _theme.Installed : _theme.Text
             };
         }
 
@@ -340,6 +351,17 @@ namespace ModTether.Forms
                 SelectOnly(CopyOf(files[0])); // It's the one to change from now on.
             if (taken > 0)
                 lblStatus.Text = "Took out " + taken.ToString("N0") + (taken == 1 ? " file." : " files.");
+        }
+
+        private async void btnLive_Click(object sender, EventArgs e)
+        {
+            ProjectFile file = Selected[0];
+            _working = true; // Coming back from it reads the files once, below.
+            LiveTools tools = _host.LiveTools(_project);
+            if (tools != null)
+                using (var form = new LiveTextureForm(_workshop, _project, file, tools, _theme))
+                    form.ShowDialog(this);
+            await WorkAsync("Reading the files...", ReadAsync);
         }
 
         private async void btnFromGame_Click(object sender, EventArgs e)

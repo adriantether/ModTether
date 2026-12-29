@@ -193,6 +193,10 @@
       <SubType>Code</SubType>
       <DependentUpon>MainForm.cs</DependentUpon>
     </Compile>
+    <Compile Update="Forms\MainForm.LiveTextures.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
     <Compile Update="Forms\MainForm.Downloads.cs">
       <SubType>Code</SubType>
       <DependentUpon>MainForm.cs</DependentUpon>
@@ -218,6 +222,15 @@
     </Compile>
     <EmbeddedResource Update="Forms\TradingPostForm.resx">
       <DependentUpon>TradingPostForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\LiveTextureForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\LiveTextureForm.Designer.cs">
+      <DependentUpon>LiveTextureForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\LiveTextureForm.resx">
+      <DependentUpon>LiveTextureForm.cs</DependentUpon>
     </EmbeddedResource>
     <Compile Update="Forms\DownloadsForm.cs">
       <SubType>Form</SubType>

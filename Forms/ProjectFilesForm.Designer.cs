@@ -34,7 +34,9 @@ namespace ModTether.Forms
             this.lblTitle = new System.Windows.Forms.Label();
             this.lblAbout = new System.Windows.Forms.Label();
             this.pnlTop = new System.Windows.Forms.FlowLayoutPanel();
+            this.keyTextures = new ModTether.Forms.TextureKey();
             this.btnOpen = new System.Windows.Forms.Button();
+            this.btnLive = new System.Windows.Forms.Button();
             this.btnTakeOut = new System.Windows.Forms.Button();
             this.btnShow = new System.Windows.Forms.Button();
             this.cboKind = new ModTether.Forms.ThemedComboBox();
@@ -92,6 +94,14 @@ namespace ModTether.Forms
             this.lblAbout.UseMnemonic = false;
             this.lblAbout.Name = "lblAbout";
             // 
+            // keyTextures
+            // 
+            this.keyTextures.Dock = System.Windows.Forms.DockStyle.Top;
+            this.keyTextures.Size = new System.Drawing.Size(860, 30);
+            this.keyTextures.TabIndex = 80;
+            this.keyTextures.TabStop = false;
+            this.keyTextures.Name = "keyTextures";
+            // 
             // pnlTop
             // 
             this.pnlTop.Dock = System.Windows.Forms.DockStyle.Top;
@@ -100,6 +110,7 @@ namespace ModTether.Forms
             this.pnlTop.Padding = new System.Windows.Forms.Padding(12, 10, 12, 4);
             this.pnlTop.AutoSize = true;
             this.pnlTop.Controls.Add(this.btnOpen);
+            this.pnlTop.Controls.Add(this.btnLive);
             this.pnlTop.Controls.Add(this.btnTakeOut);
             this.pnlTop.Controls.Add(this.btnShow);
             this.pnlTop.Controls.Add(this.cboKind);
@@ -117,6 +128,17 @@ namespace ModTether.Forms
             this.btnOpen.Click += new System.EventHandler(this.btnOpen_Click);
             this.toolTip.SetToolTip(this.btnOpen, "Opens the selected file in the right program, such as Paint.NET for a texture. Save it there with the same name in the same place.");
             this.btnOpen.Name = "btnOpen";
+            // 
+            // btnLive
+            // 
+            this.btnLive.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
+            this.btnLive.Size = new System.Drawing.Size(110, 32);
+            this.btnLive.TabIndex = 1;
+            this.btnLive.Text = "Live view...";
+            this.btnLive.UseVisualStyleBackColor = true;
+            this.btnLive.Click += new System.EventHandler(this.btnLive_Click);
+            this.toolTip.SetToolTip(this.btnLive, "For a texture: shows it in 3D on the item that it belongs to, and shows it again each time you save it in Paint.NET.");
+            this.btnLive.Name = "btnLive";
             // 
             // btnTakeOut
             // 
@@ -330,6 +352,7 @@ namespace ModTether.Forms
             this.Controls.Add(this.lblOff);
             this.Controls.Add(this.lblHelp);
             this.Controls.Add(this.pnlBottom);
+            this.Controls.Add(this.keyTextures);
             this.Controls.Add(this.pnlTop);
             this.Controls.Add(this.pnlHeader);
             this.Name = "ProjectFilesForm";
@@ -353,7 +376,9 @@ namespace ModTether.Forms
         private System.Windows.Forms.Label lblHelp;
         private System.Windows.Forms.Label lblAbout;
         private System.Windows.Forms.FlowLayoutPanel pnlTop;
+        private ModTether.Forms.TextureKey keyTextures;
         private System.Windows.Forms.Button btnOpen;
+        private System.Windows.Forms.Button btnLive;
         private System.Windows.Forms.Button btnTakeOut;
         private System.Windows.Forms.Button btnShow;
         private ModTether.Forms.ThemedComboBox cboKind;

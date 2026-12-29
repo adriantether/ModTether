@@ -26,6 +26,9 @@ namespace ModTether.Core.Looks
         /// <summary>Only the patch of the same colour around the place that was clicked, such as a pocket that's painted on. It may be all of the piece.</summary>
         LookPiece FindPatch(LookPiece piece);
 
+        /// <summary>Call this if the game's textures may have changed. What's drawn next has the new ones.</summary>
+        void Refresh();
+
         /// <summary>Draws it, with the colours of the pieces.</summary>
         /// <param name="colours">Null for the original, without any of the pieces that were painted.</param>
         /// <param name="lit">The piece to show a little lighter, or null.</param>

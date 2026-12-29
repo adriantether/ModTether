@@ -34,9 +34,7 @@ namespace ModTether.Core.Looks
 
         public ItemLook Find(IEnumerable<LookModel> models)
         {
-            _shown.Clear();
-            _originals.Clear();
-            _textures.Clear(); // They're large, and the user has moved on to another item.
+            Refresh(); // They're large, and the user has moved on to another item.
             var look = new ItemLook();
             foreach (LookModel model in models)
             {
@@ -238,6 +236,13 @@ namespace ModTether.Core.Looks
                 }
             }
             return scene;
+        }
+
+        public void Refresh()
+        {
+            _shown.Clear();
+            _originals.Clear();
+            _textures.Clear();
         }
 
         public LookPiece FindPatch(LookPiece piece)

@@ -40,6 +40,18 @@ namespace ModTether.Core.Workshop
             return null;
         }
 
+        /// <summary>The names of all the files that Read can find in a folder and the ones inside it.</summary>
+        /// <param name="ending">Such as .nif</param>
+        public IEnumerable<string> List(string folder, string ending)
+        {
+            bool isTexture = folder.StartsWith("textures", StringComparison.OrdinalIgnoreCase);
+            string loose = SafePath.Inside(_folder, folder);
+            IEnumerable<string> names = !Directory.Exists(loose) ? new string[0]
+                : Directory.EnumerateFiles(loose, "*" + ending, SearchOption.AllDirectories).Select(f => f.Substring(_folder.Length).TrimStart(Path.DirectorySeparatorChar).Replace(Path.DirectorySeparatorChar, '/'));
+            return names.Concat(_archives.Where(a => MayHave(Path.GetFileNameWithoutExtension(a), isTexture)).SelectMany(a => ListOf(a).Keys)
+                .Where(n => n.StartsWith(folder + "/", StringComparison.OrdinalIgnoreCase) && n.EndsWith(ending, StringComparison.OrdinalIgnoreCase))).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
         /// <summary>Saves looking through hundreds of thousands of sounds for a texture.</summary>
         private static bool MayHave(string archive, bool isTexture)
         {

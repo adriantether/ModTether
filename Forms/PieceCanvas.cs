@@ -42,7 +42,7 @@ namespace ModTether.Forms
         public bool CanPaint;
 
         /// <param name="original">Where to show what it looks like now, or null.</param>
-        /// <param name="brush">Where the user picks the colour for a piece.</param>
+        /// <param name="brush">Where the user picks the colour for a piece. Null if it can't be painted.</param>
         /// <param name="colours">The colours for all that isn't painted by itself. Null for as it is.</param>
         /// <param name="changed">What to do after the user painted something.</param>
         public PieceCanvas(PictureBox box, PictureBox original, ILooks looks, ColourRow brush, Func<LookColours> colours, Action changed)
@@ -126,6 +126,13 @@ namespace ModTether.Forms
             _angle.Turn = turn;
             _angle.Tilt = 0;
             _angle.Zoom = 1;
+            Redraw();
+        }
+
+        /// <summary>Shows the other side, from just as close.</summary>
+        public void TurnRound()
+        {
+            _angle.Turn = (_angle.Turn + 180) % 360;
             Redraw();
         }
 

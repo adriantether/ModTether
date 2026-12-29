@@ -25,6 +25,9 @@ namespace ModTether.Forms
         /// <summary>For giving the user's own armour a colour. Call this after EasyEdits.</summary>
         ILooks Looks(ModProject project);
 
+        /// <summary>For seeing a project's textures in 3D. Null if the game hasn't been found, which the user has then been told.</summary>
+        LiveTools LiveTools(ModProject project);
+
         /// <summary>The add-ons and mods that a project is for, besides the main game, in words. This reads its files, so it can take a moment.</summary>
         List<string> AddOnsOf(ModProject project);
 
