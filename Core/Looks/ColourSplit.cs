@@ -119,7 +119,7 @@ namespace ModTether.Core.Looks
         }
 
         /// <summary>Where a colour is among all the others: how red or green it is, how yellow or blue, and how light.</summary>
-        private static float[] Place(float[] colour)
+        public static float[] Place(float[] colour)
         {
             float light = Dye.Light(colour), strength = 1 / (light + Dark);
             return new[] { (colour[0] - colour[1]) * strength, ((colour[0] + colour[1]) / 2 - colour[2]) * strength, light * LightCounts };
@@ -138,7 +138,7 @@ namespace ModTether.Core.Looks
             return sum.Select(s => s / count).ToArray();
         }
 
-        private static float Apart(float[] one, float[] other)
+        public static float Apart(float[] one, float[] other)
         {
             float a = one[0] - other[0], b = one[1] - other[1], c = one[2] - other[2];
             return (float)Math.Sqrt(a * a + b * b + c * c);

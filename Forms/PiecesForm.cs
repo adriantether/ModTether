@@ -36,8 +36,8 @@ namespace ModTether.Forms
             InitializeComponent();
             AppFonts.ApplyTo(this);
             lblAbout.Text = "Turn " + item + " around, and click what you want to paint";
-            lblHow.Text = "Hold the mouse button down and move to turn it. Use the wheel to zoom." + Environment.NewLine + Environment.NewLine
-                + "A piece lights up when the mouse is over it. If two light up, such as a left and a right one, they share the same bit of texture, so they always have the same colour.";
+            lblHow.Text = "Hold the mouse button down and move to turn it. The wheel zooms." + Environment.NewLine + Environment.NewLine
+                + "If two pieces light up together, they always have the same colour.";
             _row = new ColourRow(pnlColours, btnRed, ShowState);
             _row.Choose(brush);
             _canvas = new PieceCanvas(picView, null, looks, _row, () => colours, ShowState) { CanPaint = true };
@@ -90,6 +90,11 @@ namespace ModTether.Forms
             _canvas.Turn(180);
         }
 
+        private void chkPatch_CheckedChanged(object sender, EventArgs e)
+        {
+            _canvas.IsPatch = chkPatch.Checked;
+        }
+
         private void btnUndo_Click(object sender, EventArgs e)
         {
             _canvas.Undo();
@@ -131,6 +136,7 @@ namespace ModTether.Forms
         {
             _row.Show(_theme, true);
             lblPick.Text = "1. Pick a colour: " + _row.Words;
+            lblClick.Text = _canvas.WasSame ? "It has that colour already" : "2. Click a piece to paint it";
             btnUndo.Enabled = _canvas.CanUndo;
             btnClear.Enabled = _look.Parts.Any(p => p.Pieces.Count > 0);
             _help.Show();

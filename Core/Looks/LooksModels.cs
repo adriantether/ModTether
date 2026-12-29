@@ -89,6 +89,8 @@ namespace ModTether.Core.Looks
         public int Missed { get; set; }
 
         internal readonly List<LookModel> Models = new List<LookModel>();
+        /// <summary>For each material, some places in its texture that it's used for: across, down, and how much is there.</summary>
+        internal readonly Dictionary<string, List<float[]>> Places = new Dictionary<string, List<float[]>>();
         internal List<LookScene> Scenes; // Null until the first is opened.
 
         /// <summary>What each material in the models is for this item now.</summary>

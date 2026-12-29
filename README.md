@@ -302,7 +302,9 @@ To take this part out of ModTether, delete `GameLibrary.cs` and `GameFilesForm`,
 - For armour and clothing it changes the name, value and weight, and the protection against damage, energy and radiation. Something without energy or radiation protection can be given it. How much power armour can take before it breaks stays as it is.
 - **Make my own version** adds a new weapon or piece of armour that is a copy of one in the game, with your own name, numbers and colour. It's all on one page: the type, what to start from, the name, the numbers and the colour. The original stays as it is, so enemies don't get yours. It takes the same ammo and parts.
 - **Paint it piece by piece, in 3D.** Yours is on the page in 3D, with the original beside it. Turn it around, pick a colour, and click a piece, such as a tank, a hose or a boot. Each can have a colour of its own, or press **Paint all of it**. The folds, scratches and dirt stay.
+- **Just this patch** is for what is only painted on, such as a pocket, and isn't a piece of the model. It paints the spot of the same colour that you click.
 - **2D options** shows the flat textures, with a main colour and a second one for belts, trim and other smaller bits. ModTether finds those by their colour on the original. On bare metal, such as power armour, the only other colour is rust, so there it comes out in blotches.
+- Trim that shines gold or bronze by itself, as on a vault suit, gets a plain shine if you paint it, or the gold would show through.
 - It asks before you lose any painting.
 - For power armour, tick **Change its colour** first. Weapons can't have one yet, as each part of a weapon has its own textures.
 - The recoloured textures are copies in the project, in `textures\ModTether` and `materials\ModTether`. Deleting your version deletes those too. They're as large as the game's own, so with the high resolution pack each can be 10 to 20 MB.

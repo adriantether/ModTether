@@ -189,6 +189,8 @@ namespace ModTether.Core.Looks
                 if (part == null ? !material.StartsWith(Wearer) && !material.StartsWith(Shared) : part.IsBadge)
                     continue;
                 int[] pieces = part?.Map.Add(shape);
+                if (part != null)
+                    AddPlaces(look, GameNames.Below(Materials, now.Name), shape);
                 for (int i = 0; i < shape.Corners.Length / 3; i++)
                 {
                     var triangle = new LookScene.Triangle { Piece = -1 };
@@ -213,6 +215,24 @@ namespace ModTether.Core.Looks
                 }
             }
             return scene;
+        }
+
+        public LookPiece FindPatch(LookPiece piece)
+        {
+            piece.Number = piece.Part.Map.FindPatch(piece.Cell, PictureFor(piece.Part, null));
+            return piece;
+        }
+
+        private static void AddPlaces(ItemLook look, string material, ModelShape shape)
+        {
+            if (!look.Places.TryGetValue(material, out List<float[]> places))
+                look.Places[material] = places = new List<float[]>();
+            for (int i = 0; i < shape.Corners.Length; i += 3)
+            {
+                float[] x = Enumerable.Range(0, 3).Select(k => shape.InTexture[shape.Corners[i + k] * 2]).ToArray(), y = Enumerable.Range(0, 3).Select(k => shape.InTexture[shape.Corners[i + k] * 2 + 1]).ToArray();
+                float across = x.Average(), down = y.Average();
+                places.Add(new[] { across - (float)Math.Floor(across), down - (float)Math.Floor(down), Math.Abs((x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0])) });
+            }
         }
 
         public LookDrawing Draw(LookScene scene, LookColours colours, LookAngle angle, int width, int height, LookPiece? lit)
@@ -247,8 +267,10 @@ namespace ModTether.Core.Looks
             if (changed.Count == 0)
                 throw new LooksException("None of its textures get a colour, so there's nothing to change.");
             Delete(name);
+            Dictionary<string, bool> isColoured = new Dictionary<string, bool>();
             try
             {
+                FindPlaces(look);
                 var made = new Dictionary<string, string>();
                 var used = new HashSet<string>();
                 foreach (LookPart part in changed)
@@ -259,7 +281,9 @@ namespace ModTether.Core.Looks
                     foreach (string material in part.Materials)
                     {
                         string copy = folder + "/" + Unused(used, GameNames.Stem(material)) + ".bgsm";
-                        Write(Materials + "/" + copy, new MaterialFile(_game.Read(Materials + "/" + material)).With(texture));
+                        var file = new MaterialFile(_game.Read(Materials + "/" + material));
+                        // Such as the trim on a vault suit, which would shine gold through any paint. What isn't painted keeps that.
+                        Write(Materials + "/" + copy, file.With(texture, file.Reflection != null && IsPainted(look, material, dye) && IsColoured(file.Reflection, isColoured)));
                         // The same material can be in two parts, with other shades from its strip.
                         made[material + "|" + part.Shade] = copy;
                     }
@@ -281,6 +305,52 @@ namespace ModTether.Core.Looks
                 Delete(name);
                 throw;
             }
+        }
+
+        /// <summary>The places come with the scenes. Without any, all of a texture counts.</summary>
+        private void FindPlaces(ItemLook look)
+        {
+            try
+            {
+                if (look.Scenes == null && Shown(look).Count > 0)
+                    OpenScene(look, 0);
+            }
+            catch (LooksException)
+            {
+                // It only makes a difference for how some things shine.
+            }
+        }
+
+        /// <summary>True if most of what a material is used for gets a new colour.</summary>
+        private static bool IsPainted(ItemLook look, string material, Dye dye)
+        {
+            if (!look.Places.TryGetValue(material, out List<float[]> places) || places.Count == 0)
+                return true;
+            return places.Where(p => dye.IsPainted(p[0], p[1])).Sum(p => p[2]) > places.Sum(p => p[2]) / 2;
+        }
+
+        /// <summary>True if a reflection has a clear colour of its own, such as bronze or gold.</summary>
+        private bool IsColoured(string reflection, Dictionary<string, bool> known)
+        {
+            const float clear = 0.3f;
+            string name = GameNames.Below(Textures, reflection);
+            if (!known.TryGetValue(name, out bool isColoured))
+            {
+                try
+                {
+                    byte[] data = _game.Read(Textures + "/" + name);
+                    // It has a picture for each of six sides, and the first will do.
+                    float[][] pixels = data == null ? new float[0][] : new TextureFile(data).Picture(32, null).Pixels.Select(Dye.Split).ToArray();
+                    float[] average = Enumerable.Range(0, 3).Select(i => pixels.Length == 0 ? 0 : pixels.Average(p => p[i])).ToArray();
+                    isColoured = average.Max() > 0 && (average.Max() - average.Min()) / average.Max() > clear;
+                }
+                catch (LooksException)
+                {
+                    isColoured = false;
+                }
+                known[name] = isColoured;
+            }
+            return isColoured;
         }
 
         private static string Unused(HashSet<string> used, string name)

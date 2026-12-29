@@ -53,6 +53,7 @@ namespace ModTether.Forms
             this.btnAsItIs = new System.Windows.Forms.Button();
             this.btnBack = new System.Windows.Forms.Button();
             this.lblClick = new System.Windows.Forms.Label();
+            this.chkPatch = new ModTether.Forms.ThemedCheckBox();
             this.lblHow = new System.Windows.Forms.Label();
             this.btnUndo = new System.Windows.Forms.Button();
             this.btnClear = new System.Windows.Forms.Button();
@@ -310,11 +311,23 @@ namespace ModTether.Forms
             this.lblClick.UseMnemonic = false;
             this.lblClick.Name = "lblClick";
             // 
+            // chkPatch
+            // 
+            this.chkPatch.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right));
+            this.chkPatch.Location = new System.Drawing.Point(616, 346);
+            this.chkPatch.TabIndex = 46;
+            this.chkPatch.Text = "Just this patch";
+            this.chkPatch.Size = new System.Drawing.Size(250, 24);
+            this.chkPatch.UseVisualStyleBackColor = true;
+            this.chkPatch.CheckedChanged += new System.EventHandler(this.chkPatch_CheckedChanged);
+            this.toolTip.SetToolTip(this.chkPatch, "Paints only the bit you click, and what has the same colour around it. That's for a pocket or a badge that's painted on, and isn't a piece of its own.");
+            this.chkPatch.Name = "chkPatch";
+            // 
             // lblHow
             // 
             this.lblHow.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right));
-            this.lblHow.Location = new System.Drawing.Point(613, 344);
-            this.lblHow.Size = new System.Drawing.Size(258, 132);
+            this.lblHow.Location = new System.Drawing.Point(613, 372);
+            this.lblHow.Size = new System.Drawing.Size(262, 108);
             this.lblHow.TabIndex = 8;
             this.lblHow.UseMnemonic = false;
             this.lblHow.Name = "lblHow";
@@ -400,6 +413,7 @@ namespace ModTether.Forms
             this.Controls.Add(this.lblPick);
             this.Controls.Add(this.pnlColours);
             this.Controls.Add(this.lblClick);
+            this.Controls.Add(this.chkPatch);
             this.Controls.Add(this.lblHow);
             this.Controls.Add(this.btnUndo);
             this.Controls.Add(this.btnClear);
@@ -441,6 +455,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.Button btnAsItIs;
         private System.Windows.Forms.Button btnBack;
         private System.Windows.Forms.Label lblClick;
+        private ModTether.Forms.ThemedCheckBox chkPatch;
         private System.Windows.Forms.Label lblHow;
         private System.Windows.Forms.Button btnUndo;
         private System.Windows.Forms.Button btnClear;

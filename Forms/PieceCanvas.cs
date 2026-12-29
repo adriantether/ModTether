@@ -32,6 +32,12 @@ namespace ModTether.Forms
         private Point _last;
         private bool _turning;
 
+        /// <summary>True if the last click was on a piece that had that colour already.</summary>
+        public bool WasSame { get; private set; }
+
+        /// <summary>True to paint only the patch that's clicked, and not all of the piece.</summary>
+        public bool IsPatch;
+
         /// <summary>False to only look at it.</summary>
         public bool CanPaint;
 
@@ -140,7 +146,9 @@ namespace ModTether.Forms
         {
             if (_pressed == null)
             {
-                Light(CanPaint ? PieceAt(place) : null);
+                LookPiece? piece = CanPaint ? PieceAt(place) : null;
+                _box.Cursor = piece == null ? Cursors.Default : IsPatch ? Cursors.Cross : Cursors.Hand;
+                Light(IsPatch ? null : piece);
                 return;
             }
             _turning |= Math.Abs(place.X - _pressed.Value.X) > Slip || Math.Abs(place.Y - _pressed.Value.Y) > Slip;
@@ -159,7 +167,7 @@ namespace ModTether.Forms
             _turning = false;
             LookPiece? piece = CanPaint && isClick ? PieceAt(place) : null;
             if (piece != null)
-                Paint(piece.Value);
+                Paint(IsPatch ? _looks.FindPatch(piece.Value) : piece.Value);
             Redraw();
         }
 
@@ -168,7 +176,6 @@ namespace ModTether.Forms
             if (piece == null ? _over == null : _over != null && piece.Value.IsSame(_over.Value))
                 return;
             _over = piece;
-            _box.Cursor = piece == null ? Cursors.Default : Cursors.Hand;
             Redraw();
         }
 
@@ -178,8 +185,13 @@ namespace ModTether.Forms
         {
             Dictionary<int, Color?> pieces = piece.Part.Pieces;
             bool had = pieces.TryGetValue(piece.Number, out Color? old);
-            if (_brush.IsBack ? !had : had && old == _brush.Colour)
+            WasSame = _brush.IsBack ? !had : had && old == _brush.Colour;
+            if (WasSame)
+            {
+                _changed();
+                WasSame = false;
                 return;
+            }
             _undo.Push(() =>
             {
                 if (had)

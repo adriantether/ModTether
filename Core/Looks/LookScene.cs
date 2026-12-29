@@ -9,6 +9,7 @@ namespace ModTether.Core.Looks
     {
         public LookPart Part { get; set; }
         public int Number { get; set; }
+        internal int Cell; // The place in its texture, for finding a patch there.
 
         public bool IsSame(LookPiece other)
         {
@@ -31,13 +32,24 @@ namespace ModTether.Core.Looks
     public class LookDrawing : LookPicture
     {
         internal int[] Pieces; // For each pixel, a number in Known, or -1.
+        internal int[] Cells; // And its place in the texture.
         internal List<LookPiece> Known;
+
+        /// <summary>A patch has the same triangles as the piece that it's on, so this goes by the texture. Right at an edge that may have nothing.</summary>
+        internal static int NumberAt(LookPiece known, int cell)
+        {
+            int number = known.Part.Map.PieceAt(cell, known.Part.Pieces.ContainsKey);
+            return number < 0 ? known.Number : number;
+        }
 
         /// <summary>What is at a place in the picture, or null for something that can't have a colour, such as skin.</summary>
         public LookPiece? PieceAt(int x, int y)
         {
             int piece = x < 0 || y < 0 || x >= Width || y >= Height ? -1 : Pieces[y * Width + x];
-            return piece < 0 ? (LookPiece?)null : Known[piece];
+            if (piece < 0)
+                return null;
+            LookPiece known = Known[piece];
+            return new LookPiece { Part = known.Part, Cell = Cells[y * Width + x], Number = NumberAt(known, Cells[y * Width + x]) };
         }
     }
 
@@ -67,7 +79,7 @@ namespace ModTether.Core.Looks
         /// <param name="lit">The piece to show a little lighter, or null.</param>
         internal LookDrawing Draw(Dictionary<LookPart, LookPicture> textures, LookAngle angle, int width, int height, LookPiece? lit)
         {
-            var drawing = new LookDrawing { Width = width, Height = height, Pixels = new int[width * height], Pieces = Enumerable.Repeat(-1, width * height).ToArray(), Known = Pieces };
+            var drawing = new LookDrawing { Width = width, Height = height, Pixels = new int[width * height], Pieces = Enumerable.Repeat(-1, width * height).ToArray(), Cells = new int[width * height], Known = Pieces };
             if (Triangles.Count == 0 || width < 1 || height < 1)
                 return drawing;
             var depths = Enumerable.Repeat(float.NegativeInfinity, width * height).ToArray();
@@ -78,7 +90,6 @@ namespace ModTether.Core.Looks
             double turn = (angle.Turn + 180) * Math.PI / 180, tilt = angle.Tilt * Math.PI / 180;
             float cosTurn = (float)Math.Cos(turn), sinTurn = (float)Math.Sin(turn), cosTilt = (float)Math.Cos(tilt), sinTilt = (float)Math.Sin(tilt);
             LookPicture[] pictures = Pieces.Select(p => textures[p.Part]).ToArray();
-            int litPiece = lit == null ? -1 : Pieces.FindIndex(p => p.IsSame(lit.Value));
 
             var x = new float[3];
             var y = new float[3];
@@ -102,12 +113,12 @@ namespace ModTether.Core.Looks
                     float bright = side * FromLeft + near * FromFront + up * FromAbove;
                     light[i] = Shade + (1 - Shade) * Math.Max(0, near < 0 ? -bright : bright); // The back of something thin is lit too.
                 }
-                Fill(drawing, depths, triangle, x, y, depth, light, triangle.Piece < 0 ? null : pictures[triangle.Piece], triangle.Piece >= 0 && triangle.Piece == litPiece);
+                Fill(drawing, depths, triangle, x, y, depth, light, triangle.Piece < 0 ? null : pictures[triangle.Piece], triangle.Piece >= 0 && lit != null && Pieces[triangle.Piece].Part == lit.Value.Part ? lit : null);
             }
             return drawing;
         }
 
-        private static void Fill(LookDrawing drawing, float[] depths, Triangle triangle, float[] x, float[] y, float[] depth, float[] light, LookPicture texture, bool isLit)
+        private static void Fill(LookDrawing drawing, float[] depths, Triangle triangle, float[] x, float[] y, float[] depth, float[] light, LookPicture texture, LookPiece? lit)
         {
             float area = (x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0]);
             if (Math.Abs(area) < 0.0001f)
@@ -129,8 +140,10 @@ namespace ModTether.Core.Looks
                         continue;
                     depths[at] = near;
                     drawing.Pieces[at] = triangle.Piece;
-                    int colour = texture == null ? Plain : Sample(texture, rest * uv[0] + one * uv[2] + two * uv[4], rest * uv[1] + one * uv[3] + two * uv[5]);
-                    drawing.Pixels[at] = Lit(colour, rest * light[0] + one * light[1] + two * light[2], isLit);
+                    float u = rest * uv[0] + one * uv[2] + two * uv[4], v = rest * uv[1] + one * uv[3] + two * uv[5];
+                    drawing.Cells[at] = PieceMap.CellAt(u, v);
+                    bool isLit = lit != null && LookDrawing.NumberAt(drawing.Known[triangle.Piece], drawing.Cells[at]) == lit.Value.Number;
+                    drawing.Pixels[at] = Lit(texture == null ? Plain : Sample(texture, u, v), rest * light[0] + one * light[1] + two * light[2], isLit);
                 }
             }
         }

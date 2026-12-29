@@ -70,8 +70,15 @@ namespace ModTether.Core.Looks
         /// <summary>For a place in the texture, what Paint needs to know about it.</summary>
         public int Find(float across, float down)
         {
-            int piece = _map == null || _pieces.Count == 0 ? -1 : _map.PieceAt(across, down);
+            int piece = _map == null || _pieces.Count == 0 ? -1 : _map.PieceAt(PieceMap.CellAt(across, down), _pieces.ContainsKey);
             return piece >= 0 && _pieces.ContainsKey(piece) ? FirstPiece + piece : _split == null ? 0 : (int)_split.ZoneAt(across, down);
+        }
+
+        /// <summary>True if a place gets a new colour. Where both colours are mixed, it goes by the main one.</summary>
+        public bool IsPainted(float across, float down)
+        {
+            int kind = Find(across, down);
+            return (kind >= FirstPiece ? _pieces[kind - FirstPiece] : _split != null && kind == (int)ColourSplit.Zone.Second ? _second : _main).Colour != null;
         }
 
         private float SecondPart(float[] colour, int zone)

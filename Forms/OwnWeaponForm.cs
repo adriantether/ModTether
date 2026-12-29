@@ -248,6 +248,8 @@ namespace ModTether.Forms
             lblColour.Text = noColour != null ? "Colour: not for this one" : hasLook && isAsked && !chkColour.Checked ? "To paint it, tick the box" : "1. Pick a colour: " + _brush.Words;
             lblNoColour.Visible = noColour != null;
             picYours.Visible = picNow.Visible = lblNow.Visible = btnFront.Visible = btnBehind.Visible = btnPieces.Visible = btnTextures.Visible = noColour == null;
+            chkPatch.Visible = noColour == null && _canvas.HasScene;
+            chkPatch.Enabled = canColour;
             cboView.Visible = noColour == null && cboView.Items.Count > 1;
             lblNoColour.Text = noColour == null ? "" : "You can't change the colour of this one" + Lines + "Why: " + noColour
                 + Lines + "What you can do: change its name and all the numbers on the left. Yours will look the same as the original. Most armour and clothing can have a colour: pick one of those under Type.";
@@ -256,8 +258,9 @@ namespace ModTether.Forms
                 : _look == null || _looking ? "Getting it ready..."
                 : !_canvas.HasScene ? "This one has no model that can be shown, so these are its flat textures. Use Paint all of it, or 2D options."
                 : isAsked && !chkColour.Checked ? "Tick Change its colour above to paint your power armour. Without it, yours looks the same as the original."
+                : _canvas.WasSame ? "That piece is " + _brush.Words + " already, so there's nothing to change. Pick another colour first."
                 : (pieces > 0 ? pieces + (pieces == 1 ? " piece" : " pieces") + " painted. " : "Turn it around by holding the mouse button down and moving. ")
-                    + "If two pieces light up together, they always have the same colour. A better material from a workbench" + (isAsked ? ", or a paint from a power armour station," : "") + " can change the colours again.";
+                    + "To paint something small that isn't a piece of its own, such as a pocket, tick Just this patch and click its middle. A better material from a workbench" + (isAsked ? ", or a paint from a power armour station," : "") + " can change the colours again.";
             btnMake.Enabled = isGood && !_looking && !_making;
             btnCancel.Enabled = !_making;
             _help.Show();
@@ -309,6 +312,11 @@ namespace ModTether.Forms
             else
                 ShowPictures();
             ShowState();
+        }
+
+        private void chkPatch_CheckedChanged(object sender, EventArgs e)
+        {
+            _canvas.IsPatch = chkPatch.Checked;
         }
 
         private void btnAll_Click(object sender, EventArgs e)

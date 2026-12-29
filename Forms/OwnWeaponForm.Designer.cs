@@ -75,6 +75,7 @@ namespace ModTether.Forms
             this.btnUndo = new System.Windows.Forms.Button();
             this.btnClear = new System.Windows.Forms.Button();
             this.picYours = new System.Windows.Forms.PictureBox();
+            this.chkPatch = new ModTether.Forms.ThemedCheckBox();
             this.lblNow = new System.Windows.Forms.Label();
             this.picNow = new System.Windows.Forms.PictureBox();
             this.cboView = new ModTether.Forms.ThemedComboBox();
@@ -533,6 +534,17 @@ namespace ModTether.Forms
             this.toolTip.SetToolTip(this.picYours, "Yours. Hold the mouse button down and move to turn it, use the wheel to zoom, and click a piece to paint it.");
             this.picYours.Name = "picYours";
             // 
+            // chkPatch
+            // 
+            this.chkPatch.Location = new System.Drawing.Point(762, 452);
+            this.chkPatch.TabIndex = 46;
+            this.chkPatch.Text = "Just this patch";
+            this.chkPatch.Size = new System.Drawing.Size(155, 24);
+            this.chkPatch.UseVisualStyleBackColor = true;
+            this.chkPatch.CheckedChanged += new System.EventHandler(this.chkPatch_CheckedChanged);
+            this.toolTip.SetToolTip(this.chkPatch, "Paints only the bit you click, and what has the same colour around it. That's for a pocket or a badge that's painted on, and isn't a piece of its own.");
+            this.chkPatch.Name = "chkPatch";
+            // 
             // lblNow
             // 
             this.lblNow.Location = new System.Drawing.Point(762, 180);
@@ -715,6 +727,7 @@ namespace ModTether.Forms
             this.Controls.Add(this.btnUndo);
             this.Controls.Add(this.btnClear);
             this.Controls.Add(this.picYours);
+            this.Controls.Add(this.chkPatch);
             this.Controls.Add(this.lblNow);
             this.Controls.Add(this.picNow);
             this.Controls.Add(this.cboView);
@@ -785,6 +798,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.Button btnUndo;
         private System.Windows.Forms.Button btnClear;
         private System.Windows.Forms.PictureBox picYours;
+        private ModTether.Forms.ThemedCheckBox chkPatch;
         private System.Windows.Forms.Label lblNow;
         private System.Windows.Forms.PictureBox picNow;
         private ModTether.Forms.ThemedComboBox cboView;

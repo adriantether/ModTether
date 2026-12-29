@@ -33,6 +33,11 @@ namespace ModTether.Core.Looks
             return Run(() => _looks.OpenScene(look, number));
         }
 
+        public LookPiece FindPatch(LookPiece piece)
+        {
+            return Run(() => _looks.FindPatch(piece));
+        }
+
         public LookDrawing Draw(LookScene scene, LookColours colours, LookAngle angle, int width, int height, LookPiece? lit)
         {
             return Run(() => _looks.Draw(scene, colours, angle, width, height, lit));

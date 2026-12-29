@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
@@ -12,7 +11,10 @@ namespace ModTether.Core.Looks
     internal class MaterialFile
     {
         private const string Start = "BGSM";
-        private const int BadgeAt = 47, HasStripAt = 62, NamesAt = 63;
+        private const int BadgeAt = 47, ReflectsAt = 57, StrengthAt = 58, HasStripAt = 62, NamesAt = 63;
+        private const int ReflectionName = 4;
+        private const string PlainReflection = "Shared/Cubemaps/mipblur_DefaultOutside1.dds"; // What most of the game's things have.
+        private const float PlainStrength = 1;
         private const int StripName = 3; // After the texture itself, and those for bumps and shine.
         private const uint Known = 2; // The version that all of Fallout 4's have.
 
@@ -25,6 +27,8 @@ namespace ModTether.Core.Looks
             _data = data;
             Texture = NameAt(0, out _, out _);
             IsBadge = data[BadgeAt] != 0;
+            string reflection = NameAt(ReflectionName, out _, out _);
+            Reflection = data[ReflectsAt] != 0 && reflection != "" ? reflection : null;
             string strip = NameAt(StripName, out _, out _);
             if (data[HasStripAt] != 0 && strip != "")
             {
@@ -41,6 +45,8 @@ namespace ModTether.Core.Looks
         /// <summary>Which row of that, from 0 to 1.</summary>
         public float Shade { get; }
         public bool IsBadge { get; }
+        /// <summary>The surroundings that it reflects, or null if it doesn't shine.</summary>
+        public string Reflection { get; }
 
         private string NameAt(int number, out int at, out int next)
         {
@@ -59,12 +65,26 @@ namespace ModTether.Core.Looks
         }
 
         /// <summary>The same material with another texture, that has its colours in it.</summary>
-        public byte[] With(string texture)
+        /// <param name="isPlain">True to have it reflect no colour of its own.</param>
+        public byte[] With(string texture, bool isPlain)
         {
-            NameAt(0, out int at, out int next);
-            byte[] name = Encoding.Latin1.GetBytes(texture + "\0");
-            IEnumerable<byte> start = _data.Take(at).Select((b, i) => i == HasStripAt ? (byte)0 : b);
-            return start.Concat(BitConverter.GetBytes(name.Length)).Concat(name).Concat(_data.Skip(next)).ToArray();
+            byte[] data = _data;
+            // The last name first, as the places of those after it change.
+            if (isPlain)
+            {
+                data = Replace(data, ReflectionName, PlainReflection);
+                BitConverter.GetBytes(Math.Min(PlainStrength, BitConverter.ToSingle(data, StrengthAt))).CopyTo(data, StrengthAt);
+            }
+            data = Replace(data, 0, texture);
+            data[HasStripAt] = 0;
+            return data;
+        }
+
+        private byte[] Replace(byte[] data, int number, string text)
+        {
+            NameAt(number, out int at, out int next);
+            byte[] name = Encoding.Latin1.GetBytes(text + "\0");
+            return data.Take(at).Concat(BitConverter.GetBytes(name.Length)).Concat(name).Concat(data.Skip(next)).ToArray();
         }
     }
 }

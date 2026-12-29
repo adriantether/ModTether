@@ -117,12 +117,14 @@ On the Workshop page, press Easy edits, and choose Armour and clothing at the to
 On the page Make your own version, yours is there in 3D, with the original beside it. The original in the game keeps its own colours.
 - Pick a colour, and click a piece, such as a tank, a hose or a sleeve. Each can have its own, as many as you like. Or press Paint all of it, and click the pieces that should be different after that.
 - Hold the mouse button down and move to turn it. The wheel zooms. For the small pieces, press Paint it bigger.
+- Is something only painted on, such as a pocket or a badge, and not a piece of its own? Tick Just this patch, and click it. It paints what has the same colour around there, so it works best on something that stands out.
 - Undo last takes back one thing, and Undo all takes everything off again, after asking you.
 - The folds, scratches and dirt stay, in the new colour.
 
 # Things to know about painting
 - Sometimes two pieces light up together, such as a left and a right sleeve. They use the same bit of the texture, so they can't be different.
 - The version for men and the one for women can have textures of their own. If there's a list under the original, check the others in it too.
+- Some trim shines in a colour of its own, such as the gold on a vault suit. Paint it, and it gets a plain shine, so your colour shows. Leave it, and it stays gold.
 - The game cuts its models up in its own way, so what looks like one piece can be several, or the other way round.
 - For another colour later, make another one, and delete the first.
 - If you put a better material on it at a workbench, the game may use the colour of that.

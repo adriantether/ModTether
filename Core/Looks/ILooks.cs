@@ -23,6 +23,9 @@ namespace ModTether.Core.Looks
         /// <summary>Gets one of those ready, with all the pieces that can have a colour of their own.</summary>
         LookScene OpenScene(ItemLook look, int number);
 
+        /// <summary>Only the patch of the same colour around the place that was clicked, such as a pocket that's painted on. It may be all of the piece.</summary>
+        LookPiece FindPatch(LookPiece piece);
+
         /// <summary>Draws it, with the colours of the pieces.</summary>
         /// <param name="colours">Null for the original, without any of the pieces that were painted.</param>
         /// <param name="lit">The piece to show a little lighter, or null.</param>
