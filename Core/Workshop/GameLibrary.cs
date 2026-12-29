@@ -32,7 +32,7 @@ namespace ModTether.Core.Workshop
                     {
                         Path = archive,
                         Name = f.Name,
-                        Kind = FileKinds.Of(f.Name).Name,
+                        Kind = FileKinds.NameOf(f.Name),
                         Size = f.Size,
                         Place = FilePlace.InArchive
                     }));

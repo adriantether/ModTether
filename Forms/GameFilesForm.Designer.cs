@@ -47,6 +47,8 @@ namespace ModTether.Forms
             this.btnClose = new System.Windows.Forms.Button();
             this.lblStatus = new System.Windows.Forms.Label();
             this.pnlBottom = new System.Windows.Forms.Panel();
+            this.btnGuide = new System.Windows.Forms.Button();
+            this.lblHelp = new System.Windows.Forms.Label();
             this.pnlHeader.SuspendLayout();
             this.pnlTop.SuspendLayout();
             this.pnlBottom.SuspendLayout();
@@ -96,6 +98,7 @@ namespace ModTether.Forms
             this.pnlTop.Controls.Add(this.txtFind);
             this.pnlTop.Controls.Add(this.cboKind);
             this.pnlTop.Controls.Add(this.btnCopy);
+            this.pnlTop.Controls.Add(this.btnGuide);
             this.pnlTop.Name = "pnlTop";
             // 
             // lblFind
@@ -112,7 +115,7 @@ namespace ModTether.Forms
             this.txtFind.Size = new System.Drawing.Size(240, 23);
             this.txtFind.TabIndex = 1;
             this.txtFind.TextChanged += new System.EventHandler(this.filter_Changed);
-            this.toolTip.SetToolTip(this.txtFind, "Part of a name. With more than one word, all of them have to be in it");
+            this.toolTip.SetToolTip(this.txtFind, "Type part of a name, such as bloatfly. With more than one word, such as 10mm pistol, it finds names with all of them.");
             this.txtFind.Name = "txtFind";
             // 
             // cboKind
@@ -121,7 +124,7 @@ namespace ModTether.Forms
             this.cboKind.Size = new System.Drawing.Size(200, 24);
             this.cboKind.TabIndex = 2;
             this.cboKind.SelectedIndexChanged += new System.EventHandler(this.filter_Changed);
-            this.toolTip.SetToolTip(this.cboKind, "Shows only one kind of file");
+            this.toolTip.SetToolTip(this.cboKind, "Shows only one kind of file. To change how something looks, choose Texture: colour.");
             this.cboKind.Name = "cboKind";
             // 
             // btnCopy
@@ -132,7 +135,7 @@ namespace ModTether.Forms
             this.btnCopy.Text = "Copy to the project";
             this.btnCopy.UseVisualStyleBackColor = true;
             this.btnCopy.Click += new System.EventHandler(this.btnCopy_Click);
-            this.toolTip.SetToolTip(this.btnCopy, "Puts copies of the selected files in your project, where you can change them");
+            this.toolTip.SetToolTip(this.btnCopy, "Puts a copy of each selected file in your project, for you to change. The game's own files stay as they are.");
             this.btnCopy.Name = "btnCopy";
             // 
             // listFiles
@@ -185,7 +188,7 @@ namespace ModTether.Forms
             // lblNote
             // 
             this.lblNote.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.lblNote.Size = new System.Drawing.Size(860, 58);
+            this.lblNote.Size = new System.Drawing.Size(860, 64);
             this.lblNote.TabIndex = 2;
             this.lblNote.Padding = new System.Windows.Forms.Padding(12, 8, 12, 0);
             this.lblNote.UseMnemonic = false;
@@ -221,20 +224,43 @@ namespace ModTether.Forms
             this.pnlBottom.Controls.Add(this.lblStatus);
             this.pnlBottom.Name = "pnlBottom";
             // 
+            // btnGuide
+            // 
+            this.btnGuide.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
+            this.btnGuide.Size = new System.Drawing.Size(120, 32);
+            this.btnGuide.TabIndex = 4;
+            this.btnGuide.Text = "How it works...";
+            this.btnGuide.UseVisualStyleBackColor = true;
+            this.btnGuide.Click += new System.EventHandler(this.btnGuide_Click);
+            this.toolTip.SetToolTip(this.btnGuide, "Explains this in plain words: the steps, which file to change, and what to try if you can't see your change.");
+            this.btnGuide.Name = "btnGuide";
+            // 
+            // lblHelp
+            // 
+            this.lblHelp.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lblHelp.Size = new System.Drawing.Size(742, 44);
+            this.lblHelp.TabIndex = 90;
+            this.lblHelp.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            this.lblHelp.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblHelp.AutoEllipsis = true;
+            this.lblHelp.UseMnemonic = false;
+            this.lblHelp.Name = "lblHelp";
+            // 
             // GameFilesForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.btnClose;
-            this.ClientSize = new System.Drawing.Size(860, 600);
+            this.ClientSize = new System.Drawing.Size(860, 644);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.MinimizeBox = false;
-            this.MinimumSize = new System.Drawing.Size(640, 420);
+            this.MinimumSize = new System.Drawing.Size(640, 464);
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "The game's own files";
             this.Controls.Add(this.listFiles);
             this.Controls.Add(this.lblNote);
+            this.Controls.Add(this.lblHelp);
             this.Controls.Add(this.pnlBottom);
             this.Controls.Add(this.pnlTop);
             this.Controls.Add(this.pnlHeader);
@@ -254,6 +280,8 @@ namespace ModTether.Forms
         private System.Windows.Forms.ToolTip toolTip;
         private System.Windows.Forms.Panel pnlHeader;
         private System.Windows.Forms.Label lblTitle;
+        private System.Windows.Forms.Button btnGuide;
+        private System.Windows.Forms.Label lblHelp;
         private System.Windows.Forms.Label lblAbout;
         private System.Windows.Forms.FlowLayoutPanel pnlTop;
         private System.Windows.Forms.Label lblFind;

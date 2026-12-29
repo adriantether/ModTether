@@ -10,6 +10,7 @@ namespace ModTether.Forms
     public partial class NewProjectForm : Form
     {
         private readonly Theme _theme;
+        private HelpLine _help;
         private readonly Func<string, string> _check;
         private readonly ModProject _project; // Null for a new one.
         private string _filledName = ""; // The name that was filled in for the user, as long as they haven't typed their own.
@@ -141,6 +142,9 @@ namespace ModTether.Forms
         {
             _theme.Apply(this);
             _theme.Apply(toolTip);
+            _help = _help ?? new HelpLine(this, lblHelp, toolTip, () => "A project is a folder for your mod while you're making it. Nothing goes in the game until you say so.", c => c == radCopy ? "you have no mods to copy yet." : c == cboMods ? "you're starting from nothing." : null);
+            _help.Show();
+            _help.UseTheme(_theme);
             Blueprint.ApplyTo(pnlHeader, lblTitle, lblAbout);
             lblCredit.ForeColor = _theme.Muted;
             lblProblem.ForeColor = _theme.Missing;

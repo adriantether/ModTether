@@ -247,6 +247,12 @@ Everything that reads saves is in `Core/SavedGames`, and uses nothing else from 
 
 **Workbench > Workshop (make mods)**, or Ctrl+K. It's in progress. So far it has projects, looking inside them, testing them in the game, packing them up, and the tools.
 
+### Help on every page
+
+- The line at the bottom of each page says what to do next. Point at a button to see what it does, and why if it's greyed out.
+- **How it works** explains making mods in plain words: the steps for a first mod, which file to change, saving a texture, what to try if you can't see your change, what the words mean, and sharing.
+- Files have their kind in plain words. A texture says whether it's the colour, the bumps, the shine or the glow. Click one to see what it is.
+
 ### My projects
 
 - **New project** starts from nothing, or from a copy of a mod you have. If that mod has options, you choose them as you would when installing it. The mod and the game stay as they are.
@@ -328,6 +334,9 @@ Everything is in `Core/Workshop`, and uses nothing else from the app. The rest o
 | Keeping files from other people's mods inside the project | `SafePath.cs` |
 | What it remembers | `WorkshopFiles.cs` |
 | Opening tools, and putting the parts together | `WorkshopEngine.cs` |
+| The words in How it works | `WorkshopGuide.cs`, in `Forms` |
+| The line at the bottom of each page | `HelpLine.cs`, in `Forms`. What the buttons do comes from their tooltips, in the designer |
+| What each kind of file is, in plain words | `FileKinds.cs` |
 | The blueprint headers | `Blueprint.cs`, in `Forms`. They look the same in every theme, and the rest of the page follows the theme |
 | Getting a mod's files ready to copy, putting a project in the game, and packing with 7-Zip | `MainForm.Workshop.cs`, in `Forms`. It uses the same `ModEngine` as any other mod |
 

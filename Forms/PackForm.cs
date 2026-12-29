@@ -12,6 +12,7 @@ namespace ModTether.Forms
         private readonly PackPlan _plan;
         private readonly string _folder;
         private readonly Theme _theme;
+        private HelpLine _help;
 
         /// <param name="folder">Where the packed file goes.</param>
         internal PackForm(ModProject project, PackPlan plan, string folder, Theme theme)
@@ -90,6 +91,9 @@ namespace ModTether.Forms
         {
             _theme.Apply(this);
             _theme.Apply(toolTip);
+            _help = _help ?? new HelpLine(this, lblHelp, toolTip, () => "This makes one file from your project. The project and the game stay as they are.", c => c == btnPack ? "there's no version yet." : null);
+            _help.Show();
+            _help.UseTheme(_theme);
             Blueprint.ApplyTo(pnlHeader, lblTitle, lblAbout);
             lblHint.ForeColor = lblNotes.ForeColor = _theme.Muted;
         }

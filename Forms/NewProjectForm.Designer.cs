@@ -48,6 +48,7 @@ namespace ModTether.Forms
             this.lblProblem = new System.Windows.Forms.Label();
             this.btnSave = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
+            this.lblHelp = new System.Windows.Forms.Label();
             this.pnlHeader.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -94,6 +95,7 @@ namespace ModTether.Forms
             this.radEmpty.TabStop = true;
             this.radEmpty.UseVisualStyleBackColor = true;
             this.radEmpty.CheckedChanged += new System.EventHandler(this.start_CheckedChanged);
+            this.toolTip.SetToolTip(this.radEmpty, "You get an empty project, and add files to it from the game or your own.");
             this.radEmpty.Name = "radEmpty";
             // 
             // radCopy
@@ -104,6 +106,7 @@ namespace ModTether.Forms
             this.radCopy.AutoSize = true;
             this.radCopy.UseVisualStyleBackColor = true;
             this.radCopy.CheckedChanged += new System.EventHandler(this.start_CheckedChanged);
+            this.toolTip.SetToolTip(this.radCopy, "You get a project with all the files of a mod you have, to change as you like. The mod itself stays as it is.");
             this.radCopy.Name = "radCopy";
             // 
             // cboMods
@@ -113,6 +116,7 @@ namespace ModTether.Forms
             this.cboMods.Size = new System.Drawing.Size(325, 24);
             this.cboMods.TabIndex = 3;
             this.cboMods.SelectedIndexChanged += new System.EventHandler(this.cboMods_SelectedIndexChanged);
+            this.toolTip.SetToolTip(this.cboMods, "The mod to copy. All your mods are in here, installed or not.");
             this.cboMods.Name = "cboMods";
             // 
             // lblCredit
@@ -140,6 +144,7 @@ namespace ModTether.Forms
             this.txtName.TabIndex = 6;
             this.txtName.MaxLength = 80;
             this.txtName.TextChanged += new System.EventHandler(this.txtName_TextChanged);
+            this.toolTip.SetToolTip(this.txtName, "What your mod is called. It's the name of its folder too, and people see it in their mod list.");
             this.txtName.Name = "txtName";
             // 
             // lblVersion
@@ -156,6 +161,7 @@ namespace ModTether.Forms
             this.txtVersion.Size = new System.Drawing.Size(110, 23);
             this.txtVersion.TabIndex = 8;
             this.txtVersion.MaxLength = 20;
+            this.toolTip.SetToolTip(this.txtVersion, "Which version this is. Start with 1.0, and make it higher each time you share a new one.");
             this.txtVersion.Name = "txtVersion";
             // 
             // lblAuthor
@@ -173,6 +179,7 @@ namespace ModTether.Forms
             this.txtAuthor.Size = new System.Drawing.Size(395, 23);
             this.txtAuthor.TabIndex = 10;
             this.txtAuthor.MaxLength = 80;
+            this.toolTip.SetToolTip(this.txtAuthor, "The name you want on your mod. It doesn't have to be your real one.");
             this.txtAuthor.Name = "txtAuthor";
             // 
             // lblDescription
@@ -192,6 +199,7 @@ namespace ModTether.Forms
             this.txtDescription.AcceptsReturn = true;
             this.txtDescription.Multiline = true;
             this.txtDescription.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
+            this.toolTip.SetToolTip(this.txtDescription, "What your mod does, in a sentence or two. It goes in the readme, so write it for somebody who has never seen it.");
             this.txtDescription.Name = "txtDescription";
             // 
             // lblProblem
@@ -225,17 +233,28 @@ namespace ModTether.Forms
             this.btnCancel.UseVisualStyleBackColor = true;
             this.btnCancel.Name = "btnCancel";
             // 
+            // lblHelp
+            // 
+            this.lblHelp.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lblHelp.Size = new System.Drawing.Size(742, 44);
+            this.lblHelp.TabIndex = 90;
+            this.lblHelp.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            this.lblHelp.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblHelp.AutoEllipsis = true;
+            this.lblHelp.UseMnemonic = false;
+            this.lblHelp.Name = "lblHelp";
+            // 
             // NewProjectForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AcceptButton = this.btnSave;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(520, 480);
+            this.ClientSize = new System.Drawing.Size(520, 524);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.MaximizeBox = false;
             this.MinimizeBox = false;
-            this.MinimumSize = new System.Drawing.Size(480, 500);
+            this.MinimumSize = new System.Drawing.Size(480, 544);
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "New project";
@@ -255,6 +274,7 @@ namespace ModTether.Forms
             this.Controls.Add(this.lblProblem);
             this.Controls.Add(this.btnSave);
             this.Controls.Add(this.btnCancel);
+            this.Controls.Add(this.lblHelp);
             this.Name = "NewProjectForm";
             this.pnlHeader.ResumeLayout(false);
             this.pnlHeader.PerformLayout();
@@ -267,6 +287,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.ToolTip toolTip;
         private System.Windows.Forms.Panel pnlHeader;
         private System.Windows.Forms.Label lblTitle;
+        private System.Windows.Forms.Label lblHelp;
         private System.Windows.Forms.Label lblAbout;
         private System.Windows.Forms.RadioButton radEmpty;
         private System.Windows.Forms.RadioButton radCopy;

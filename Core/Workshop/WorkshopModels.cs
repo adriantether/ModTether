@@ -158,6 +158,12 @@ namespace ModTether.Core.Workshop
             return System.IO.Path.Combine(Folder, "Mod files");
         }
 
+        /// <summary>True once there is something in the mod.</summary>
+        public bool HasFiles()
+        {
+            return System.IO.Directory.Exists(GetModFolder()) && System.IO.Directory.EnumerateFiles(GetModFolder(), "*", System.IO.SearchOption.AllDirectories).Any();
+        }
+
         /// <summary>When any of its files last changed.</summary>
         public DateTime GetChanged()
         {

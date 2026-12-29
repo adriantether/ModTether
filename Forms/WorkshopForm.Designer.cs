@@ -66,6 +66,8 @@ namespace ModTether.Forms
             this.btnShow = new System.Windows.Forms.Button();
             this.btnChoose = new System.Windows.Forms.Button();
             this.btnSearch = new System.Windows.Forms.Button();
+            this.btnGuide = new System.Windows.Forms.Button();
+            this.lblHelp = new System.Windows.Forms.Label();
             this.pnlHeader.SuspendLayout();
             this.tabsWorkshop.SuspendLayout();
             this.tabProjects.SuspendLayout();
@@ -202,7 +204,7 @@ namespace ModTether.Forms
             // lblProject
             // 
             this.lblProject.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.lblProject.Size = new System.Drawing.Size(718, 92);
+            this.lblProject.Size = new System.Drawing.Size(718, 76);
             this.lblProject.TabIndex = 3;
             this.lblProject.Padding = new System.Windows.Forms.Padding(2, 8, 2, 0);
             this.lblProject.AutoEllipsis = true;
@@ -225,6 +227,7 @@ namespace ModTether.Forms
             this.pnlProjects.Controls.Add(this.btnDetails);
             this.pnlProjects.Controls.Add(this.btnDelete);
             this.pnlProjects.Controls.Add(this.btnProjectFolder);
+            this.pnlProjects.Controls.Add(this.btnGuide);
             this.pnlProjects.Name = "pnlProjects";
             // 
             // btnNew
@@ -235,7 +238,7 @@ namespace ModTether.Forms
             this.btnNew.Text = "New project...";
             this.btnNew.UseVisualStyleBackColor = true;
             this.btnNew.Click += new System.EventHandler(this.btnNew_Click);
-            this.toolTip.SetToolTip(this.btnNew, "Starts a new mod, from nothing or from a copy of one you have");
+            this.toolTip.SetToolTip(this.btnNew, "Makes a folder for a new mod. Start from nothing, or from a copy of a mod you have. Nothing goes in the game yet.");
             this.btnNew.Name = "btnNew";
             // 
             // btnLook
@@ -246,7 +249,7 @@ namespace ModTether.Forms
             this.btnLook.Text = "Look inside...";
             this.btnLook.UseVisualStyleBackColor = true;
             this.btnLook.Click += new System.EventHandler(this.btnLook_Click);
-            this.toolTip.SetToolTip(this.btnLook, "Lists the project's files, and opens them in the right tools");
+            this.toolTip.SetToolTip(this.btnLook, "Shows the files in this project. This is where you add files, see what each one is, and open them to change them.");
             this.btnLook.Name = "btnLook";
             // 
             // btnTest
@@ -257,7 +260,7 @@ namespace ModTether.Forms
             this.btnTest.Text = "Put in the game";
             this.btnTest.UseVisualStyleBackColor = true;
             this.btnTest.Click += new System.EventHandler(this.btnTest_Click);
-            this.toolTip.SetToolTip(this.btnTest, "Installs the project like any other mod, so that you can try it");
+            this.toolTip.SetToolTip(this.btnTest, "Copies your files into the game so that you can try them. It's easy to take them out again, and your other mods stay as they are.");
             this.btnTest.Name = "btnTest";
             // 
             // btnTakeOut
@@ -268,7 +271,7 @@ namespace ModTether.Forms
             this.btnTakeOut.Text = "Take out of the game";
             this.btnTakeOut.UseVisualStyleBackColor = true;
             this.btnTakeOut.Click += new System.EventHandler(this.btnTakeOut_Click);
-            this.toolTip.SetToolTip(this.btnTakeOut, "Uninstalls it, and brings back what you changed there");
+            this.toolTip.SetToolTip(this.btnTakeOut, "Takes your files out and puts back what was there before. If you changed anything in the game's folder, it asks what to bring back to the project.");
             this.btnTakeOut.Name = "btnTakeOut";
             // 
             // btnPack
@@ -279,7 +282,7 @@ namespace ModTether.Forms
             this.btnPack.Text = "Pack it up...";
             this.btnPack.UseVisualStyleBackColor = true;
             this.btnPack.Click += new System.EventHandler(this.btnPack_Click);
-            this.toolTip.SetToolTip(this.btnPack, "Makes one file of the project, to install or share");
+            this.toolTip.SetToolTip(this.btnPack, "Makes one file of your finished mod. It goes in your mod list to install like any other, and it's the file to share.");
             this.btnPack.Name = "btnPack";
             // 
             // btnOpenProject
@@ -290,7 +293,7 @@ namespace ModTether.Forms
             this.btnOpenProject.Text = "Open folder";
             this.btnOpenProject.UseVisualStyleBackColor = true;
             this.btnOpenProject.Click += new System.EventHandler(this.btnOpenProject_Click);
-            this.toolTip.SetToolTip(this.btnOpenProject, "Shows the project's files in Windows");
+            this.toolTip.SetToolTip(this.btnOpenProject, "Opens this project's folder in Windows, to add your own files or make a copy of your work.");
             this.btnOpenProject.Name = "btnOpenProject";
             // 
             // btnDetails
@@ -301,7 +304,7 @@ namespace ModTether.Forms
             this.btnDetails.Text = "Details...";
             this.btnDetails.UseVisualStyleBackColor = true;
             this.btnDetails.Click += new System.EventHandler(this.btnDetails_Click);
-            this.toolTip.SetToolTip(this.btnDetails, "Changes the name, version, author and description");
+            this.toolTip.SetToolTip(this.btnDetails, "Changes the name, version, author and description. Those go in the readme when you pack it up.");
             this.btnDetails.Name = "btnDetails";
             // 
             // btnDelete
@@ -312,7 +315,7 @@ namespace ModTether.Forms
             this.btnDelete.Text = "Delete...";
             this.btnDelete.UseVisualStyleBackColor = true;
             this.btnDelete.Click += new System.EventHandler(this.btnDelete_Click);
-            this.toolTip.SetToolTip(this.btnDelete, "Sends the project to the Recycle Bin");
+            this.toolTip.SetToolTip(this.btnDelete, "Sends this project's folder to the Recycle Bin, after asking. Mods you packed from it stay in your mod list.");
             this.btnDelete.Name = "btnDelete";
             // 
             // btnProjectFolder
@@ -323,7 +326,7 @@ namespace ModTether.Forms
             this.btnProjectFolder.Text = "Where they're kept...";
             this.btnProjectFolder.UseVisualStyleBackColor = true;
             this.btnProjectFolder.Click += new System.EventHandler(this.btnProjectFolder_Click);
-            this.toolTip.SetToolTip(this.btnProjectFolder, "Chooses the folder for your projects");
+            this.toolTip.SetToolTip(this.btnProjectFolder, "Chooses the folder on your PC for new projects. The ones you have stay where they are.");
             this.btnProjectFolder.Name = "btnProjectFolder";
             // 
             // listTools
@@ -414,7 +417,7 @@ namespace ModTether.Forms
             this.btnOpenTool.Text = "Open";
             this.btnOpenTool.UseVisualStyleBackColor = true;
             this.btnOpenTool.Click += new System.EventHandler(this.btnOpenTool_Click);
-            this.toolTip.SetToolTip(this.btnOpenTool, "Opens the selected tool");
+            this.toolTip.SetToolTip(this.btnOpenTool, "Starts the selected program.");
             this.btnOpenTool.Name = "btnOpenTool";
             // 
             // btnGet
@@ -425,7 +428,7 @@ namespace ModTether.Forms
             this.btnGet.Text = "Get it";
             this.btnGet.UseVisualStyleBackColor = true;
             this.btnGet.Click += new System.EventHandler(this.btnGet_Click);
-            this.toolTip.SetToolTip(this.btnGet, "Opens the tool's own page in your browser");
+            this.toolTip.SetToolTip(this.btnGet, "Opens this program's own web page, where you can read about it and download it. ModTether finds it once it's installed.");
             this.btnGet.Name = "btnGet";
             // 
             // btnShow
@@ -436,7 +439,7 @@ namespace ModTether.Forms
             this.btnShow.Text = "Show in folder";
             this.btnShow.UseVisualStyleBackColor = true;
             this.btnShow.Click += new System.EventHandler(this.btnShow_Click);
-            this.toolTip.SetToolTip(this.btnShow, "Shows where the tool is on this PC");
+            this.toolTip.SetToolTip(this.btnShow, "Opens the folder on your PC where this program is.");
             this.btnShow.Name = "btnShow";
             // 
             // btnChoose
@@ -447,7 +450,7 @@ namespace ModTether.Forms
             this.btnChoose.Text = "I have it here...";
             this.btnChoose.UseVisualStyleBackColor = true;
             this.btnChoose.Click += new System.EventHandler(this.btnChoose_Click);
-            this.toolTip.SetToolTip(this.btnChoose, "Points ModTether to a tool that it didn't find");
+            this.toolTip.SetToolTip(this.btnChoose, "For a program you have already, but that wasn't found. Show ModTether where its file is.");
             this.btnChoose.Name = "btnChoose";
             // 
             // btnSearch
@@ -458,8 +461,30 @@ namespace ModTether.Forms
             this.btnSearch.Text = "Search a folder...";
             this.btnSearch.UseVisualStyleBackColor = true;
             this.btnSearch.Click += new System.EventHandler(this.btnSearch_Click);
-            this.toolTip.SetToolTip(this.btnSearch, "Looks through a folder of yours for any tools that are missing from the list");
+            this.toolTip.SetToolTip(this.btnSearch, "Choose a folder, and ModTether looks through it for any programs on this list that it hasn't found yet.");
             this.btnSearch.Name = "btnSearch";
+            // 
+            // btnGuide
+            // 
+            this.btnGuide.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
+            this.btnGuide.Size = new System.Drawing.Size(120, 32);
+            this.btnGuide.TabIndex = 9;
+            this.btnGuide.Text = "How it works...";
+            this.btnGuide.UseVisualStyleBackColor = true;
+            this.btnGuide.Click += new System.EventHandler(this.btnGuide_Click);
+            this.toolTip.SetToolTip(this.btnGuide, "Explains this in plain words: the steps, which file to change, and what to try if you can't see your change.");
+            this.btnGuide.Name = "btnGuide";
+            // 
+            // lblHelp
+            // 
+            this.lblHelp.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lblHelp.Size = new System.Drawing.Size(742, 44);
+            this.lblHelp.TabIndex = 90;
+            this.lblHelp.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            this.lblHelp.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblHelp.AutoEllipsis = true;
+            this.lblHelp.UseMnemonic = false;
+            this.lblHelp.Name = "lblHelp";
             // 
             // WorkshopForm
             // 
@@ -471,6 +496,7 @@ namespace ModTether.Forms
             this.ShowInTaskbar = false;
             this.Text = "Workshop";
             this.Controls.Add(this.tabsWorkshop);
+            this.Controls.Add(this.lblHelp);
             this.Controls.Add(this.pnlHeader);
             this.Name = "WorkshopForm";
             this.pnlHeader.ResumeLayout(false);
@@ -494,6 +520,8 @@ namespace ModTether.Forms
         private System.Windows.Forms.ToolTip toolTip;
         private System.Windows.Forms.Panel pnlHeader;
         private System.Windows.Forms.Label lblTitle;
+        private System.Windows.Forms.Button btnGuide;
+        private System.Windows.Forms.Label lblHelp;
         private System.Windows.Forms.Label lblAbout;
         private ModTether.Forms.ThemedTabControl tabsWorkshop;
         private System.Windows.Forms.TabPage tabProjects;

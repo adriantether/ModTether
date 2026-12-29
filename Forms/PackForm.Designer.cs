@@ -40,6 +40,7 @@ namespace ModTether.Forms
             this.lblNotes = new System.Windows.Forms.Label();
             this.btnPack = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
+            this.lblHelp = new System.Windows.Forms.Label();
             this.pnlHeader.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -91,6 +92,7 @@ namespace ModTether.Forms
             this.txtVersion.TabIndex = 2;
             this.txtVersion.MaxLength = 30;
             this.txtVersion.TextChanged += new System.EventHandler(this.txtVersion_TextChanged);
+            this.toolTip.SetToolTip(this.txtVersion, "Which version this is. It becomes part of the file's name, so that people can tell which one they have.");
             this.txtVersion.Name = "txtVersion";
             // 
             // lblHint
@@ -132,6 +134,7 @@ namespace ModTether.Forms
             this.btnPack.Text = "Pack it";
             this.btnPack.UseVisualStyleBackColor = true;
             this.btnPack.Click += new System.EventHandler(this.btnPack_Click);
+            this.toolTip.SetToolTip(this.btnPack, "Makes the file, and puts it in your mod list.");
             this.btnPack.Name = "btnPack";
             // 
             // btnCancel
@@ -143,7 +146,19 @@ namespace ModTether.Forms
             this.btnCancel.Text = "Cancel";
             this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnCancel.UseVisualStyleBackColor = true;
+            this.toolTip.SetToolTip(this.btnCancel, "Closes this without making anything.");
             this.btnCancel.Name = "btnCancel";
+            // 
+            // lblHelp
+            // 
+            this.lblHelp.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lblHelp.Size = new System.Drawing.Size(742, 44);
+            this.lblHelp.TabIndex = 90;
+            this.lblHelp.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            this.lblHelp.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblHelp.AutoEllipsis = true;
+            this.lblHelp.UseMnemonic = false;
+            this.lblHelp.Name = "lblHelp";
             // 
             // PackForm
             // 
@@ -151,7 +166,7 @@ namespace ModTether.Forms
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AcceptButton = this.btnPack;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(520, 372);
+            this.ClientSize = new System.Drawing.Size(520, 416);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
@@ -167,6 +182,7 @@ namespace ModTether.Forms
             this.Controls.Add(this.lblNotes);
             this.Controls.Add(this.btnPack);
             this.Controls.Add(this.btnCancel);
+            this.Controls.Add(this.lblHelp);
             this.Name = "PackForm";
             this.pnlHeader.ResumeLayout(false);
             this.pnlHeader.PerformLayout();
@@ -179,6 +195,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.ToolTip toolTip;
         private System.Windows.Forms.Panel pnlHeader;
         private System.Windows.Forms.Label lblTitle;
+        private System.Windows.Forms.Label lblHelp;
         private System.Windows.Forms.Label lblAbout;
         private System.Windows.Forms.Label lblVersion;
         private System.Windows.Forms.TextBox txtVersion;

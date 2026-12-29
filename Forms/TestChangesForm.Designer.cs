@@ -42,6 +42,7 @@ namespace ModTether.Forms
             this.lblNote = new System.Windows.Forms.Label();
             this.btnGo = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
+            this.lblHelp = new System.Windows.Forms.Label();
             this.pnlHeader.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -151,6 +152,7 @@ namespace ModTether.Forms
             this.btnGo.Text = "Carry on";
             this.btnGo.DialogResult = System.Windows.Forms.DialogResult.OK;
             this.btnGo.UseVisualStyleBackColor = true;
+            this.toolTip.SetToolTip(this.btnGo, "Copies the ticked files to your project, and then carries on.");
             this.btnGo.Name = "btnGo";
             // 
             // btnCancel
@@ -162,7 +164,19 @@ namespace ModTether.Forms
             this.btnCancel.Text = "Cancel";
             this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnCancel.UseVisualStyleBackColor = true;
+            this.toolTip.SetToolTip(this.btnCancel, "Stops here. Nothing is copied, and your project stays in the game as it is.");
             this.btnCancel.Name = "btnCancel";
+            // 
+            // lblHelp
+            // 
+            this.lblHelp.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lblHelp.Size = new System.Drawing.Size(742, 44);
+            this.lblHelp.TabIndex = 90;
+            this.lblHelp.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            this.lblHelp.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblHelp.AutoEllipsis = true;
+            this.lblHelp.UseMnemonic = false;
+            this.lblHelp.Name = "lblHelp";
             // 
             // TestChangesForm
             // 
@@ -170,10 +184,10 @@ namespace ModTether.Forms
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AcceptButton = this.btnGo;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(760, 522);
+            this.ClientSize = new System.Drawing.Size(760, 566);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.MinimizeBox = false;
-            this.MinimumSize = new System.Drawing.Size(600, 400);
+            this.MinimumSize = new System.Drawing.Size(600, 444);
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Test it";
@@ -183,6 +197,7 @@ namespace ModTether.Forms
             this.Controls.Add(this.lblNote);
             this.Controls.Add(this.btnGo);
             this.Controls.Add(this.btnCancel);
+            this.Controls.Add(this.lblHelp);
             this.Name = "TestChangesForm";
             this.pnlHeader.ResumeLayout(false);
             this.pnlHeader.PerformLayout();
@@ -195,6 +210,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.ToolTip toolTip;
         private System.Windows.Forms.Panel pnlHeader;
         private System.Windows.Forms.Label lblTitle;
+        private System.Windows.Forms.Label lblHelp;
         private System.Windows.Forms.Label lblAbout;
         private System.Windows.Forms.Label lblAsk;
         private System.Windows.Forms.ListView listChanges;

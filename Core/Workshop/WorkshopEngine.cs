@@ -194,6 +194,11 @@ namespace ModTether.Core.Workshop
             return ProjectFiles.Load(project);
         }
 
+        public string Explain(ProjectFile file)
+        {
+            return FileKinds.Explain(file.Name) ?? "";
+        }
+
         public int TakeOut(ModProject project, List<ProjectFile> files, IProgress<int> progress)
         {
             return ProjectFiles.TakeOut(project, files, progress);

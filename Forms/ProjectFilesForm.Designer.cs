@@ -51,6 +51,8 @@ namespace ModTether.Forms
             this.btnFromGame = new System.Windows.Forms.Button();
             this.lblStatus = new System.Windows.Forms.Label();
             this.pnlBottom = new System.Windows.Forms.Panel();
+            this.btnGuide = new System.Windows.Forms.Button();
+            this.lblHelp = new System.Windows.Forms.Label();
             this.pnlHeader.SuspendLayout();
             this.pnlTop.SuspendLayout();
             this.pnlBottom.SuspendLayout();
@@ -112,7 +114,7 @@ namespace ModTether.Forms
             this.btnOpen.Text = "Open";
             this.btnOpen.UseVisualStyleBackColor = true;
             this.btnOpen.Click += new System.EventHandler(this.btnOpen_Click);
-            this.toolTip.SetToolTip(this.btnOpen, "Opens the file in the right tool");
+            this.toolTip.SetToolTip(this.btnOpen, "Opens the selected file in the right program, such as Paint.NET for a texture. Save it there with the same name in the same place.");
             this.btnOpen.Name = "btnOpen";
             // 
             // btnTakeOut
@@ -123,7 +125,7 @@ namespace ModTether.Forms
             this.btnTakeOut.Text = "Take out of archive";
             this.btnTakeOut.UseVisualStyleBackColor = true;
             this.btnTakeOut.Click += new System.EventHandler(this.btnTakeOut_Click);
-            this.toolTip.SetToolTip(this.btnTakeOut, "Puts copies of the selected files in the project, where you can change them");
+            this.toolTip.SetToolTip(this.btnTakeOut, "A file inside an archive can't be changed. This puts a copy of it in your project that can be, and the game uses your copy.");
             this.btnTakeOut.Name = "btnTakeOut";
             // 
             // btnShow
@@ -134,7 +136,7 @@ namespace ModTether.Forms
             this.btnShow.Text = "Show in folder";
             this.btnShow.UseVisualStyleBackColor = true;
             this.btnShow.Click += new System.EventHandler(this.btnShow_Click);
-            this.toolTip.SetToolTip(this.btnShow, "Shows where the file is in Windows");
+            this.toolTip.SetToolTip(this.btnShow, "Opens the folder with the selected file in Windows. With nothing selected, it opens the folder where your mod's files go.");
             this.btnShow.Name = "btnShow";
             // 
             // cboKind
@@ -143,7 +145,7 @@ namespace ModTether.Forms
             this.cboKind.Size = new System.Drawing.Size(190, 24);
             this.cboKind.TabIndex = 3;
             this.cboKind.SelectedIndexChanged += new System.EventHandler(this.filter_Changed);
-            this.toolTip.SetToolTip(this.cboKind, "Shows only one kind of file");
+            this.toolTip.SetToolTip(this.cboKind, "Shows only one kind of file, such as the colour textures.");
             this.cboKind.Name = "cboKind";
             // 
             // lblFind
@@ -160,6 +162,7 @@ namespace ModTether.Forms
             this.txtFind.Size = new System.Drawing.Size(150, 23);
             this.txtFind.TabIndex = 5;
             this.txtFind.TextChanged += new System.EventHandler(this.filter_Changed);
+            this.toolTip.SetToolTip(this.txtFind, "Type part of a name to find a file in this project.");
             this.txtFind.Name = "txtFind";
             // 
             // listFiles
@@ -223,7 +226,7 @@ namespace ModTether.Forms
             // lblFile
             // 
             this.lblFile.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.lblFile.Size = new System.Drawing.Size(860, 84);
+            this.lblFile.Size = new System.Drawing.Size(860, 100);
             this.lblFile.TabIndex = 4;
             this.lblFile.Padding = new System.Windows.Forms.Padding(12, 8, 12, 0);
             this.lblFile.AutoEllipsis = true;
@@ -250,14 +253,14 @@ namespace ModTether.Forms
             this.btnFromGame.Text = "Add from the game...";
             this.btnFromGame.UseVisualStyleBackColor = true;
             this.btnFromGame.Click += new System.EventHandler(this.btnFromGame_Click);
-            this.toolTip.SetToolTip(this.btnFromGame, "Finds one of the game's own textures or models, and copies it to the project");
+            this.toolTip.SetToolTip(this.btnFromGame, "Finds one of the game's own textures, models or sounds, and puts a copy in your project for you to change.");
             this.btnFromGame.Name = "btnFromGame";
             // 
             // lblStatus
             // 
             this.lblStatus.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right));
             this.lblStatus.Location = new System.Drawing.Point(12, 10);
-            this.lblStatus.Size = new System.Drawing.Size(546, 22);
+            this.lblStatus.Size = new System.Drawing.Size(420, 22);
             this.lblStatus.TabIndex = 0;
             this.lblStatus.AutoEllipsis = true;
             this.lblStatus.UseMnemonic = false;
@@ -270,24 +273,49 @@ namespace ModTether.Forms
             this.pnlBottom.TabIndex = 5;
             this.pnlBottom.Controls.Add(this.btnClose);
             this.pnlBottom.Controls.Add(this.btnFromGame);
+            this.pnlBottom.Controls.Add(this.btnGuide);
             this.pnlBottom.Controls.Add(this.lblStatus);
             this.pnlBottom.Name = "pnlBottom";
+            // 
+            // btnGuide
+            // 
+            this.btnGuide.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right));
+            this.btnGuide.Location = new System.Drawing.Point(444, 4);
+            this.btnGuide.Size = new System.Drawing.Size(120, 32);
+            this.btnGuide.TabIndex = 6;
+            this.btnGuide.Text = "How it works...";
+            this.btnGuide.UseVisualStyleBackColor = true;
+            this.btnGuide.Click += new System.EventHandler(this.btnGuide_Click);
+            this.toolTip.SetToolTip(this.btnGuide, "Explains this in plain words: the steps, which file to change, and what to try if you can't see your change.");
+            this.btnGuide.Name = "btnGuide";
+            // 
+            // lblHelp
+            // 
+            this.lblHelp.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lblHelp.Size = new System.Drawing.Size(742, 44);
+            this.lblHelp.TabIndex = 90;
+            this.lblHelp.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            this.lblHelp.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblHelp.AutoEllipsis = true;
+            this.lblHelp.UseMnemonic = false;
+            this.lblHelp.Name = "lblHelp";
             // 
             // ProjectFilesForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.btnClose;
-            this.ClientSize = new System.Drawing.Size(860, 600);
+            this.ClientSize = new System.Drawing.Size(860, 644);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.MinimizeBox = false;
-            this.MinimumSize = new System.Drawing.Size(640, 420);
+            this.MinimumSize = new System.Drawing.Size(640, 464);
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Look inside";
             this.Controls.Add(this.listFiles);
             this.Controls.Add(this.lblEmpty);
             this.Controls.Add(this.lblFile);
+            this.Controls.Add(this.lblHelp);
             this.Controls.Add(this.pnlBottom);
             this.Controls.Add(this.pnlTop);
             this.Controls.Add(this.pnlHeader);
@@ -307,6 +335,8 @@ namespace ModTether.Forms
         private System.Windows.Forms.ToolTip toolTip;
         private System.Windows.Forms.Panel pnlHeader;
         private System.Windows.Forms.Label lblTitle;
+        private System.Windows.Forms.Button btnGuide;
+        private System.Windows.Forms.Label lblHelp;
         private System.Windows.Forms.Label lblAbout;
         private System.Windows.Forms.FlowLayoutPanel pnlTop;
         private System.Windows.Forms.Button btnOpen;

@@ -21,7 +21,7 @@ namespace ModTether.Core.Workshop
                 {
                     Path = path,
                     Name = path.Substring(folder.Length + 1).Replace('\\', '/'),
-                    Kind = FileKinds.Of(path).Name,
+                    Kind = FileKinds.NameOf(path),
                     Size = new FileInfo(path).Length,
                     Place = folder == project.GetFolder() ? FilePlace.NotInMod : FilePlace.Loose
                 };
@@ -48,7 +48,7 @@ namespace ModTether.Core.Workshop
                 {
                     Path = archive.Path,
                     Name = f.Name,
-                    Kind = FileKinds.Of(f.Name).Name,
+                    Kind = FileKinds.NameOf(f.Name),
                     Size = f.Size,
                     Place = FilePlace.InArchive,
                     Archived = f

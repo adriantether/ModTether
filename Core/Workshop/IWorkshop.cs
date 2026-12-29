@@ -60,6 +60,9 @@ namespace ModTether.Core.Workshop
         /// <summary>Everything in a project, and in the archives of its mod.</summary>
         List<ProjectFile> LoadFiles(ModProject project);
 
+        /// <summary>What a file is, in plain words for somebody new to this. Empty if there's nothing to say about it.</summary>
+        string Explain(ProjectFile file);
+
         /// <summary>What a file would open in.</summary>
         OpeningPlan PlanOpening(ModProject project, ProjectFile file);
 

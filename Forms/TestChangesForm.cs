@@ -11,6 +11,7 @@ namespace ModTether.Forms
     public partial class TestChangesForm : Form
     {
         private readonly Theme _theme;
+        private HelpLine _help;
         private readonly ImageList _ticks = new ImageList();
 
         /// <param name="staysIn">True if the project goes straight back in the game, false if it's taken out.</param>
@@ -76,6 +77,9 @@ namespace ModTether.Forms
         {
             _theme.Apply(this);
             _theme.Apply(toolTip);
+            _help = _help ?? new HelpLine(this, lblHelp, toolTip, () => "You're choosing what to keep. Nothing happens until you press " + btnGo.Text + ".", null);
+            _help.Show();
+            _help.UseTheme(_theme);
             Blueprint.ApplyTo(pnlHeader, lblTitle, lblAbout);
             lblNote.ForeColor = _theme.Muted;
             StatusIcons.FillTicks(_ticks, Math.Max(16, Font.Height), _theme);

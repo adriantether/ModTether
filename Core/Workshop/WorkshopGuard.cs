@@ -84,6 +84,11 @@ namespace ModTether.Core.Workshop
             return Run(() => _workshop.LoadFiles(project));
         }
 
+        public string Explain(ProjectFile file)
+        {
+            return Run(() => _workshop.Explain(file));
+        }
+
         public OpeningPlan PlanOpening(ModProject project, ProjectFile file)
         {
             return Run(() => _workshop.PlanOpening(project, file));

@@ -17,6 +17,7 @@ namespace ModTether.Forms
         private readonly IWorkshop _workshop;
         private readonly ModProject _project;
         private readonly Theme _theme;
+        private readonly HelpLine _help;
         private List<ProjectFile> _files = new List<ProjectFile>();
         private List<ProjectFile> _shown = new List<ProjectFile>();
         private bool _working;
@@ -29,8 +30,7 @@ namespace ModTether.Forms
             InitializeComponent();
             AppFonts.ApplyTo(this);
             lblAbout.Text = "Copied into " + project.Details.Name;
-            lblNote.Text = "Keep a copy's name and folder as they are, and your version replaces the game's everywhere it's used. "
-                + "Share only what you've changed, and check the rules of the site you share it on, above all for files from the add-ons.";
+            _help = new HelpLine(this, lblHelp, toolTip, WhatNext, button => _working ? "ModTether is still busy." : button == btnCopy ? "no file is selected. Click one first." : null);
             ApplyTheme();
             ShowState();
         }
@@ -47,23 +47,11 @@ namespace ModTether.Forms
                     return;
                 _files = files;
                 cboKind.Items.Add(new KindChoice { Name = Everything, Count = files.Count });
-                foreach (IGrouping<string, ProjectFile> kind in files.GroupBy(f => f.Kind).OrderBy(g => g.Key))
-                    cboKind.Items.Add(new KindChoice { Name = kind.Key, Count = kind.Count() });
+                cboKind.Items.AddRange(KindChoice.For(files).ToArray());
                 cboKind.SelectedIndex = 0; // Shows the files too.
             });
             if (!IsDisposed)
                 txtFind.Focus();
-        }
-
-        private class KindChoice
-        {
-            public string Name;
-            public int Count;
-
-            public override string ToString()
-            {
-                return Name + " (" + Count.ToString("N0") + ")";
-            }
         }
 
         // ---------------------------------------------------------------- showing
@@ -72,7 +60,7 @@ namespace ModTether.Forms
         {
             string kind = (cboKind.SelectedItem as KindChoice)?.Name ?? Everything;
             string[] words = txtFind.Text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            List<ProjectFile> shown = _files.Where(f => (kind == Everything || f.Kind == kind) && words.All(w => f.Name.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
+            List<ProjectFile> shown = _files.Where(f => (kind == Everything || KindChoice.Fits(f, kind)) && words.All(w => f.Name.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0)).ToList();
             listFiles.BeginUpdate();
             listFiles.SelectedIndices.Clear(); // While the old files are still there, as the list asks for them.
             listFiles.VirtualListSize = 0;
@@ -82,6 +70,7 @@ namespace ModTether.Forms
             listFiles.Invalidate();
             FitColumns();
             ShowState();
+            _help.Show();
         }
 
         private List<ProjectFile> Selected
@@ -94,10 +83,31 @@ namespace ModTether.Forms
             List<ProjectFile> selected = Selected;
             btnCopy.Enabled = !_working && selected.Count > 0;
             txtFind.Enabled = cboKind.Enabled = !_working;
+            _help.Show();
+            lblNote.Text = selected.Count == 1 ? selected[0].Name.Replace('/', '\\') + Environment.NewLine + _workshop.Explain(selected[0])
+                : "Keep a copy's name and folder as they are, and your version replaces the game's everywhere it's used. "
+                    + "Share only what you've changed, and check the rules of the site you share it on, above all for files from the add-ons.";
+            lblNote.ForeColor = selected.Count == 1 ? _theme.Text : _theme.Muted;
             if (_working)
                 return;
             lblStatus.Text = selected.Count > 1 ? selected.Count.ToString("N0") + " selected, " + Describe(selected.Sum(f => f.Size))
                 : _files.Count == 0 ? "" : _shown.Count.ToString("N0") + (_shown.Count == _files.Count ? "" : " of " + _files.Count.ToString("N0")) + " files";
+        }
+
+        /// <summary>What the user can do next.</summary>
+        private string WhatNext()
+        {
+            return _working ? "One moment..."
+                : Selected.Count > 0 ? "Next: press Copy to the project. You can then open it from Look inside, and change it."
+                : txtFind.Text.Trim() == "" ? "This is everything in the game. Type what you're looking for in Find, such as bloatfly or 10mm pistol."
+                : _shown.Count == 0 ? "Nothing in the game has that in its name. Try one short word, as the game may call it something else."
+                : "Click a file to see what it is. To pick more than one, hold Ctrl. To change how something looks, choose Texture: colour in the list beside Find.";
+        }
+
+        private void btnGuide_Click(object sender, EventArgs e)
+        {
+            using (var form = new WorkshopGuideForm(_theme, WorkshopGuide.Files))
+                form.ShowDialog(this);
         }
 
         private static string Describe(long size)
@@ -189,6 +199,7 @@ namespace ModTether.Forms
         {
             _theme.Apply(this);
             _theme.Apply(toolTip);
+            _help.UseTheme(_theme);
             Blueprint.ApplyTo(pnlHeader, lblTitle, lblAbout);
             lblNote.ForeColor = lblStatus.ForeColor = _theme.Muted;
         }

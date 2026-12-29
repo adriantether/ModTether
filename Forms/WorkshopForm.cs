@@ -18,7 +18,9 @@ namespace ModTether.Forms
         private readonly IWorkshopHost _host;
         private IWorkshop _workshop;
         private Theme _theme;
+        private readonly HelpLine _help;
         private bool _searching;
+        private bool _hasFiles, _isInGame; // Of the selected project.
         private int _reading; // Counts the times the projects were read, so that only the latest is shown.
 
         internal WorkshopForm(Theme theme, IWorkshopHost host)
@@ -27,6 +29,7 @@ namespace ModTether.Forms
             _host = host;
             InitializeComponent();
             AppFonts.ApplyTo(this);
+            _help = new HelpLine(this, lblHelp, toolTip, WhatNext, WhyOff);
         }
 
         /// <summary>Looks at the tools and projects afresh. Called each time the page is opened.</summary>
@@ -116,8 +119,11 @@ namespace ModTether.Forms
             ModProject project = Project;
             btnLook.Enabled = btnTest.Enabled = btnPack.Enabled = btnDelete.Enabled = btnOpenProject.Enabled = btnDetails.Enabled = project != null;
             bool isInGame = project != null && _host.IsInGame(project);
+            _hasFiles = project != null && project.HasFiles();
+            _isInGame = isInGame;
             btnTakeOut.Enabled = isInGame;
             btnTest.Text = isInGame ? "Update the test" : "Put in the game";
+            _help.Show();
             if (project == null)
             {
                 lblProject.Text = "";
@@ -126,7 +132,7 @@ namespace ModTether.Forms
             ProjectOrigin origin = project.Origin;
             lblProject.Text = string.Join(Environment.NewLine, new[]
             {
-                isInGame ? "In the game for testing. After changing files here, press Update the test." : project.Details.Description,
+                project.Details.Description,
                 origin == null ? null : "A copy of " + origin.Name + " " + origin.Version + (string.IsNullOrEmpty(origin.Author) ? "" : ", by " + origin.Author) + ". Ask before you share it.",
                 project.GetFolder()
             }.Where(t => !string.IsNullOrEmpty(t)));
@@ -239,6 +245,44 @@ namespace ModTether.Forms
                 wanted = form.GetWanted();
             }
             return Attempt("Not everything could be brought back, so the project was left in the game. Close FO4Edit and the Creation Kit if they're open, and try again.", () => _workshop.BringBack(project, wanted));
+        }
+
+        // ---------------------------------------------------------------- help
+
+        /// <summary>What the user can do next.</summary>
+        private string WhatNext()
+        {
+            if (tabsWorkshop.SelectedTab == tabTools)
+            {
+                return Tool == null ? "These are the programs that people make mods with. Click one to see what it's for."
+                    : Tool.IsAddOn ? "This one works inside another program, so it can't be opened by itself."
+                    : Tool.IsFound ? "This one is ready to use. Press Open to start it. Files in your projects open in the right program by themselves."
+                    : "You don't have this one yet. You only need it if you want to do what it's for. Press Get it to go to its page.";
+            }
+            ModProject project = Project;
+            return project == null ? "Start here: press New project to make your first mod, or How it works for the steps."
+                : !_hasFiles ? "Next: this project is empty. Press Look inside to put something in it."
+                : _isInGame ? "Your mod is in the game now, so start Fallout 4 and have a look. Close the game before you press Update the test or Take out of the game."
+                : "Next: press Look inside to change your files, or Put in the game to try them. When you're happy with it, press Pack it up.";
+        }
+
+        private string WhyOff(Control button)
+        {
+            if (button == btnTakeOut && Project != null)
+                return "this project isn't in the game.";
+            if (button == btnOpenTool && Tool != null)
+                return Tool.IsAddOn ? "this one works inside another program." : "it isn't on this PC yet, as far as ModTether can see.";
+            if (button == btnShow && Tool != null)
+                return "it wasn't found on this PC.";
+            if (button == btnSearch)
+                return "it's searching now.";
+            return button.Parent == pnlTools ? "nothing is selected in the list." : "there's no project selected. Make one first, or click one in the list.";
+        }
+
+        private void btnGuide_Click(object sender, EventArgs e)
+        {
+            using (var form = new WorkshopGuideForm(_theme))
+                form.ShowDialog(this);
         }
 
         // ---------------------------------------------------------------- packing and deleting
@@ -356,6 +400,7 @@ namespace ModTether.Forms
             btnGet.Text = tool != null && tool.IsFound ? "Its web page" : "Get it";
             btnChoose.Enabled = tool != null;
             btnSearch.Enabled = !_searching;
+            _help.Show();
             if (tool != null)
             {
                 lblTool.Text = tool.Purpose + "." + Environment.NewLine + (tool.IsFound ? tool.Path
@@ -438,6 +483,7 @@ namespace ModTether.Forms
             _theme = theme;
             theme.Apply(this);
             theme.Apply(toolTip);
+            _help.UseTheme(theme);
             Blueprint.ApplyTo(pnlHeader, lblTitle, lblAbout);
             lblNotice.BackColor = theme.NoticeBack;
             lblNotice.ForeColor = theme.NoticeText;
@@ -475,6 +521,7 @@ namespace ModTether.Forms
         private void tabsWorkshop_SelectedIndexChanged(object sender, EventArgs e)
         {
             FitColumns(tabsWorkshop.SelectedTab == tabTools ? listTools : listProjects); // A page that wasn't open before has only just got its size.
+            _help.Show();
         }
 
         /// <summary>One column in each list takes up whatever the others leave.</summary>

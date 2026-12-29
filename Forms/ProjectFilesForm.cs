@@ -18,6 +18,7 @@ namespace ModTether.Forms
         private readonly IWorkshopHost _host;
         private readonly ModProject _project;
         private readonly Theme _theme;
+        private readonly HelpLine _help;
         private List<ProjectFile> _files = new List<ProjectFile>();
         private List<ProjectFile> _shown = new List<ProjectFile>();
         private bool _working;
@@ -34,6 +35,7 @@ namespace ModTether.Forms
             AppFonts.ApplyTo(this);
             lblTitle.Text = project.Details.Name;
             lblAbout.Text = "What's in your mod, and the files you're working with";
+            _help = new HelpLine(this, lblHelp, toolTip, WhatNext, WhyOff);
             ApplyTheme();
             ShowFile();
         }
@@ -87,21 +89,9 @@ namespace ModTether.Forms
             _filling = true;
             cboKind.Items.Clear();
             cboKind.Items.Add(new KindChoice { Name = Everything, Count = _files.Count });
-            foreach (IGrouping<string, ProjectFile> kind in _files.GroupBy(f => f.Kind).OrderBy(g => g.Key))
-                cboKind.Items.Add(new KindChoice { Name = kind.Key, Count = kind.Count() });
+            cboKind.Items.AddRange(KindChoice.For(_files).ToArray());
             cboKind.SelectedItem = cboKind.Items.Cast<KindChoice>().FirstOrDefault(k => k.Name == chosen) ?? cboKind.Items[0];
             _filling = false;
-        }
-
-        private class KindChoice
-        {
-            public string Name;
-            public int Count;
-
-            public override string ToString()
-            {
-                return Name + " (" + Count.ToString("N0") + ")";
-            }
         }
 
         private void ShowFiles()
@@ -109,7 +99,7 @@ namespace ModTether.Forms
             var selected = new HashSet<string>(Selected.Select(KeyOf));
             string kind = (cboKind.SelectedItem as KindChoice)?.Name ?? Everything;
             string find = txtFind.Text.Trim();
-            List<ProjectFile> shown = _files.Where(f => (kind == Everything || f.Kind == kind) && f.Name.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+            List<ProjectFile> shown = _files.Where(f => (kind == Everything || KindChoice.Fits(f, kind)) && f.Name.IndexOf(find, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
             listFiles.BeginUpdate();
             listFiles.SelectedIndices.Clear(); // While the old files are still there, as the list asks for them.
             listFiles.VirtualListSize = 0;
@@ -161,12 +151,50 @@ namespace ModTether.Forms
             cboKind.Enabled = txtFind.Enabled = !_working;
             if (file != null)
             {
-                lblFile.Text = string.Join(Environment.NewLine, new[] { file.Name, file.Problem ?? plan?.Text, Explain(file) }.Where(t => !string.IsNullOrEmpty(t)));
+                lblFile.Text = string.Join(Environment.NewLine, new[] { file.Name.Replace('/', '\\'), _workshop.Explain(file), file.Problem ?? plan?.Text, Explain(file) }.Where(t => !string.IsNullOrEmpty(t)));
             }
             else
                 lblFile.Text = files.Count == 0 ? "" : files.Count.ToString("N0") + " files selected, " + Describe(files.Sum(f => f.Size)) + ".";
+            _help.Show();
             if (!_working)
                 lblStatus.Text = _files.Count == 0 ? "" : _shown.Count.ToString("N0") + (_shown.Count == _files.Count ? "" : " of " + _files.Count.ToString("N0")) + " files, " + Describe(_shown.Sum(f => f.Size));
+        }
+
+        /// <summary>What the user can do next.</summary>
+        private string WhatNext()
+        {
+            List<ProjectFile> files = Selected;
+            if (_working)
+                return "One moment...";
+            if (_files.Count == 0)
+                return "Next: press Add from the game to copy one of the game's own files, or Show in folder to put your own files in.";
+            if (files.Count == 0)
+                return "Click a file to see what it is. To change how something looks, look for Texture: colour.";
+            if (files.Any(f => f.Place == FilePlace.InArchive && !f.IsReplaced))
+                return "Next: this is inside an archive. Press Take out of archive to get a copy you can change.";
+            return btnOpen.Enabled ? "Next: press Open to change it, and save it with the same name in the same place. Then close this window and press Put in the game, or Update the test if it's there already."
+                : files.Count > 1 ? "You can open one file at a time. Click just one."
+                : "This one can't be opened yet. The text above says what it needs, or why. For a program you don't have, go to the Tools page of the Workshop.";
+        }
+
+        private string WhyOff(Control button)
+        {
+            if (_working)
+                return "ModTether is still busy.";
+            int count = Selected.Count;
+            if (button == btnOpen)
+                return count == 0 ? "no file is selected. Click one first." : count > 1 ? "more than one file is selected." : "there's nothing to open this one with. The text above the buttons says more.";
+            if (button == btnTakeOut)
+                return count == 0 ? "no file is selected. Click one first." : "the selected file isn't in an archive, or you have a copy of it already.";
+            return button == btnShow ? "more than one file is selected." : null;
+        }
+
+        private void btnGuide_Click(object sender, EventArgs e)
+        {
+            _working = true; // Coming back from it shouldn't read the files again.
+            using (var form = new WorkshopGuideForm(_theme, WorkshopGuide.Files))
+                form.ShowDialog(this);
+            _working = false;
         }
 
         private static string Explain(ProjectFile file)
@@ -339,6 +367,7 @@ namespace ModTether.Forms
         {
             _theme.Apply(this);
             _theme.Apply(toolTip);
+            _help.UseTheme(_theme);
             Blueprint.ApplyTo(pnlHeader, lblTitle, lblAbout);
             lblEmpty.BackColor = _theme.Surface;
             lblEmpty.Font = new Font(Font.FontFamily, 13);
