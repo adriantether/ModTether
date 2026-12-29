@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Drawing;
 
 namespace ModTether.Core.Looks
 {
@@ -14,14 +13,14 @@ namespace ModTether.Core.Looks
         ItemLook Find(IEnumerable<LookModel> models);
 
         /// <summary>A small picture of a part's texture.</summary>
-        /// <param name="colour">The colour to show it in, or null for as it is.</param>
+        /// <param name="colours">The colours to show it in, or null for as it is.</param>
         /// <param name="size">The most it can be, in each direction.</param>
-        LookPicture Show(LookPart part, Color? colour, int size);
+        LookPicture Show(LookPart part, LookColours colours, int size);
 
-        /// <summary>Makes the recoloured textures, and materials that use them, for each part that IsChosen.</summary>
+        /// <summary>Makes the recoloured textures, and materials that use them, for each part that these colours change.</summary>
         /// <param name="name">A name of its own for this look, for its folders.</param>
         /// <returns>Every material that is different for this item, by the name that its models have for it.</returns>
-        Dictionary<string, LookMaterial> Make(ItemLook look, Color colour, string name);
+        Dictionary<string, LookMaterial> Make(ItemLook look, LookColours colours, string name);
 
         /// <summary>Takes away everything that Make made under this name. It's fine if there's nothing.</summary>
         void Delete(string name);

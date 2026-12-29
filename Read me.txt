@@ -30,7 +30,7 @@ THE WORKBENCH
   It also shows the pictures you took while playing, with Print Screen or in Steam.
 - Workshop is for making mods, and has only just begun. It keeps your projects, which can start from a copy of a mod
   you have, shows what's inside them, changes weapons and armour or makes new ones in plain boxes, gives
-  your own armour, power armour and clothing a colour, puts them in the game to test, packs them into one file, and
+  your own armour, power armour and clothing two colours, puts them in the game to test, packs them into one file, and
   finds and opens the modding tools. Ask a mod's author before you share a changed copy.
 - Strongbox backs up your saves, settings, plugin list and mods, and puts them back. It asks before it does anything,
   and Stop undoes what it has done so far. Keep the backups on another drive than the game if you can.

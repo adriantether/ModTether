@@ -37,7 +37,7 @@ namespace ModTether.Forms
         private readonly List<EasyItem> _items;
         private readonly Theme _theme;
         private readonly ItemBoxes _boxes;
-        private readonly Dictionary<Button, Color> _colours;
+        private readonly ColourRow _main, _second;
         private HelpLine _help;
         private EasyItem _made;
         private EasyItem _item; // The one to start from.
@@ -45,8 +45,6 @@ namespace ModTether.Forms
         private string _picture;
         private ItemLook _look;
         private string _lookProblem;
-        private Color? _colour;
-        private Button _chosen;
         private int _round; // Goes up with every change, to know when a picture is no longer the one that's wanted.
         private bool _looking, _making, _filling;
 
@@ -80,13 +78,8 @@ namespace ModTether.Forms
             InitializeComponent();
             AppFonts.ApplyTo(this);
             _boxes = new ItemBoxes(edits) { Name = txtName, Damage = txtDamage, Extra = txtExtra, Radiation = txtRadiation, Value = txtValue, Weight = txtWeight, DamageLabel = lblDamage, ExtraLabel = lblExtra };
-            _colours = new Dictionary<Button, Color>
-            {
-                { btnBlack, Color.FromArgb(0x2A, 0x2A, 0x2A) }, { btnWhite, Color.FromArgb(0xD8, 0xD8, 0xD4) }, { btnRed, Color.FromArgb(0xA8, 0x24, 0x24) },
-                { btnOrange, Color.FromArgb(0xD0, 0x68, 0x20) }, { btnYellow, Color.FromArgb(0xD8, 0xB0, 0x30) }, { btnGreen, Color.FromArgb(0x3A, 0x78, 0x34) },
-                { btnBlue, Color.FromArgb(0x24, 0x54, 0xA0) }, { btnPurple, Color.FromArgb(0x68, 0x3C, 0x98) }, { btnPink, Color.FromArgb(0xD8, 0x6C, 0x98) }
-            };
-            _chosen = btnAsItIs;
+            _main = new ColourRow(pnlColours, btnAsItIs, colour_Changed);
+            _second = new ColourRow(pnlSecond, btnSame2, colour_Changed);
             // One of the user's own is a copy already, so this starts from what that was copied from.
             EasyItem original = from == null || !from.IsOwn ? from
                 : items.Where(i => !i.IsOwn && i.Type == from.Type && from.InsideName.EndsWith("_" + i.InsideName, StringComparison.OrdinalIgnoreCase)).OrderByDescending(i => i.InsideName.Length).FirstOrDefault() ?? from;
@@ -218,13 +211,16 @@ namespace ModTether.Forms
             bool hasLook = _look != null && _look.Problem == null, isAsked = _item?.Kind == PowerArmour, canColour = hasLook && (!isAsked || chkColour.Checked);
             chkColour.Visible = isAsked && hasLook;
             chkColour.Enabled = !_making;
-            foreach (Button button in pnlColours.Controls)
-                button.Enabled = canColour && !_making;
-            ShowColours();
-            chkPart.Enabled = canColour && !_making && Colour != null;
+            // The second colour is only for a texture that has two, or if there are several, one that was given it.
+            bool isAlike = hasLook && _look.Parts.Count == 1 && !_look.Parts[0].CanSplit;
+            bool usesSecond = hasLook && _look.Parts.Any(p => p.Colour == PartColour.Second || p.Colour == PartColour.Both);
+            _main.Show(_theme, canColour && !_making);
+            _second.Show(_theme, canColour && !_making && usesSecond);
+            cboUse.Enabled = canColour && !_making;
             cboType.Enabled = cboFrom.Enabled = !_making;
             string noColour = _lookProblem ?? _look?.Problem;
-            lblColour.Text = "Main colour" + (canColour ? ": " + NameOf(_chosen) : noColour != null ? ": not for this one" : hasLook ? ": tick the box to pick one" : "");
+            lblColour.Text = "Main colour" + (canColour ? ": " + _main.Words : noColour != null ? ": not for this one" : hasLook ? ": tick the box to pick one" : "");
+            lblSecond.Text = "Second colour" + (!canColour ? "" : usesSecond ? ": " + _second.Words : isAlike ? ": not for this one, as it's all one colour" : ": pick it for a texture below the pictures first");
             lblNoColour.Visible = noColour != null;
             lblNow.Visible = lblYours.Visible = picNow.Visible = picYours.Visible = noColour == null;
             lblNoColour.Text = noColour == null ? "" : "You can't change the colour of this one" + Lines + "Why: " + noColour
@@ -232,10 +228,11 @@ namespace ModTether.Forms
             lblLook.Text = noColour != null ? ""
                 : _look == null ? "Looking up its textures..."
                 : !canColour ? "Tick Change its colour to pick a colour for your power armour. Without it, yours looks the same as the original."
-                : (_look.Parts.Count > 1 ? "It has " + _look.Parts.Count + " textures, and " + (Colour == null ? "you can give each of them the colour" : _look.Parts.Count(p => p.IsChosen) + " of them get" + (_look.Parts.Count(p => p.IsChosen) == 1 ? "s" : "") + " the colour") + ". " : "")
-                    + "These are the flat sheets that the game wraps around it, so it looks a little different when it's worn. A better material from a workbench can change its colour again."
-                    + (isAsked ? " So can a paint from a power armour station." : "") + (_look.Missed > 0 ? " Some of it can't be recoloured, and stays as it is." : "");
-            btnMake.Enabled = isGood && !_looking && !_making && (Colour == null || _look.Parts.Any(p => p.IsChosen));
+                : (_look.Parts.Count > 1 ? "It has " + _look.Parts.Count + " textures: pick each on the left, and what it gets on the right. " : "")
+                    + (Part.Colour == PartColour.Both && Part.IsRough ? "ModTether finds it hard to tell this one's two colours apart, so check the picture. "
+                        : "A better material from a workbench" + (isAsked ? ", or a paint from a power armour station," : "") + " can change its colour again.")
+                    + (_look.Missed > 0 ? " Some of it can't be recoloured, and stays as it is." : "");
+            btnMake.Enabled = isGood && !_looking && !_making;
             btnCancel.Enabled = !_making;
             _help.Show();
         }
@@ -247,35 +244,20 @@ namespace ModTether.Forms
 
         // ---------------------------------------------------------------- the colour
 
-        private string NameOf(Button button)
+        private void colour_Changed()
         {
-            return button == btnAsItIs ? "as it is" : button == btnOther ? "your own" : button.Name.Substring(3).ToLowerInvariant();
-        }
-
-        private void colour_Click(object sender, EventArgs e)
-        {
-            var button = (Button)sender;
-            if (button == btnOther)
-            {
-                using (var dialog = new ColorDialog { FullOpen = true, Color = _colour ?? Color.SteelBlue })
-                {
-                    if (dialog.ShowDialog(this) != DialogResult.OK)
-                        return;
-                    _colour = Color.FromArgb(dialog.Color.R, dialog.Color.G, dialog.Color.B);
-                }
-            }
-            else
-                _colour = button == btnAsItIs ? (Color?)null : _colours[button];
-            _chosen = button;
-            ShowColours();
             ShowPictures();
             ShowState();
         }
 
-        /// <summary>The one to use now, or null for as it is. A colour that was picked is kept, for when the tick comes back or the next item can have one.</summary>
-        private Color? Colour
+        /// <summary>The ones to use now, or null for as it is. What was picked is kept, for when the tick comes back or the next item can have a colour.</summary>
+        private LookColours Colours
         {
-            get { return _look == null || _look.Problem != null || (_item?.Kind == PowerArmour && !chkColour.Checked) ? null : _colour; }
+            get
+            {
+                return _look == null || _look.Problem != null || (_item?.Kind == PowerArmour && !chkColour.Checked) ? null
+                    : new LookColours { Main = _main.Colour, Second = _second.IsSame ? _main.Colour : _second.Colour };
+            }
         }
 
         private void chkColour_CheckedChanged(object sender, EventArgs e)
@@ -290,11 +272,32 @@ namespace ModTether.Forms
             cboPart.Items.Clear();
             if (_look != null && _look.Problem == null)
                 cboPart.Items.AddRange(_look.Parts.Select(p => (object)(p.Name + (p.IsBadge ? "  (badge)" : ""))).ToArray());
-            cboPart.Visible = chkPart.Visible = cboPart.Items.Count > 1;
+            cboPart.Visible = cboPart.Items.Count > 1;
             if (cboPart.Items.Count > 0)
-                cboPart.SelectedIndex = Math.Max(0, _look.Parts.FindIndex(p => p.IsChosen));
-            chkPart.Checked = Part?.IsChosen ?? false;
+                cboPart.SelectedIndex = Math.Max(0, _look.Parts.FindIndex(p => p.Colour == (_look.Parts.Any(o => o.CanSplit) ? PartColour.Both : PartColour.Main)));
+            FillUses();
             _filling = false;
+        }
+
+        /// <summary>What the texture in the pictures can have.</summary>
+        private void FillUses()
+        {
+            LookPart part = Part;
+            cboUse.Items.Clear();
+            cboUse.Visible = part != null && (part.CanSplit || _look.Parts.Count > 1);
+            if (part == null)
+                return;
+            foreach (PartColour use in Uses(part))
+                cboUse.Items.Add(use == PartColour.Both ? "Both colours, where it has two now" : use == PartColour.Main ? "All of it the main colour" : use == PartColour.Second ? "All of it the second colour" : "Leave it as it is");
+            cboUse.SelectedIndex = Uses(part).IndexOf(part.Colour);
+        }
+
+        private static List<PartColour> Uses(LookPart part)
+        {
+            var uses = new List<PartColour> { PartColour.Main, PartColour.Second, PartColour.None };
+            if (part.CanSplit)
+                uses.Insert(0, PartColour.Both);
+            return uses;
         }
 
         /// <summary>The one in the pictures.</summary>
@@ -308,17 +311,17 @@ namespace ModTether.Forms
             if (_filling)
                 return;
             _filling = true;
-            chkPart.Checked = Part.IsChosen;
+            FillUses();
             _filling = false;
             ShowPictures();
             ShowState();
         }
 
-        private void chkPart_CheckedChanged(object sender, EventArgs e)
+        private void cboUse_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (_filling)
                 return;
-            Part.IsChosen = chkPart.Checked;
+            Part.Colour = Uses(Part)[cboUse.SelectedIndex];
             ShowPictures();
             ShowState();
         }
@@ -357,11 +360,11 @@ namespace ModTether.Forms
                         FillParts();
                     }
                     LookPart part = Part;
-                    Color? colour = part != null && part.IsChosen ? Colour : null;
+                    LookColours colours = part != null && Colours != null && Colours.Changes(part) ? Colours : null;
                     if (part != null)
                     {
                         now = await Task.Run(() => _looks.Show(part, null, PictureSize));
-                        yours = colour == null ? now : await Task.Run(() => _looks.Show(part, colour, PictureSize));
+                        yours = colours == null ? now : await Task.Run(() => _looks.Show(part, colours, PictureSize));
                     }
                 }
                 catch (Exception ex) when (ex is EasyEditsException || ex is LooksException)
@@ -408,14 +411,14 @@ namespace ModTether.Forms
             if (values == null)
                 return;
             EasyItem item = _item;
-            ItemLook look = Colour != null && _look != null && _look.Problem == null ? _look : null;
-            Color colour = Colour ?? Color.Empty;
+            LookColours colours = Colours;
+            ItemLook look = colours != null && _look.Parts.Any(colours.Changes) ? _look : null;
             _making = true;
             ShowState();
             string problem = null;
             try
             {
-                _made = await Task.Run(() => Make(item, values, look, colour));
+                _made = await Task.Run(() => Make(item, values, look, colours));
             }
             catch (Exception ex) when (ex is EasyEditsException || ex is LooksException)
             {
@@ -432,14 +435,14 @@ namespace ModTether.Forms
         }
 
         /// <summary>All of it or nothing: if the colour goes wrong, the item goes again too.</summary>
-        private EasyItem Make(EasyItem item, ItemValues values, ItemLook look, Color colour)
+        private EasyItem Make(EasyItem item, ItemValues values, ItemLook look, LookColours colours)
         {
             EasyItem made = _edits.MakeOwn(item, values);
             if (look == null)
                 return made;
             try
             {
-                _edits.SetMaterials(made, _looks.Make(look, colour, made.InsideName).ToDictionary(m => m.Key, m => new ItemMaterial { Name = m.Value.Name, Shade = m.Value.Shade }));
+                _edits.SetMaterials(made, _looks.Make(look, colours, made.InsideName).ToDictionary(m => m.Key, m => new ItemMaterial { Name = m.Value.Name, Shade = m.Value.Shade }));
                 return made;
             }
             catch
@@ -470,7 +473,7 @@ namespace ModTether.Forms
             return _making ? "Making it..."
                 : lblProblem.Text != "" ? "Something can't be used yet. The red words say what."
                 : _looking ? "Looking up its textures. The first time takes a few seconds."
-                : _look != null && _look.Problem == null && Colour == null ? "Give it a name, change any numbers you like, and pick a colour if you want one. The two pictures show it before and after. Then press Make it."
+                : _look != null && _look.Problem == null && (Colours == null || !_look.Parts.Any(Colours.Changes)) ? "Give it a name, change any numbers you like, and pick a colour if you want one. The two pictures show it before and after. Then press Make it."
                 : "Give it a name, change any numbers you like, and press Make it. It goes in your project, not in the game yet.";
         }
 
@@ -478,9 +481,8 @@ namespace ModTether.Forms
         {
             return _making ? "yours is being made."
                 : control == txtExtra ? "this weapon doesn't have a second sort of damage."
-                : control == btnMake ? (lblProblem.Text != "" ? "something can't be used yet." : _looking ? "its textures are still being looked up." : "none of its textures have a tick, so there's nothing to give the colour to.")
-                : control == chkPart ? "you haven't picked a colour."
-                : control is Button ? (_looking ? "its textures are still being looked up." : _look != null && _look.Problem == null ? "Change its colour doesn't have a tick." : "this one can't have a colour. The box below it says why.") : null;
+                : control == btnMake ? (lblProblem.Text != "" ? "something can't be used yet." : "its textures are still being looked up.")
+                : control is Button || control == cboUse ? (_looking ? "its textures are still being looked up." : _look != null && _look.Problem == null ? (chkColour.Visible && !chkColour.Checked ? "Change its colour doesn't have a tick." : _look.Parts.Count == 1 ? "it's all one colour, so there's no second one to change." : "none of its textures use the second colour yet. Pick that in the list under the pictures.") : "this one can't have a colour. The box below it says why.") : null;
         }
 
         // ---------------------------------------------------------------- looks
@@ -513,31 +515,8 @@ namespace ModTether.Forms
             lblKind.BackColor = Color.Transparent;
             lblKind.ForeColor = lblAbout.ForeColor;
             lblKind.Location = new Point(lblTitle.Right, lblTitle.Top + (lblTitle.Height - lblKind.Height) / 2 + 1);
-            ShowColours();
-        }
-
-        /// <summary>Each button in its own colour, with a thicker edge around the chosen one. They fade if they can't be used.</summary>
-        private void ShowColours()
-        {
-            foreach (KeyValuePair<Button, Color> colour in _colours)
-            {
-                colour.Key.FlatStyle = FlatStyle.Flat;
-                colour.Key.BackColor = colour.Key.FlatAppearance.MouseOverBackColor = colour.Key.FlatAppearance.MouseDownBackColor = colour.Key.Enabled ? colour.Value : Fade(colour.Value);
-                colour.Key.AccessibleName = NameOf(colour.Key);
-            }
-            foreach (Button button in pnlColours.Controls)
-            {
-                bool isChosen = button == _chosen && button.Enabled;
-                button.FlatAppearance.BorderSize = isChosen ? 2 : 1;
-                button.FlatAppearance.BorderColor = isChosen ? _theme.Text : button.Enabled ? _theme.Border : Fade(_theme.Border);
-            }
-        }
-
-        /// <summary>Most of the way to the page's own colour.</summary>
-        private Color Fade(Color colour)
-        {
-            int Mix(int from, int to) => (from + to * 4) / 5;
-            return Color.FromArgb(Mix(colour.R, _theme.Window.R), Mix(colour.G, _theme.Window.G), Mix(colour.B, _theme.Window.B));
+            _main.Show(_theme, false);
+            _second.Show(_theme, false);
         }
 
         private void pnlHeader_Paint(object sender, PaintEventArgs e)

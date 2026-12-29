@@ -23,7 +23,13 @@ namespace ModTether.Core.Looks
         public int Height { get; }
 
         /// <summary>Changes a colour, given as red, green and blue from 0 to 1.</summary>
-        public delegate void Painter(float[] colour);
+        /// <param name="kind">What the Finder said about the place that it's in.</param>
+        public delegate void Painter(float[] colour, byte kind);
+
+        /// <summary>For a place in the picture, from 0 to 1 across and down, a number below Kinds that the Painter gets.</summary>
+        public delegate byte Finder(float across, float down);
+
+        private const int Kinds = 3;
 
         public TextureFile(byte[] data)
         {
@@ -90,30 +96,33 @@ namespace ModTether.Core.Looks
             return size;
         }
 
-        public byte[] Recolour(Painter paint)
+        /// <param name="find">Null if the place doesn't matter.</param>
+        public byte[] Recolour(Painter paint, Finder find)
         {
             var copy = new TextureFile(this);
-            copy.Paint((int)PlaceOf(0), (int)PlaceOf(_sizes), paint);
+            for (int size = 0; size < _sizes; size++)
+                copy.Paint(size, paint, find);
             return copy._data;
         }
 
         /// <summary>One of the smaller sizes, recoloured if paint isn't null.</summary>
-        public LookPicture Picture(int most, Painter paint)
+        public LookPicture Picture(int most, Painter paint, Finder find = null)
         {
             int size = SizeThatFits(most);
             TextureFile file = this;
             if (paint != null)
             {
                 file = new TextureFile(this);
-                file.Paint((int)PlaceOf(size), (int)PlaceOf(size + 1), paint);
+                file.Paint(size, paint, find);
             }
             return file.Unpack(size);
         }
 
         // ---------------------------------------------------------------- changing
 
-        private void Paint(int from, int to, Painter paint)
+        private void Paint(int size, Painter paint, Finder find)
         {
+            int from = (int)PlaceOf(size), to = (int)PlaceOf(size + 1), wide = WideAt(size), high = HighAt(size), across = (wide + 3) / 4;
             var colour = new float[3];
             if (_pack == 0)
             {
@@ -121,17 +130,21 @@ namespace ModTether.Core.Looks
                 {
                     for (int i = 0; i < 3; i++)
                         colour[i] = _data[at + 2 - i] / 255f; // They're in there back to front.
-                    paint(colour);
+                    int pixel = (at - from) / 4;
+                    paint(colour, find == null ? (byte)0 : find((pixel % wide + 0.5f) / wide, (pixel / wide + 0.5f) / high));
                     for (int i = 0; i < 3; i++)
                         _data[at + 2 - i] = (byte)(Within(colour[i]) * 255 + 0.5f);
                 }
                 return;
             }
             // There are only 65,536 different ones, and a large texture has millions.
-            var done = new int[65536];
+            var known = new int[Kinds][];
             for (int at = from + _pack - 8; at < to; at += _pack)
             {
-                int first = Change(BitConverter.ToUInt16(_data, at), done, colour, paint), second = Change(BitConverter.ToUInt16(_data, at + 2), done, colour, paint);
+                int block = (at - from) / _pack;
+                byte kind = find == null ? (byte)0 : find(Math.Min(1, (block % across * 4 + 2f) / wide), Math.Min(1, (block / across * 4 + 2f) / high));
+                int[] done = known[kind] = known[kind] ?? new int[65536];
+                int first = Change(BitConverter.ToUInt16(_data, at), done, colour, paint, kind), second = Change(BitConverter.ToUInt16(_data, at + 2), done, colour, paint, kind);
                 uint pixels = BitConverter.ToUInt32(_data, at + 4);
                 if (_isDxt1)
                     Order(BitConverter.ToUInt16(_data, at) > BitConverter.ToUInt16(_data, at + 2), ref first, ref second, ref pixels);
@@ -166,12 +179,12 @@ namespace ModTether.Core.Looks
             }
         }
 
-        private static int Change(int packed, int[] done, float[] colour, Painter paint)
+        private static int Change(int packed, int[] done, float[] colour, Painter paint, byte kind)
         {
             if (done[packed] == 0)
             {
                 Open(packed, colour);
-                paint(colour);
+                paint(colour, kind);
                 done[packed] = 1 + ((int)(Within(colour[0]) * 31 + 0.5f) << 11 | (int)(Within(colour[1]) * 63 + 0.5f) << 5 | (int)(Within(colour[2]) * 31 + 0.5f));
             }
             return done[packed] - 1;

@@ -114,9 +114,11 @@ Easy edits starts from the version that your game uses now, so that mod's change
 On the Workshop page, press Easy edits, and choose Armour and clothing at the top. Click something, type over the boxes, and press Save this change. Or press Make my own version, for a new one beside it. The page Changing a weapon explains the difference.
 
 # Give yours a colour
-On the page Make your own version, pick a main colour. The two pictures show the texture now, and in your colour. The folds, scratches and dirt stay, and the original keeps its own colours.
-- The whole texture gets the colour, so belts and shoes do too if they're on the same one.
-- Some things have more than one texture, such as one for men and one for women, or a badge. Pick each from the list under the pictures, and take the tick off for one that should stay as it is.
+On the page Make your own version, pick a main colour. The two pictures show the texture now, and in your colours. The folds, scratches and dirt stay, and the original keeps its own.
+- The second colour is for the smaller bits, such as belts, trim and boots. ModTether finds those by their colour on the original, so check the picture before you make it. Rust and dirt can fool it.
+- If the original is all one colour, there's no second one to change, and the page says so.
+- As it is keeps the original's colour. So a red vault suit can keep its yellow trim.
+- Some things have more than one texture, such as one for men and one for women, or a badge. Pick each from the list under the pictures, and next to it, which of your colours it gets.
 - For another colour later, make another one, and delete the first.
 - If you put a better material on it at a workbench, the game may use the colour of that.
 - Weapons can't have a colour yet. Each part of one has its own textures.

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 
@@ -10,6 +9,7 @@ namespace ModTether.Core.Looks
     internal class LooksEngine : ILooks
     {
         private const string Folder = "ModTether"; // All that this makes is in a folder with this name.
+        private const int SplitSize = 128; // Large enough to see a belt, and small enough not to see every scratch.
         private const string Materials = "materials", Textures = "textures", Meshes = "meshes";
 
         // The wearer's own skin and hair. Some clothes show a bit of those.
@@ -60,10 +60,10 @@ namespace ModTether.Core.Looks
                     look.Missed++;
                 }
             }
-            bool isMissing = !look.Parts.Any(p => p.IsChosen);
+            bool isMissing = look.Parts.All(p => p.Colour == PartColour.None);
             look.Problem = isMissing && (problem != null || look.Parts.Count == 0) ? problem ?? "No textures were found for this one." : null;
             if (isMissing && look.Problem == null)
-                look.Parts[0].IsChosen = true; // The badge is all there is.
+                look.Parts[0].Colour = PartColour.Main; // The badge is all there is.
             return look;
         }
 
@@ -86,14 +86,24 @@ namespace ModTether.Core.Looks
             LookPart part = look.Parts.Find(p => p.Texture == texture && p.Strip == strip && p.Shade == shade);
             if (part == null)
             {
-                OpenTexture(texture); // To find out now if it can't be used.
-                if (strip != null)
-                    OpenTexture(strip);
-                look.Parts.Add(part = new LookPart { Name = Describe(texture), Texture = texture, Strip = strip, Shade = shade, IsBadge = true });
+                // If it can't be used, this is where that comes out.
+                TextureFile picture = OpenTexture(texture);
+                var split = new ColourSplit(picture.Picture(SplitSize, new Dye(strip == null ? null : OpenTexture(strip), shade).Show));
+                look.Parts.Add(part = new LookPart
+                {
+                    Name = Describe(texture),
+                    Texture = texture,
+                    Strip = strip,
+                    Shade = shade,
+                    Split = split.IsClear ? split : null,
+                    CanSplit = split.IsClear,
+                    IsRough = split.IsClear && split.IsRough,
+                    IsBadge = true
+                });
             }
             // It's only a badge if nothing uses it for anything else.
             part.IsBadge &= file.IsBadge;
-            part.IsChosen = !part.IsBadge;
+            part.Colour = part.IsBadge ? PartColour.None : part.CanSplit ? PartColour.Both : PartColour.Main;
             if (!part.Materials.Contains(name))
                 part.Materials.Add(name);
         }
@@ -114,18 +124,22 @@ namespace ModTether.Core.Looks
             return file;
         }
 
-        public LookPicture Show(LookPart part, Color? colour, int size)
+        public LookPicture Show(LookPart part, LookColours colours, int size)
         {
             TextureFile texture = OpenTexture(part.Texture);
-            if (colour == null && part.Strip == null)
-                return texture.Picture(size, null);
-            Dye dye = DyeFor(part, colour ?? Color.Gray);
-            return texture.Picture(size, colour == null ? dye.Show : (TextureFile.Painter)dye.Paint);
+            if (colours != null && colours.Changes(part))
+            {
+                Dye dye = DyeFor(part, colours);
+                return texture.Picture(size, dye.Paint, dye.Find);
+            }
+            return texture.Picture(size, part.Strip == null ? null : (TextureFile.Painter)new Dye(OpenTexture(part.Strip), part.Shade).Show);
         }
 
-        private Dye DyeFor(LookPart part, Color colour)
+        private Dye DyeFor(LookPart part, LookColours colours)
         {
-            return new Dye(OpenTexture(part.Texture), part.Strip == null ? null : OpenTexture(part.Strip), part.Shade, colour);
+            bool isSplit = part.Colour == PartColour.Both && part.Split != null;
+            return new Dye(OpenTexture(part.Texture), part.Strip == null ? null : OpenTexture(part.Strip), part.Shade,
+                part.Colour == PartColour.Second ? colours.Second : colours.Main, colours.Second, isSplit ? part.Split : null);
         }
 
         // ---------------------------------------------------------------- making
@@ -137,33 +151,35 @@ namespace ModTether.Core.Looks
             return Folder + "/" + name;
         }
 
-        public Dictionary<string, LookMaterial> Make(ItemLook look, Color colour, string name)
+        public Dictionary<string, LookMaterial> Make(ItemLook look, LookColours colours, string name)
         {
             string folder = FolderFor(name);
-            if (!look.Parts.Any(p => p.IsChosen))
-                throw new LooksException("None of its parts are chosen, so there's nothing to give a colour.");
+            List<LookPart> changed = look.Parts.Where(colours.Changes).ToList();
+            if (changed.Count == 0)
+                throw new LooksException("None of its textures get a colour, so there's nothing to change.");
             Delete(name);
             try
             {
                 var made = new Dictionary<string, string>();
                 var used = new HashSet<string>();
-                foreach (LookPart part in look.Parts.Where(p => p.IsChosen))
+                foreach (LookPart part in changed)
                 {
+                    Dye dye = DyeFor(part, colours);
                     string texture = folder + "/" + Unused(used, GameNames.Stem(part.Name)) + "_d.dds";
-                    Write(Textures + "/" + texture, OpenTexture(part.Texture).Recolour(DyeFor(part, colour).Paint));
+                    Write(Textures + "/" + texture, OpenTexture(part.Texture).Recolour(dye.Paint, dye.Find));
                     foreach (string material in part.Materials)
                     {
-                        string changed = folder + "/" + Unused(used, GameNames.Stem(material)) + ".bgsm";
-                        Write(Materials + "/" + changed, new MaterialFile(_game.Read(Materials + "/" + material)).With(texture));
+                        string copy = folder + "/" + Unused(used, GameNames.Stem(material)) + ".bgsm";
+                        Write(Materials + "/" + copy, new MaterialFile(_game.Read(Materials + "/" + material)).With(texture));
                         // The same material can be in two parts, with other shades from its strip.
-                        made[material + "|" + part.Shade] = changed;
+                        made[material + "|" + part.Shade] = copy;
                     }
                 }
                 var materials = new Dictionary<string, LookMaterial>(StringComparer.OrdinalIgnoreCase);
                 foreach (KeyValuePair<string, LookMaterial> material in look.Materials)
                 {
                     string now = GameNames.Below(Materials, material.Value.Name);
-                    LookPart part = look.Parts.Find(p => p.IsChosen && p.Materials.Contains(now) && (p.Strip == null || material.Value.Shade == null || material.Value.Shade == p.Shade));
+                    LookPart part = changed.Find(p => p.Materials.Contains(now) && (p.Strip == null || material.Value.Shade == null || material.Value.Shade == p.Shade));
                     if (part != null)
                         materials[material.Key] = new LookMaterial { Name = made[now + "|" + part.Shade] };
                     else if (now != material.Key)

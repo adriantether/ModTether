@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 
 namespace ModTether.Core.Looks
 {
@@ -27,19 +28,48 @@ namespace ModTether.Core.Looks
         public Dictionary<string, LookMaterial> Swaps { get; set; } = new Dictionary<string, LookMaterial>(StringComparer.OrdinalIgnoreCase);
     }
 
+    /// <summary>Which of the two colours a texture gets.</summary>
+    public enum PartColour
+    {
+        /// <summary>Neither: it stays as it is.</summary>
+        None,
+        Main,
+        Second,
+        /// <summary>Each where the texture has its own two colours now. Only for one that CanSplit.</summary>
+        Both
+    }
+
+    /// <summary>What the user picked. Null leaves the colour as it is.</summary>
+    public class LookColours
+    {
+        public Color? Main { get; set; }
+        public Color? Second { get; set; }
+
+        /// <summary>True if a texture is any different with these.</summary>
+        public bool Changes(LookPart part)
+        {
+            return (part.Colour != PartColour.None && part.Colour != PartColour.Second && Main != null) || (part.Colour != PartColour.None && part.Colour != PartColour.Main && Second != null);
+        }
+    }
+
     /// <summary>One texture of an item, with all the materials that use it.</summary>
     public class LookPart
     {
         /// <summary>From the name of its file.</summary>
         public string Name { get; set; }
-        /// <summary>True to give this part the colour.</summary>
-        public bool IsChosen { get; set; }
-        /// <summary>True for a picture on top of something else, such as a badge or a number. Those start out not chosen.</summary>
+        /// <summary>What this one gets. It starts with both if it has two clear colours, and otherwise the main one.</summary>
+        public PartColour Colour { get; set; }
+        /// <summary>True if it has two colours that can be told apart.</summary>
+        public bool CanSplit { get; internal set; }
+        /// <summary>True if those two are mixed in places, so that the edges between them aren't neat.</summary>
+        public bool IsRough { get; internal set; }
+        /// <summary>True for a picture on top of something else, such as a badge or a number. Those start out with no colour.</summary>
         public bool IsBadge { get; set; }
 
         internal string Texture;
         internal string Strip; // Where it gets its colours from, or null if the texture has them itself.
         internal float Shade;
+        internal ColourSplit Split; // Null if it can't be split.
         internal readonly List<string> Materials = new List<string>();
     }
 

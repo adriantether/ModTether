@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 
 namespace ModTether.Core.Looks
 {
@@ -19,14 +18,14 @@ namespace ModTether.Core.Looks
             return Run(() => _looks.Find(models));
         }
 
-        public LookPicture Show(LookPart part, Color? colour, int size)
+        public LookPicture Show(LookPart part, LookColours colours, int size)
         {
-            return Run(() => _looks.Show(part, colour, size));
+            return Run(() => _looks.Show(part, colours, size));
         }
 
-        public Dictionary<string, LookMaterial> Make(ItemLook look, Color colour, string name)
+        public Dictionary<string, LookMaterial> Make(ItemLook look, LookColours colours, string name)
         {
-            return Run(() => _looks.Make(look, colour, name));
+            return Run(() => _looks.Make(look, colours, name));
         }
 
         public void Delete(string name)
