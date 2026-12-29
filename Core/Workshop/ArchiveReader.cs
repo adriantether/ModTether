@@ -142,11 +142,17 @@ namespace ModTether.Core.Workshop
         public static byte[] Read(string archive, string name)
         {
             ArchivedFile file = List(archive).Find(f => f.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
-            if (file == null)
-                return null;
+            return file == null ? null : Read(archive, file);
+        }
+
+        /// <summary>What is in one file. For a texture, that's the whole .dds file.</summary>
+        public static byte[] Read(string archive, ArchivedFile file)
+        {
             using (FileStream source = Open(archive))
             using (var output = new MemoryStream())
             {
+                if (file.Header != null)
+                    output.Write(file.Header, 0, file.Header.Length);
                 foreach (ArchivedPart part in file.Parts)
                     Unpack(source, part, output);
                 return output.ToArray();

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using ModTether.Core.EasyEdits;
+using ModTether.Core.Looks;
 using ModTether.Core.Workshop;
 
 namespace ModTether.Forms
@@ -20,6 +21,9 @@ namespace ModTether.Forms
 
         /// <summary>For changing weapons in a project. Null if the game hasn't been found, which the user has then been told.</summary>
         IEasyEdits EasyEdits(ModProject project);
+
+        /// <summary>For giving the user's own armour a colour. Call this after EasyEdits.</summary>
+        ILooks Looks(ModProject project);
 
         /// <summary>True if this project's files are in the game now.</summary>
         bool IsInGame(ModProject project);

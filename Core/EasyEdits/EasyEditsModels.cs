@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace ModTether.Core.EasyEdits
 {
@@ -41,6 +42,24 @@ namespace ModTether.Core.EasyEdits
         {
             return Name == other.Name && Damage == other.Damage && Extra == other.Extra && Radiation == other.Radiation && Value == other.Value && Weight == other.Weight;
         }
+    }
+
+    /// <summary>A material that takes the place of another.</summary>
+    public class ItemMaterial
+    {
+        /// <summary>Its place in the game's materials folder.</summary>
+        public string Name { get; set; }
+        /// <summary>For one that gets its colours from a strip of them: which ones, from 0 to 1. Null to leave that to the material.</summary>
+        public float? Shade { get; set; }
+    }
+
+    /// <summary>A model that an item uses.</summary>
+    public class ItemModel
+    {
+        /// <summary>Its place in the game's meshes folder.</summary>
+        public string Name { get; set; }
+        /// <summary>The materials that the item has in place of the model's own.</summary>
+        public Dictionary<string, ItemMaterial> Materials { get; set; }
     }
 
     public class EasyItem

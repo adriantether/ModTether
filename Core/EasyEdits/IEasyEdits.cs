@@ -25,6 +25,15 @@ namespace ModTether.Core.EasyEdits
         /// <summary>Makes a new item that is a copy of another, with a recipe for it at the chemistry station. The one it's copied from stays as it is.</summary>
         EasyItem MakeOwn(EasyItem original, ItemValues values);
 
+        /// <summary>Why this one can't be given another colour, or null if it can. FindModels may still find a reason.</summary>
+        string WhyNoColour(EasyItem item);
+
+        /// <summary>The models of an item from the game or a mod, on the ground and on whoever wears it.</summary>
+        List<ItemModel> FindModels(EasyItem item);
+
+        /// <summary>Gives one that the user made other materials, by the names that its models have for them. The game's own item isn't changed.</summary>
+        void SetMaterials(EasyItem own, Dictionary<string, ItemMaterial> materials);
+
         /// <summary>What it takes to make a copy of this one at the chemistry station, in words.</summary>
         string RecipeCost(EasyItem item);
 

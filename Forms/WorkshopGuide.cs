@@ -66,7 +66,7 @@ On the Workshop page, press Easy edits. Click a weapon, type over its name, dama
 
 # Change it, or make your own?
 Save this change alters the weapon itself, so everybody in the game has the new one, enemies too.
-Make my own version leaves that one alone, and adds a new weapon beside it with your name and numbers. Only you have it.
+Make my own version leaves that one alone, and adds a new weapon beside it with your name and numbers. Only you have it. It opens a page of its own, where you can pick another one to start from too.
 
 # How do I get my own weapon in the game?
 Make it at a chemistry station, under Utility. It takes a bit of scrap.
@@ -79,7 +79,7 @@ A weapon you only changed goes back to normal. One you made disappears, from you
 In a small plugin in your project. The game's own files and other people's mods are only read, and never changed. Take your project out, and the weapon is as it was.
 
 # Can my own weapon look different?
-Not from this page. It uses the same model and textures as the one it was copied from, so changing those changes both.
+Not yet. It uses the same model and textures as the one it was copied from, so changing those changes both. Armour and clothing can have a colour of their own.
 
 # Finding a weapon
 The game's names are short. The 10mm pistol is just 10mm, laser guns are just Laser, and pipe guns are just Pipe. The game adds the rest from the parts that are on the gun.
@@ -112,6 +112,15 @@ Easy edits starts from the version that your game uses now, so that mod's change
             Page(Armour, @"
 # It works like weapons
 On the Workshop page, press Easy edits, and choose Armour and clothing at the top. Click something, type over the boxes, and press Save this change. Or press Make my own version, for a new one beside it. The page Changing a weapon explains the difference.
+
+# Give yours a colour
+On the page Make your own version, pick a main colour. The two pictures show the texture now, and in your colour. The folds, scratches and dirt stay, and the original keeps its own colours.
+- The whole texture gets the colour, so belts and shoes do too if they're on the same one.
+- Some things have more than one texture, such as one for men and one for women, or a badge. Pick each from the list under the pictures, and take the tick off for one that should stay as it is.
+- For another colour later, make another one, and delete the first.
+- If you put a better material on it at a workbench, the game may use the colour of that.
+- Power armour, combat armour and weapons can't have a colour yet. Theirs come from the parts that are on them.
+- With the high resolution pack, each texture is large, so a mod with a few of these can be 100 MB.
 
 # Three sorts of protection
 - Damage is for bullets and blows.

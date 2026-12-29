@@ -300,7 +300,9 @@ To take this part out of ModTether, delete `GameLibrary.cs` and `GameFilesForm`,
 
 - **Easy edits** changes a weapon's name, damage, value and weight in plain boxes. You don't need FO4Edit for it.
 - For armour and clothing it changes the name, value and weight, and the protection against damage, energy and radiation. Something without energy or radiation protection can be given it. How much power armour can take before it breaks stays as it is.
-- **Make my own version** adds a new weapon or piece of armour that is a copy of one in the game, with your own name and numbers. The original stays as it is, so enemies don't get yours. It takes the same ammo and parts, and looks the same.
+- **Make my own version** adds a new weapon or piece of armour that is a copy of one in the game, with your own name, numbers and colour. It's all on one page: the type, what to start from, the name, the numbers and the colour. The original stays as it is, so enemies don't get yours. It takes the same ammo and parts.
+- Armour and clothing can have a main colour, with a picture of the texture before and after. The folds, scratches and dirt stay. Power armour, combat armour and weapons can't yet, as their colours come from the parts that are on them.
+- The recoloured textures are copies in the project, in `textures\ModTether` and `materials\ModTether`. Deleting your version deletes those too. They're as large as the game's own, so with the high resolution pack each can be 10 to 20 MB.
 - To get your own in the game, make it at a chemistry station, under Utility, or use the console. It's only there while the mod is: take the mod out, and it disappears from saved games.
 - The changes go in a small plugin in the project, with only the weapons you changed in it. The game's files and other people's mods are only read, never changed.
 - It starts from the version of a weapon that your game uses now, so what other mods did to it is kept. If that comes from a mod or an add-on, your mod needs that too, and the page says so.
@@ -329,6 +331,19 @@ To take this part out of ModTether, delete `GameLibrary.cs` and `GameFilesForm`,
 - Is the project in the game, and did you change something there? Press **Update the test** first, so that it comes along.
 - Before you share something, make sure it's yours to share. If it started as a copy of a mod, ask its author.
 
+### Changing the recolouring code
+
+Everything is in `Core/Looks`, and uses nothing else from the app. The rest of the app only sees `ILooks`, and gets it from `LooksFactory`. Any error comes out as a `LooksException`, through `LooksGuard`. The app lends it one thing, an `ILookSource` that reads the game's files. It knows nothing about plugins: `OwnWeaponForm` passes what it needs between this and Easy edits.
+
+| To change | Edit |
+|---|---|
+| What does the recolouring | `LooksFactory.cs`: return your own `ILooks` |
+| How a colour is worked out | `Dye.cs` |
+| Following the trail from a model to its textures, and what's left alone | `LooksEngine.cs` |
+| Reading models, materials and textures | `ModelReader.cs`, `MaterialFile.cs` and `TextureFile.cs` |
+| Where the game's files come from | `GameFileReader.cs`, in `Core/Workshop`, and `MainForm.EasyEdits.cs`, in `Forms` |
+| The colours to choose from | `OwnWeaponForm`, in `Forms` |
+
 ### Changing the Easy edits code
 
 Everything is in `Core/EasyEdits`, and uses nothing else from the app. The rest of the app only sees `IEasyEdits`, and gets it from `EasyEditsFactory`. Any error comes out as an `EasyEditsException`, through `EasyEditsGuard`. The app lends it one thing, an `IGameSource` with where the plugins are and in what order.
@@ -338,12 +353,13 @@ Everything is in `Core/EasyEdits`, and uses nothing else from the app. The rest 
 | Which editor is used | `EasyEditsFactory.cs`: return your own `IEasyEdits` |
 | What can be changed about an item, and where that is in a plugin | `WeaponRecord.cs` and `ArmorRecord.cs`, with what they share in `ItemRecord.cs`. For another type of item, make another one like them |
 | Where you make your own | `RecipeRecord.cs`. What it costs is in the item's own class |
+| How a piece of armour points to its models and materials | `LookRecords.cs` |
 | The drawings in the header of Make your own version | `BlueprintPictures.cs`, in `Forms` |
 | Finding the version that counts, and keeping the user's plugin | `EasyEditsEngine.cs` |
 | Reading and writing plugins | `PluginFile.cs`. The layout is from the source code of FO4Edit |
 | The names of items, which the game keeps in files of their own | `TextTable.cs` and `PluginText.cs` |
 | The names of the add-ons | `PluginNames.cs` |
-| The page | `EasyEditsForm`, and `OwnWeaponForm` for a new weapon's name, in `Forms` |
+| The page | `EasyEditsForm`, and `OwnWeaponForm` for making your own, in `Forms`. The boxes that both have are in `ItemBoxes.cs` |
 | Which plugins it's told about | `MainForm.EasyEdits.cs`, in `Forms` |
 
 ### Changing the Workshop code

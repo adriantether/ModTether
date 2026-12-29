@@ -1,18 +1,20 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using ModTether.Core.EasyEdits;
+using ModTether.Core.Looks;
 
 namespace ModTether.Forms
 {
-    /// <summary>Changes weapons, armour and clothing in plain boxes, and makes new ones. All the work is done by the IEasyEdits it is given.</summary>
+    /// <summary>Changes weapons, armour and clothing in plain boxes, and makes new ones. All the work is done by the IEasyEdits and ILooks it is given.</summary>
     public partial class EasyEditsForm : Form
     {
         private readonly IEasyEdits _edits;
+        private readonly ILooks _looks;
+        private readonly ItemBoxes _boxes;
         private readonly Theme _theme;
         private readonly HelpLine _help;
         private List<EasyItem> _items = new List<EasyItem>();
@@ -20,11 +22,13 @@ namespace ModTether.Forms
         private bool _working = true;
         private bool _filling;
 
-        internal EasyEditsForm(IEasyEdits edits, string project, Theme theme)
+        internal EasyEditsForm(IEasyEdits edits, ILooks looks, string project, Theme theme)
         {
             _edits = edits;
+            _looks = looks;
             _theme = theme;
             InitializeComponent();
+            _boxes = new ItemBoxes(edits) { Name = txtName, Damage = txtDamage, Extra = txtExtra, Radiation = txtRadiation, Value = txtValue, Weight = txtWeight, DamageLabel = lblDamage, ExtraLabel = lblExtra };
             AppFonts.ApplyTo(this);
             lblAbout.Text = "Change weapons, armour and clothing, or make your own, in " + project;
             _help = new HelpLine(this, lblHelp, toolTip, WhatNext, WhyOff);
@@ -177,7 +181,7 @@ namespace ModTether.Forms
             string damage = item.Type == ItemType.Armour ? now.Damage.ToString("N0") + (now.Extra > 0 ? " + " + now.Extra.Value.ToString("N0") + " energy" : "") + (now.Radiation > 0 ? " + " + now.Radiation.Value.ToString("N0") + " rad" : "")
                 : item.ExtraName == null ? now.Damage.ToString("N0")
                 : (now.Damage == 0 ? "" : now.Damage.ToString("N0") + " + ") + now.Extra?.ToString("N0") + " " + item.ExtraName.ToLowerInvariant();
-            return new[] { now.Name, damage, now.Value.ToString("N0"), Write(now.Weight), item.Kind, item.FromName };
+            return new[] { now.Name, damage, now.Value.ToString("N0"), ItemBoxes.Write(now.Weight), item.Kind, item.FromName };
         }
 
         private Color ColourOf(EasyItem item)
@@ -232,13 +236,8 @@ namespace ModTether.Forms
             _filling = true;
             lblItem.Text = item == null ? "Click " + (IsArmour ? "an item" : "a weapon") + " to change it" : item.Now.Name;
             lblInside.Text = item == null ? "" : item.IsOwn ? (item.CopyOf == null ? "Made by you" : "Made by you, from " + item.CopyOf) : item.FromName + ", where it's called " + item.InsideName;
-            txtName.Text = item?.Now.Name ?? "";
-            txtDamage.Text = item?.Now.Damage.ToString() ?? "";
-            txtExtra.Text = item?.Now.Extra?.ToString() ?? "";
-            txtValue.Text = item?.Now.Value.ToString() ?? "";
-            txtWeight.Text = item == null ? "" : Write(item.Now.Weight);
+            _boxes.Fill(item?.Now);
             lblExtra.Text = (item?.ExtraName ?? "Energy") + (IsArmour ? " protection" : " damage");
-            txtRadiation.Text = item?.Now.Radiation?.ToString() ?? "";
             btnUndo.Text = item != null && item.IsOwn ? "Delete my version" : "Put it back as it was";
             toolTip.SetToolTip(btnUndo, item != null && item.IsOwn ? "Takes this one and its recipe out of the project. The one it was copied from stays."
                 : "Takes your changes to this one out of the project. Your changes to others stay.");
@@ -258,14 +257,14 @@ namespace ModTether.Forms
             lblProblem.Text = problem ?? "";
             btnSave.Enabled = isDifferent && problem == null;
             btnUndo.Enabled = canType && (_item.IsChanged || isDifferent);
-            btnMake.Enabled = canType && problem == null;
+            btnMake.Enabled = !_working && problem == null && _items.Count > 0; // Without one, it can be chosen on that page.
 
             ItemValues before = _item?.Before;
             lblNameWas.Text = before == null || _item.IsOwn || txtName.Text.Trim() == before.Name ? "" : "was " + before.Name;
             ShowWas(lblDamageWas, txtDamage, before?.Damage.ToString());
             ShowWas(lblExtraWas, txtExtra, _item == null ? null : _item.ExtraName == null ? "" : before.Extra?.ToString());
             ShowWas(lblValueWas, txtValue, before?.Value.ToString());
-            ShowWas(lblWeightWas, txtWeight, before == null ? null : Write(before.Weight));
+            ShowWas(lblWeightWas, txtWeight, before == null ? null : ItemBoxes.Write(before.Weight));
             ShowWas(lblRadiationWas, txtRadiation, before?.Radiation?.ToString());
             if (_item != null && _item.ExtraName == null)
                 lblExtraWas.Text = "it has none";
@@ -308,36 +307,10 @@ namespace ModTether.Forms
             return string.Join(Lines, notes);
         }
 
-        private static string Write(float number)
-        {
-            return Math.Round(number, 3).ToString(CultureInfo.CurrentCulture);
-        }
-
         /// <summary>Null if something in the boxes can't be used.</summary>
         private ItemValues ReadBoxes(out string problem)
         {
-            problem = !int.TryParse(txtDamage.Text.Trim(), out int damage) ? lblDamage.Text + " has to be a whole number, such as 25."
-                : !int.TryParse(_item.ExtraName == null ? "0" : txtExtra.Text.Trim(), out int extra) ? lblExtra.Text + " has to be a whole number, such as 25."
-                : _item.Type == ItemType.Armour && !int.TryParse(txtRadiation.Text.Trim(), out _) ? "Radiation protection has to be a whole number, such as 25."
-                : !int.TryParse(txtValue.Text.Trim(), out int value) ? "Value has to be a whole number of caps, such as 50."
-                : null;
-            // With a dot or a comma, whichever the user is used to.
-            if (problem == null && !float.TryParse(txtWeight.Text.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out _))
-                problem = "Weight has to be a number, such as 3.5.";
-            if (problem != null)
-                return null;
-            var values = new ItemValues
-            {
-                Name = txtName.Text.Trim(),
-                Damage = int.Parse(txtDamage.Text.Trim()),
-                Extra = _item.ExtraName == null ? (int?)null : int.Parse(txtExtra.Text.Trim()),
-                Radiation = _item.Type == ItemType.Armour ? int.Parse(txtRadiation.Text.Trim()) : (int?)null,
-                Value = int.Parse(txtValue.Text.Trim()),
-                // What is on the screen may be rounded, so it only counts if it was changed.
-                Weight = txtWeight.Text.Trim() == Write(_item.Now.Weight) ? _item.Now.Weight : float.Parse(txtWeight.Text.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture)
-            };
-            problem = _edits.Check(values);
-            return problem == null ? values : null;
+            return _boxes.Read(_item, _item.Now, out problem);
         }
 
         private void value_Changed(object sender, EventArgs e)
@@ -367,18 +340,12 @@ namespace ModTether.Forms
 
         private void btnMake_Click(object sender, EventArgs e)
         {
-            ItemValues values = ReadBoxes(out _);
-            if (values == null)
-                return;
-            using (var form = new OwnWeaponForm(_edits, _item, values, _theme))
+            ItemValues values = _item == null ? null : ReadBoxes(out _);
+            using (var form = new OwnWeaponForm(_edits, _looks, _items, _item, values, IsArmour, _theme))
             {
-                if (form.ShowDialog(this) != DialogResult.OK)
-                    return;
-                values = form.GetValues();
+                if (form.ShowDialog(this) == DialogResult.OK)
+                    ShowOwn(form.GetMade());
             }
-            EasyItem made = null;
-            if (Attempt("Yours could not be made.", () => made = _edits.MakeOwn(_item, values)))
-                ShowOwn(made);
         }
 
         /// <summary>Puts a new one in the list, and in the boxes.</summary>
@@ -388,7 +355,9 @@ namespace ModTether.Forms
             _items = _items.OrderBy(i => i.Now.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(i => i.InsideName, StringComparer.Ordinal).ToList();
             _filling = true;
             txtFind.Text = "";
+            cboType.SelectedIndex = made.Type == ItemType.Armour ? 1 : 0; // The user can pick the other type on that page.
             _filling = false;
+            ShowType();
             FillChoices();
             ShowItem(made); // What was typed belongs to the new one now.
             ShowItems();
@@ -400,6 +369,7 @@ namespace ModTether.Forms
             if (!ThemedMessage.Confirm(this, "Delete " + _item.Now.Name + "?" + Lines + "It goes from your project, with its recipe. If you have one in a saved game, that disappears too, once the project in the game is updated.", Text, "Delete it", "Keep it")
                 || !Attempt("It could not be deleted.", () => _edits.Undo(_item)))
                 return;
+            Attempt("It's deleted, but its textures are still in the project's folder.", () => _looks.Delete(_item.InsideName));
             _items.Remove(_item);
             ShowItem(null);
             FillChoices();
@@ -431,7 +401,7 @@ namespace ModTether.Forms
                 job();
                 return true;
             }
-            catch (EasyEditsException ex)
+            catch (Exception ex) when (ex is EasyEditsException || ex is LooksException)
             {
                 ThemedMessage.Show(this, problem + Lines + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
@@ -474,7 +444,7 @@ namespace ModTether.Forms
                 : listItems.Items.Count == 0 ? (cboShow.SelectedIndex == 1 && txtFind.Text.Trim() == "" ? "You haven't changed or made anything yet. Choose the first one in the list above, and click something."
                     : IsArmour ? "Nothing to wear has that in its name. Try one short word, such as leather, combat or suit."
                     : "No weapon has that in its name. Try one short word: the game calls the 10mm pistol just 10mm, and laser guns just Laser.")
-                : _item == null ? "Click " + (IsArmour ? "an item" : "a weapon") + " in the list. Its name and numbers then show on the right, for you to change."
+                : _item == null ? "Click " + (IsArmour ? "an item" : "a weapon") + " in the list. Its name and numbers then show on the right, for you to change. Or press Make my own version to start there."
                 : lblProblem.Text != "" ? "Something in the boxes can't be used yet. The red words say what."
                 : btnSave.Enabled && !_item.IsOwn ? "Next: Save this change alters it for everybody in the game, enemies too. Make my own version leaves it alone, and adds a new one with these numbers."
                 : btnSave.Enabled ? "Next: press Save this change. It goes in your project, not in the game yet."
@@ -486,9 +456,9 @@ namespace ModTether.Forms
         private string WhyOff(Control control)
         {
             return _working ? "ModTether is still reading."
+                : control == btnMake ? (_items.Count == 0 ? "there's nothing to make one from." : "something in the boxes can't be used yet.")
                 : _item == null ? "nothing is selected. Click one in the list first."
                 : control == txtExtra ? "this weapon doesn't have a second sort of damage."
-                : control == btnMake ? "something in the boxes can't be used yet."
                 : control == btnSave ? (lblProblem.Text != "" ? "something in the boxes can't be used yet." : "you haven't changed anything since the last time.")
                 : control == btnUndo ? "you haven't changed this one." : null;
         }

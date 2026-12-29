@@ -5,11 +5,13 @@ using System.Linq;
 using ModTether.Core;
 using ModTether.Core.EasyEdits;
 using ModTether.Core.LoadOrder;
+using ModTether.Core.Looks;
 using ModTether.Core.Workshop;
 
 namespace ModTether.Forms
 {
-    // The only part of the main window that touches Easy edits: telling it which plugins the game loads, and in what order.
+    // The only part of the main window that touches Easy edits and Looks: telling them which plugins the game loads, and in what order, and
+    // getting the game's files for them.
     public partial class MainForm
     {
         IEasyEdits IWorkshopHost.EasyEdits(ModProject project)
@@ -30,11 +32,31 @@ namespace ModTether.Forms
             }
         }
 
+        ILooks IWorkshopHost.Looks(ModProject project)
+        {
+            return LooksFactory.Create(new LookSource(Path.Combine(_engine.GameFolder, "Data"), PluginsForEditing()), Path.Combine(project.GetModFolder(), "Data"));
+        }
+
         /// <summary>In the order that the game loads them. Projects that are being tested don't count, as they may not be there tomorrow.</summary>
         private List<string> PluginsForEditing()
         {
             var tests = new HashSet<string>(_engine.Mods.Where(m => m.Project != null && m.IsInstalled()).SelectMany(m => m.Files).Select(f => Path.GetFileName(f.Path)), StringComparer.OrdinalIgnoreCase);
             return PluginReader.OfficialIn(_engine.GameFolder).Concat(CreateLoadOrder().Load().Where(p => p.IsOn && p.IsThere).Select(p => p.Name)).Where(p => !tests.Contains(p)).ToList();
+        }
+
+        private class LookSource : ILookSource
+        {
+            private readonly GameFileReader _files;
+
+            public LookSource(string folder, List<string> plugins)
+            {
+                _files = new GameFileReader(folder, plugins);
+            }
+
+            public byte[] Read(string name)
+            {
+                return _files.Read(name);
+            }
         }
 
         private class GameSource : IGameSource

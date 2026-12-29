@@ -8,7 +8,7 @@ namespace ModTether.Core.EasyEdits
     /// <summary>Where everything is in a piece of armour or clothing. The places are from the source code of FO4Edit.</summary>
     internal class ArmorRecord : ItemRecord
     {
-        private const string PowerArmourKind = "Power armour";
+        public const string TypeName = "ARMO", PowerArmourKind = "Power armour";
         private const int ValueAt = 0, WeightAt = 4, DataSize = 12; // In DATA. After those comes how much power armour can take.
         private const int RatingAt = 0, RatingSize = 2; // In FNAM.
 
@@ -20,7 +20,7 @@ namespace ModTether.Core.EasyEdits
 
         public override string Type
         {
-            get { return "ARMO"; }
+            get { return TypeName; }
         }
 
         public override ItemType ItemType

@@ -188,7 +188,7 @@ namespace ModTether.Forms
             IEasyEdits edits = _host.EasyEdits(project);
             if (edits == null)
                 return;
-            using (var form = new EasyEditsForm(edits, project.Details.Name, _theme))
+            using (var form = new EasyEditsForm(edits, _host.Looks(project), project.Details.Name, _theme))
                 form.ShowDialog(this);
             await ShowProjectsAsync();
         }
