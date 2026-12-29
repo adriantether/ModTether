@@ -36,6 +36,7 @@ namespace ModTether.Forms
             this.pnlTop = new System.Windows.Forms.FlowLayoutPanel();
             this.lblFind = new System.Windows.Forms.Label();
             this.txtFind = new System.Windows.Forms.TextBox();
+            this.cboType = new System.Windows.Forms.ComboBox();
             this.cboShow = new System.Windows.Forms.ComboBox();
             this.btnGuide = new System.Windows.Forms.Button();
             this.listItems = new System.Windows.Forms.ListView();
@@ -63,6 +64,9 @@ namespace ModTether.Forms
             this.lblWeight = new System.Windows.Forms.Label();
             this.txtWeight = new System.Windows.Forms.TextBox();
             this.lblWeightWas = new System.Windows.Forms.Label();
+            this.lblRadiation = new System.Windows.Forms.Label();
+            this.txtRadiation = new System.Windows.Forms.TextBox();
+            this.lblRadiationWas = new System.Windows.Forms.Label();
             this.lblProblem = new System.Windows.Forms.Label();
             this.btnSave = new System.Windows.Forms.Button();
             this.btnUndo = new System.Windows.Forms.Button();
@@ -82,7 +86,7 @@ namespace ModTether.Forms
             // 
             this.pnlHeader.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlHeader.Location = new System.Drawing.Point(0, 0);
-            this.pnlHeader.Size = new System.Drawing.Size(1070, 66);
+            this.pnlHeader.Size = new System.Drawing.Size(1160, 66);
             this.pnlHeader.TabIndex = 0;
             this.pnlHeader.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlHeader_Paint);
             this.pnlHeader.Resize += new System.EventHandler(this.pnlHeader_Resize);
@@ -94,7 +98,7 @@ namespace ModTether.Forms
             // 
             this.lblTitle.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right));
             this.lblTitle.Location = new System.Drawing.Point(12, 8);
-            this.lblTitle.Size = new System.Drawing.Size(1046, 28);
+            this.lblTitle.Size = new System.Drawing.Size(1136, 28);
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "Easy edits";
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 14.25F, System.Drawing.FontStyle.Bold);
@@ -104,7 +108,7 @@ namespace ModTether.Forms
             // 
             this.lblAbout.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right));
             this.lblAbout.Location = new System.Drawing.Point(14, 38);
-            this.lblAbout.Size = new System.Drawing.Size(1044, 22);
+            this.lblAbout.Size = new System.Drawing.Size(1134, 22);
             this.lblAbout.TabIndex = 1;
             this.lblAbout.Text = "";
             this.lblAbout.AutoEllipsis = true;
@@ -118,11 +122,25 @@ namespace ModTether.Forms
             this.pnlTop.TabIndex = 1;
             this.pnlTop.Padding = new System.Windows.Forms.Padding(8, 9, 8, 4);
             this.pnlTop.AutoSize = true;
+            this.pnlTop.Controls.Add(this.cboType);
             this.pnlTop.Controls.Add(this.lblFind);
             this.pnlTop.Controls.Add(this.txtFind);
             this.pnlTop.Controls.Add(this.cboShow);
             this.pnlTop.Controls.Add(this.btnGuide);
             this.pnlTop.Name = "pnlTop";
+            // 
+            // cboType
+            // 
+            this.cboType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboType.Items.AddRange(new object[] {
+            "Weapons",
+            "Armour and clothing"});
+            this.cboType.Margin = new System.Windows.Forms.Padding(4, 4, 14, 4);
+            this.cboType.Size = new System.Drawing.Size(170, 23);
+            this.cboType.TabIndex = 0;
+            this.cboType.SelectedIndexChanged += new System.EventHandler(this.cboType_SelectedIndexChanged);
+            this.toolTip.SetToolTip(this.cboType, "Chooses what to change: weapons, or armour and clothing. What you did to the other ones stays.");
+            this.cboType.Name = "cboType";
             // 
             // lblFind
             // 
@@ -138,7 +156,7 @@ namespace ModTether.Forms
             this.txtFind.Size = new System.Drawing.Size(200, 23);
             this.txtFind.TabIndex = 1;
             this.txtFind.TextChanged += new System.EventHandler(this.filter_Changed);
-            this.toolTip.SetToolTip(this.txtFind, "Type part of a weapon's name, such as 10mm or laser.");
+            this.toolTip.SetToolTip(this.txtFind, "Type part of a name, such as 10mm or leather.");
             this.txtFind.Name = "txtFind";
             // 
             // cboShow
@@ -148,7 +166,7 @@ namespace ModTether.Forms
             this.cboShow.TabIndex = 2;
             this.cboShow.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboShow.SelectedIndexChanged += new System.EventHandler(this.filter_Changed);
-            this.toolTip.SetToolTip(this.cboShow, "Chooses which weapons are listed. Everything has ones too that players don't normally get, such as those left from testing the game.");
+            this.toolTip.SetToolTip(this.cboShow, "Chooses which ones are listed. Everything has some too that players don't normally get, such as those left from testing the game.");
             this.cboShow.Name = "cboShow";
             // 
             // btnGuide
@@ -159,7 +177,7 @@ namespace ModTether.Forms
             this.btnGuide.Text = "How it works...";
             this.btnGuide.UseVisualStyleBackColor = true;
             this.btnGuide.Click += new System.EventHandler(this.btnGuide_Click);
-            this.toolTip.SetToolTip(this.btnGuide, "Explains changing a weapon in plain words: what each number does, and why the game may show something else.");
+            this.toolTip.SetToolTip(this.btnGuide, "Explains this in plain words: what each number does, and why the game may show something else.");
             this.btnGuide.Name = "btnGuide";
             // 
             // listItems
@@ -240,6 +258,9 @@ namespace ModTether.Forms
             this.pnlEdit.Controls.Add(this.lblWeight);
             this.pnlEdit.Controls.Add(this.txtWeight);
             this.pnlEdit.Controls.Add(this.lblWeightWas);
+            this.pnlEdit.Controls.Add(this.lblRadiation);
+            this.pnlEdit.Controls.Add(this.txtRadiation);
+            this.pnlEdit.Controls.Add(this.lblRadiationWas);
             this.pnlEdit.Controls.Add(this.lblProblem);
             this.pnlEdit.Controls.Add(this.btnSave);
             this.pnlEdit.Controls.Add(this.btnUndo);
@@ -272,7 +293,7 @@ namespace ModTether.Forms
             // lblName
             // 
             this.lblName.Location = new System.Drawing.Point(12, 67);
-            this.lblName.Size = new System.Drawing.Size(112, 20);
+            this.lblName.Size = new System.Drawing.Size(86, 20);
             this.lblName.TabIndex = 0;
             this.lblName.Text = "Name";
             this.lblName.UseMnemonic = false;
@@ -282,17 +303,17 @@ namespace ModTether.Forms
             // 
             // txtName
             // 
-            this.txtName.Location = new System.Drawing.Point(126, 64);
-            this.txtName.Size = new System.Drawing.Size(222, 23);
+            this.txtName.Location = new System.Drawing.Point(100, 64);
+            this.txtName.Size = new System.Drawing.Size(248, 23);
             this.txtName.TabIndex = 74;
             this.txtName.TextChanged += new System.EventHandler(this.value_Changed);
-            this.toolTip.SetToolTip(this.txtName, "What the weapon is called. The game may add words to it, such as Automatic or Pistol, for the parts that are on it.");
+            this.toolTip.SetToolTip(this.txtName, "What it's called. The game may add words to it for the parts that are on it, such as Automatic for a gun.");
             this.txtName.Name = "txtName";
             // 
             // lblNameWas
             // 
-            this.lblNameWas.Location = new System.Drawing.Point(126, 89);
-            this.lblNameWas.Size = new System.Drawing.Size(222, 20);
+            this.lblNameWas.Location = new System.Drawing.Point(100, 88);
+            this.lblNameWas.Size = new System.Drawing.Size(248, 20);
             this.lblNameWas.TabIndex = 0;
             this.lblNameWas.Text = "";
             this.lblNameWas.UseMnemonic = false;
@@ -302,8 +323,8 @@ namespace ModTether.Forms
             // 
             // lblDamage
             // 
-            this.lblDamage.Location = new System.Drawing.Point(12, 119);
-            this.lblDamage.Size = new System.Drawing.Size(112, 20);
+            this.lblDamage.Location = new System.Drawing.Point(12, 115);
+            this.lblDamage.Size = new System.Drawing.Size(136, 20);
             this.lblDamage.TabIndex = 0;
             this.lblDamage.Text = "Damage";
             this.lblDamage.UseMnemonic = false;
@@ -313,8 +334,8 @@ namespace ModTether.Forms
             // 
             // txtDamage
             // 
-            this.txtDamage.Location = new System.Drawing.Point(126, 116);
-            this.txtDamage.Size = new System.Drawing.Size(90, 23);
+            this.txtDamage.Location = new System.Drawing.Point(150, 112);
+            this.txtDamage.Size = new System.Drawing.Size(78, 23);
             this.txtDamage.TabIndex = 126;
             this.txtDamage.TextChanged += new System.EventHandler(this.value_Changed);
             this.toolTip.SetToolTip(this.txtDamage, "How much each hit does before perks and attachments. A higher number does more damage. Most pistols are about 20 and the Gauss Rifle is 110.");
@@ -322,8 +343,8 @@ namespace ModTether.Forms
             // 
             // lblDamageWas
             // 
-            this.lblDamageWas.Location = new System.Drawing.Point(224, 119);
-            this.lblDamageWas.Size = new System.Drawing.Size(124, 20);
+            this.lblDamageWas.Location = new System.Drawing.Point(234, 115);
+            this.lblDamageWas.Size = new System.Drawing.Size(114, 20);
             this.lblDamageWas.TabIndex = 0;
             this.lblDamageWas.Text = "";
             this.lblDamageWas.UseMnemonic = false;
@@ -333,8 +354,8 @@ namespace ModTether.Forms
             // 
             // lblExtra
             // 
-            this.lblExtra.Location = new System.Drawing.Point(12, 153);
-            this.lblExtra.Size = new System.Drawing.Size(112, 20);
+            this.lblExtra.Location = new System.Drawing.Point(12, 145);
+            this.lblExtra.Size = new System.Drawing.Size(136, 20);
             this.lblExtra.TabIndex = 0;
             this.lblExtra.Text = "Energy damage";
             this.lblExtra.UseMnemonic = false;
@@ -344,8 +365,8 @@ namespace ModTether.Forms
             // 
             // txtExtra
             // 
-            this.txtExtra.Location = new System.Drawing.Point(126, 150);
-            this.txtExtra.Size = new System.Drawing.Size(90, 23);
+            this.txtExtra.Location = new System.Drawing.Point(150, 142);
+            this.txtExtra.Size = new System.Drawing.Size(78, 23);
             this.txtExtra.TabIndex = 160;
             this.txtExtra.TextChanged += new System.EventHandler(this.value_Changed);
             this.toolTip.SetToolTip(this.txtExtra, "A second sort of damage, on top of the first. Laser weapons only have this one. Enemies resist each sort separately.");
@@ -353,8 +374,8 @@ namespace ModTether.Forms
             // 
             // lblExtraWas
             // 
-            this.lblExtraWas.Location = new System.Drawing.Point(224, 153);
-            this.lblExtraWas.Size = new System.Drawing.Size(124, 20);
+            this.lblExtraWas.Location = new System.Drawing.Point(234, 145);
+            this.lblExtraWas.Size = new System.Drawing.Size(114, 20);
             this.lblExtraWas.TabIndex = 0;
             this.lblExtraWas.Text = "";
             this.lblExtraWas.UseMnemonic = false;
@@ -364,8 +385,8 @@ namespace ModTether.Forms
             // 
             // lblValue
             // 
-            this.lblValue.Location = new System.Drawing.Point(12, 187);
-            this.lblValue.Size = new System.Drawing.Size(112, 20);
+            this.lblValue.Location = new System.Drawing.Point(12, 175);
+            this.lblValue.Size = new System.Drawing.Size(136, 20);
             this.lblValue.TabIndex = 0;
             this.lblValue.Text = "Value";
             this.lblValue.UseMnemonic = false;
@@ -375,17 +396,17 @@ namespace ModTether.Forms
             // 
             // txtValue
             // 
-            this.txtValue.Location = new System.Drawing.Point(126, 184);
-            this.txtValue.Size = new System.Drawing.Size(90, 23);
+            this.txtValue.Location = new System.Drawing.Point(150, 172);
+            this.txtValue.Size = new System.Drawing.Size(78, 23);
             this.txtValue.TabIndex = 194;
             this.txtValue.TextChanged += new System.EventHandler(this.value_Changed);
-            this.toolTip.SetToolTip(this.txtValue, "What it's worth in caps. The parts on a gun add a bit more, as a percentage, and traders and your Charisma change the price.");
+            this.toolTip.SetToolTip(this.txtValue, "What it's worth in caps. The parts on it add a bit more, and traders and your Charisma change the price.");
             this.txtValue.Name = "txtValue";
             // 
             // lblValueWas
             // 
-            this.lblValueWas.Location = new System.Drawing.Point(224, 187);
-            this.lblValueWas.Size = new System.Drawing.Size(124, 20);
+            this.lblValueWas.Location = new System.Drawing.Point(234, 175);
+            this.lblValueWas.Size = new System.Drawing.Size(114, 20);
             this.lblValueWas.TabIndex = 0;
             this.lblValueWas.Text = "";
             this.lblValueWas.UseMnemonic = false;
@@ -395,8 +416,8 @@ namespace ModTether.Forms
             // 
             // lblWeight
             // 
-            this.lblWeight.Location = new System.Drawing.Point(12, 221);
-            this.lblWeight.Size = new System.Drawing.Size(112, 20);
+            this.lblWeight.Location = new System.Drawing.Point(12, 205);
+            this.lblWeight.Size = new System.Drawing.Size(136, 20);
             this.lblWeight.TabIndex = 0;
             this.lblWeight.Text = "Weight";
             this.lblWeight.UseMnemonic = false;
@@ -406,17 +427,17 @@ namespace ModTether.Forms
             // 
             // txtWeight
             // 
-            this.txtWeight.Location = new System.Drawing.Point(126, 218);
-            this.txtWeight.Size = new System.Drawing.Size(90, 23);
+            this.txtWeight.Location = new System.Drawing.Point(150, 202);
+            this.txtWeight.Size = new System.Drawing.Size(78, 23);
             this.txtWeight.TabIndex = 228;
             this.txtWeight.TextChanged += new System.EventHandler(this.value_Changed);
-            this.toolTip.SetToolTip(this.txtWeight, "How much of your carry weight it takes up. The parts on a gun add a bit more, as a percentage. Part numbers such as 3.5 are fine.");
+            this.toolTip.SetToolTip(this.txtWeight, "How much of your carry weight it takes up. The parts on it add a bit more. Part numbers such as 3.5 are fine.");
             this.txtWeight.Name = "txtWeight";
             // 
             // lblWeightWas
             // 
-            this.lblWeightWas.Location = new System.Drawing.Point(224, 221);
-            this.lblWeightWas.Size = new System.Drawing.Size(124, 20);
+            this.lblWeightWas.Location = new System.Drawing.Point(234, 205);
+            this.lblWeightWas.Size = new System.Drawing.Size(114, 20);
             this.lblWeightWas.TabIndex = 0;
             this.lblWeightWas.Text = "";
             this.lblWeightWas.UseMnemonic = false;
@@ -424,10 +445,41 @@ namespace ModTether.Forms
             this.lblWeightWas.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left));
             this.lblWeightWas.Name = "lblWeightWas";
             // 
+            // lblRadiation
+            // 
+            this.lblRadiation.Location = new System.Drawing.Point(12, 235);
+            this.lblRadiation.Size = new System.Drawing.Size(136, 20);
+            this.lblRadiation.TabIndex = 0;
+            this.lblRadiation.Text = "Radiation protection";
+            this.lblRadiation.UseMnemonic = false;
+            this.lblRadiation.AutoEllipsis = true;
+            this.lblRadiation.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left));
+            this.lblRadiation.Name = "lblRadiation";
+            // 
+            // txtRadiation
+            // 
+            this.txtRadiation.Location = new System.Drawing.Point(150, 232);
+            this.txtRadiation.Size = new System.Drawing.Size(78, 23);
+            this.txtRadiation.TabIndex = 170;
+            this.txtRadiation.TextChanged += new System.EventHandler(this.value_Changed);
+            this.toolTip.SetToolTip(this.txtRadiation, "How well it keeps out radiation. Vault suits have 10, and most power armour has 150 to 300 a piece.");
+            this.txtRadiation.Name = "txtRadiation";
+            // 
+            // lblRadiationWas
+            // 
+            this.lblRadiationWas.Location = new System.Drawing.Point(234, 235);
+            this.lblRadiationWas.Size = new System.Drawing.Size(114, 20);
+            this.lblRadiationWas.TabIndex = 0;
+            this.lblRadiationWas.Text = "";
+            this.lblRadiationWas.UseMnemonic = false;
+            this.lblRadiationWas.AutoEllipsis = true;
+            this.lblRadiationWas.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left));
+            this.lblRadiationWas.Name = "lblRadiationWas";
+            // 
             // lblProblem
             // 
-            this.lblProblem.Location = new System.Drawing.Point(12, 248);
-            this.lblProblem.Size = new System.Drawing.Size(336, 36);
+            this.lblProblem.Location = new System.Drawing.Point(12, 260);
+            this.lblProblem.Size = new System.Drawing.Size(336, 34);
             this.lblProblem.TabIndex = 0;
             this.lblProblem.Text = "";
             this.lblProblem.UseMnemonic = false;
@@ -437,7 +489,7 @@ namespace ModTether.Forms
             // 
             // btnSave
             // 
-            this.btnSave.Location = new System.Drawing.Point(12, 288);
+            this.btnSave.Location = new System.Drawing.Point(12, 298);
             this.btnSave.Size = new System.Drawing.Size(160, 32);
             this.btnSave.TabIndex = 300;
             this.btnSave.Text = "Save this change";
@@ -448,7 +500,7 @@ namespace ModTether.Forms
             // 
             // btnUndo
             // 
-            this.btnUndo.Location = new System.Drawing.Point(180, 288);
+            this.btnUndo.Location = new System.Drawing.Point(180, 298);
             this.btnUndo.Size = new System.Drawing.Size(168, 32);
             this.btnUndo.TabIndex = 301;
             this.btnUndo.Text = "Put it back as it was";
@@ -459,19 +511,19 @@ namespace ModTether.Forms
             // 
             // btnMake
             // 
-            this.btnMake.Location = new System.Drawing.Point(12, 326);
+            this.btnMake.Location = new System.Drawing.Point(12, 336);
             this.btnMake.Size = new System.Drawing.Size(336, 32);
             this.btnMake.TabIndex = 302;
             this.btnMake.Text = "Make my own version...";
             this.btnMake.UseVisualStyleBackColor = true;
             this.btnMake.Click += new System.EventHandler(this.btnMake_Click);
-            this.toolTip.SetToolTip(this.btnMake, "Makes a new weapon that's a copy of this one, with the numbers above. This one stays as it is, so enemies don't get yours.");
+            this.toolTip.SetToolTip(this.btnMake, "Makes a new one that's a copy of this, with the numbers above. This one stays as it is, so enemies don't get yours.");
             this.btnMake.Name = "btnMake";
             // 
             // lblNote
             // 
-            this.lblNote.Location = new System.Drawing.Point(12, 366);
-            this.lblNote.Size = new System.Drawing.Size(336, 144);
+            this.lblNote.Location = new System.Drawing.Point(12, 376);
+            this.lblNote.Size = new System.Drawing.Size(336, 134);
             this.lblNote.TabIndex = 0;
             this.lblNote.Text = "";
             this.lblNote.UseMnemonic = false;
@@ -482,7 +534,7 @@ namespace ModTether.Forms
             // pnlBottom
             // 
             this.pnlBottom.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlBottom.Size = new System.Drawing.Size(1070, 46);
+            this.pnlBottom.Size = new System.Drawing.Size(1160, 46);
             this.pnlBottom.TabIndex = 4;
             this.pnlBottom.Controls.Add(this.lblStatus);
             this.pnlBottom.Controls.Add(this.btnClose);
@@ -492,7 +544,7 @@ namespace ModTether.Forms
             // 
             this.lblStatus.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right));
             this.lblStatus.Location = new System.Drawing.Point(12, 10);
-            this.lblStatus.Size = new System.Drawing.Size(934, 22);
+            this.lblStatus.Size = new System.Drawing.Size(1024, 22);
             this.lblStatus.TabIndex = 0;
             this.lblStatus.AutoEllipsis = true;
             this.lblStatus.UseMnemonic = false;
@@ -501,7 +553,7 @@ namespace ModTether.Forms
             // btnClose
             // 
             this.btnClose.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right));
-            this.btnClose.Location = new System.Drawing.Point(958, 4);
+            this.btnClose.Location = new System.Drawing.Point(1048, 4);
             this.btnClose.Size = new System.Drawing.Size(100, 32);
             this.btnClose.TabIndex = 1;
             this.btnClose.Text = "Close";
@@ -525,7 +577,7 @@ namespace ModTether.Forms
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.btnClose;
-            this.ClientSize = new System.Drawing.Size(1070, 734);
+            this.ClientSize = new System.Drawing.Size(1160, 734);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.MinimizeBox = false;
             this.MinimumSize = new System.Drawing.Size(760, 640);
@@ -560,6 +612,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.FlowLayoutPanel pnlTop;
         private System.Windows.Forms.Label lblFind;
         private System.Windows.Forms.TextBox txtFind;
+        private System.Windows.Forms.ComboBox cboType;
         private System.Windows.Forms.ComboBox cboShow;
         private System.Windows.Forms.Button btnGuide;
         private System.Windows.Forms.ListView listItems;
@@ -587,6 +640,9 @@ namespace ModTether.Forms
         private System.Windows.Forms.Label lblWeight;
         private System.Windows.Forms.TextBox txtWeight;
         private System.Windows.Forms.Label lblWeightWas;
+        private System.Windows.Forms.Label lblRadiation;
+        private System.Windows.Forms.TextBox txtRadiation;
+        private System.Windows.Forms.Label lblRadiationWas;
         private System.Windows.Forms.Label lblProblem;
         private System.Windows.Forms.Button btnSave;
         private System.Windows.Forms.Button btnUndo;

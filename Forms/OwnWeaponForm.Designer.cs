@@ -32,6 +32,7 @@ namespace ModTether.Forms
             this.toolTip = new System.Windows.Forms.ToolTip(this.components);
             this.pnlHeader = new System.Windows.Forms.Panel();
             this.lblTitle = new System.Windows.Forms.Label();
+            this.lblKind = new System.Windows.Forms.Label();
             this.lblAbout = new System.Windows.Forms.Label();
             this.lblName = new System.Windows.Forms.Label();
             this.txtName = new System.Windows.Forms.TextBox();
@@ -52,6 +53,7 @@ namespace ModTether.Forms
             this.pnlHeader.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlHeader_Paint);
             this.pnlHeader.Resize += new System.EventHandler(this.pnlHeader_Resize);
             this.pnlHeader.Controls.Add(this.lblTitle);
+            this.pnlHeader.Controls.Add(this.lblKind);
             this.pnlHeader.Controls.Add(this.lblAbout);
             this.pnlHeader.Name = "pnlHeader";
             // 
@@ -64,6 +66,15 @@ namespace ModTether.Forms
             this.lblTitle.Text = "Make your own version";
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 14.25F, System.Drawing.FontStyle.Bold);
             this.lblTitle.Name = "lblTitle";
+            // 
+            // lblKind
+            // 
+            this.lblKind.AutoSize = true;
+            this.lblKind.Location = new System.Drawing.Point(300, 14);
+            this.lblKind.TabIndex = 2;
+            this.lblKind.Text = "[GUN]";
+            this.lblKind.UseMnemonic = false;
+            this.lblKind.Name = "lblKind";
             // 
             // lblAbout
             // 
@@ -91,7 +102,7 @@ namespace ModTether.Forms
             this.txtName.Size = new System.Drawing.Size(448, 23);
             this.txtName.TabIndex = 1;
             this.txtName.TextChanged += new System.EventHandler(this.txtName_TextChanged);
-            this.toolTip.SetToolTip(this.txtName, "What your weapon is called. The game may add words to it, such as Automatic or Pistol, for the parts that are on it.");
+            this.toolTip.SetToolTip(this.txtName, "What yours is called. The game may add words to it for the parts that are on it, such as Automatic for a gun.");
             this.txtName.Name = "txtName";
             // 
             // lblProblem
@@ -122,7 +133,7 @@ namespace ModTether.Forms
             this.btnMake.Text = "Make it";
             this.btnMake.UseVisualStyleBackColor = true;
             this.btnMake.Click += new System.EventHandler(this.btnMake_Click);
-            this.toolTip.SetToolTip(this.btnMake, "Adds the new weapon to your project. You can change its numbers after that, as often as you like.");
+            this.toolTip.SetToolTip(this.btnMake, "Adds the new item to your project. You can change its numbers after that, as often as you like.");
             this.btnMake.Name = "btnMake";
             // 
             // btnCancel
@@ -182,6 +193,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.ToolTip toolTip;
         private System.Windows.Forms.Panel pnlHeader;
         private System.Windows.Forms.Label lblTitle;
+        private System.Windows.Forms.Label lblKind;
         private System.Windows.Forms.Label lblAbout;
         private System.Windows.Forms.Label lblName;
         private System.Windows.Forms.TextBox txtName;

@@ -8,30 +8,47 @@ namespace ModTether.Core.EasyEdits
         public EasyEditsException(string message, Exception inner = null) : base(message, inner) { }
     }
 
+    public enum ItemType
+    {
+        Weapon,
+        /// <summary>Armour and clothing.</summary>
+        Armour
+    }
+
     /// <summary>What the user can change about an item.</summary>
     public class ItemValues
     {
         public const int MostDamage = 65535, MostValue = 9999999, MostWeight = 9999, LongestName = 100;
 
         public string Name { get; set; }
-        /// <summary>From bullets and blows.</summary>
+        /// <summary>For a weapon, its damage from bullets and blows. For armour, how well it protects against those.</summary>
         public int Damage { get; set; }
-        /// <summary>Another sort of damage, such as energy. Null if the item has none.</summary>
+        /// <summary>For a weapon, another sort of damage, such as energy, or null if it has none. For armour, its protection against energy.</summary>
         public int? Extra { get; set; }
+        /// <summary>For armour, its protection against radiation. Null for a weapon.</summary>
+        public int? Radiation { get; set; }
         public int Value { get; set; }
         public float Weight { get; set; }
 
+        public ItemValues Copy(string name)
+        {
+            var copy = (ItemValues)MemberwiseClone();
+            copy.Name = name;
+            return copy;
+        }
+
         public bool IsSame(ItemValues other)
         {
-            return Name == other.Name && Damage == other.Damage && Extra == other.Extra && Value == other.Value && Weight == other.Weight;
+            return Name == other.Name && Damage == other.Damage && Extra == other.Extra && Radiation == other.Radiation && Value == other.Value && Weight == other.Weight;
         }
     }
 
     public class EasyItem
     {
+        public ItemType Type { get; set; }
         /// <summary>The name that modders know it by. Two items can look the same in the game, but never have the same one of these.</summary>
         public string InsideName { get; set; }
-        /// <summary>Such as Gun or Grenade.</summary>
+        /// <summary>Such as Gun, or Chest.</summary>
         public string Kind { get; set; }
         /// <summary>What sort of damage Extra is, such as Energy. Null if there's none.</summary>
         public string ExtraName { get; set; }

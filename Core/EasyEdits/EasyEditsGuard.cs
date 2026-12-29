@@ -23,9 +23,9 @@ namespace ModTether.Core.EasyEdits
             get { return Run(() => _edits.PluginName); }
         }
 
-        public string RecipeCost
+        public string RecipeCost(EasyItem item)
         {
-            get { return Run(() => _edits.RecipeCost); }
+            return Run(() => _edits.RecipeCost(item));
         }
 
         public EasyItem MakeOwn(EasyItem original, ItemValues values)

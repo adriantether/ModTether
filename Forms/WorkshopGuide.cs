@@ -7,6 +7,7 @@ namespace ModTether.Forms
     {
         public const string Words = "What the words mean";
         public const string Weapons = "Changing a weapon";
+        public const string Armour = "Changing armour and clothes";
         public const string Files = "Which file do I change?";
 
         public static readonly List<KeyValuePair<string, string>> Pages = new List<KeyValuePair<string, string>>
@@ -107,6 +108,35 @@ Yes. It changes every one of that weapon in the game, and enemies use it too, so
 
 # Does another mod change the same weapon?
 Easy edits starts from the version that your game uses now, so that mod's changes are kept. Your mod then needs that one to work, and the page tells you so."),
+
+            Page(Armour, @"
+# It works like weapons
+On the Workshop page, press Easy edits, and choose Armour and clothing at the top. Click something, type over the boxes, and press Save this change. Or press Make my own version, for a new one beside it. The page Changing a weapon explains the difference.
+
+# Three sorts of protection
+- Damage is for bullets and blows.
+- Energy is for lasers, plasma and fire.
+- Radiation keeps out rads.
+Something that has none of a sort can be given it, so you can make a dress that keeps out radiation.
+
+# It adds up
+The Pip-Boy adds together all that you're wearing. Armour comes in pieces: chest, arms, legs and head. To make a whole set better, change each piece.
+
+# What goes over what
+Under armour is for things such as vault suits, that you can wear pieces of armour over. An outfit covers those places itself, so you can't. A copy keeps what the original does.
+
+# Why does the game show another number?
+What you type is for the plain piece. Perks, legendary effects and parts, such as a better material or lining, go on top of that.
+
+# Power armour
+You can change each piece, and make your own. How much it can take before it breaks stays as it is for now.
+
+# How do I get my own in the game?
+Make it at a chemistry station, under Utility. It takes a bit of cloth, leather and adhesive, or steel for power armour.
+In the console it's the same as for a weapon, but with ARMO in place of WEAP, as in: help ""Battle Dress"" 4 ARMO.
+
+# Do enemies get it too?
+If you change a piece, yes, everybody who wears it does. If you make your own, only you have it."),
 
             Page("Saving a texture", @"
 # Keep the name and the folder

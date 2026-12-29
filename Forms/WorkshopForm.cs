@@ -273,7 +273,7 @@ namespace ModTether.Forms
             }
             ModProject project = Project;
             return project == null ? "Start here: press New project to make your first mod, or How it works for the steps."
-                : !_hasFiles ? "Next: this project is empty. Press Look inside to change how something looks, or Easy edits to change a weapon."
+                : !_hasFiles ? "Next: this project is empty. Press Look inside to change how something looks, or Easy edits to change a weapon or armour."
                 : _isInGame ? "Your mod is in the game now, so start Fallout 4 and have a look. Close the game before you press Update the test or Take out of the game."
                 : "Next: press Look inside or Easy edits to change some more, or Put in the game to try them. When you're happy with it, press Pack it up.";
         }

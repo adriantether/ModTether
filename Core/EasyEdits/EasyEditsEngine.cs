@@ -7,15 +7,17 @@ using System.Text.RegularExpressions;
 namespace ModTether.Core.EasyEdits
 {
     /// <summary>
-    /// Finds each weapon in the last plugin that changes it, as that's the one the game uses, and keeps the user's own version in a plugin
+    /// Finds each item in the last plugin that changes it, as that's the one the game uses, and keeps the user's own version in a plugin
     /// that goes after all of those. Nothing in the game's folder is ever written to.
     /// </summary>
     internal class EasyEditsEngine : IEasyEdits
     {
         private const string Mark = "Made with ModTether Easy edits"; // How to tell the plugin with the changes from the user's others.
-        private static readonly string[] Types = { WeaponRecord.Type, WeaponRecord.DamageTypes };
-        private static readonly string[] OwnTypes = { WeaponRecord.Type, RecipeRecord.Type };
-        // The names that new weapons get: the project, a number, and the name of what it was copied from.
+        private const string Game = "Fallout4.esm";
+        private static readonly ItemRecord[] Kinds = { new WeaponRecord(), new ArmorRecord() };
+        private static readonly string[] Types = Kinds.Select(k => k.Type).Concat(new[] { ItemRecord.DamageTypes }).ToArray();
+        private static readonly string[] OwnTypes = Kinds.Select(k => k.Type).Concat(new[] { RecipeRecord.Type }).ToArray();
+        // The names that new items get: the project, a number, and the name of what it was copied from.
         private static readonly Regex OwnName = new Regex("^[A-Za-z0-9]+_[0-9A-F]{3}_(.+)$");
 
         private readonly IGameSource _game;
@@ -24,7 +26,7 @@ namespace ModTether.Core.EasyEdits
         private readonly string _author;
         private Dictionary<string, Source> _sources = new Dictionary<string, Source>();
 
-        /// <summary>A weapon in the last plugin that changes it.</summary>
+        /// <summary>An item in the last plugin that changes it.</summary>
         private class Source
         {
             public string Plugin;
@@ -67,32 +69,45 @@ namespace ModTether.Core.EasyEdits
                 }
             }
             if (sources.Count == 0)
-                throw new EasyEditsException("No weapons were found in the game's Data folder.");
+                throw new EasyEditsException("No weapons or armour were found in the game's Data folder.");
             _sources = sources;
 
             var changed = new Dictionary<string, PluginRecord>();
             PluginFile mine = ReadOwn();
-            foreach (PluginRecord record in mine?.Records(WeaponRecord.Type) ?? new PluginRecord[0])
+            foreach (PluginRecord record in mine == null ? new PluginRecord[0] : ItemsIn(mine))
                 changed[KeyOf(mine, own, record.Id)] = record;
             List<EasyItem> items = sources.Select(s => Describe(s.Key, s.Value, changed, damages)).ToList();
             if (mine != null)
-                items.AddRange(mine.Records(WeaponRecord.Type).Where(r => mine.IsNew(r.Id) && WeaponRecord.CanEdit(r)).Select(r => DescribeOwn(mine, own, r, items, damages)).ToList());
+                items.AddRange(ItemsIn(mine).Where(r => mine.IsNew(r.Id) && KindOf(r).CanEdit(r)).Select(r => DescribeOwn(mine, own, r, items, damages)).ToList());
             return items.OrderBy(i => i.Now.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(i => i.InsideName, StringComparer.Ordinal).ToList();
+        }
+
+        private static ItemRecord KindOf(PluginRecord record)
+        {
+            return Kinds.First(k => k.Type == record.Type);
+        }
+
+        private static IEnumerable<PluginRecord> ItemsIn(PluginFile file)
+        {
+            return Kinds.SelectMany(k => file.Records(k.Type));
         }
 
         private void ReadPlugin(string plugin, Dictionary<string, Source> sources, Dictionary<string, string> damages)
         {
             PluginFile file = PluginFile.Read(Path.Combine(_game.DataFolder, plugin), Types, false);
-            foreach (PluginRecord record in file.Records(WeaponRecord.DamageTypes))
-                damages[KeyOf(file, plugin, record.Id)] = WeaponRecord.DescribeDamage(WeaponRecord.InsideName(record));
+            // What the main game has is looked up by number, and those only hold if it's the first master, as it is in every normal plugin.
+            if (ItemsIn(file).Any() && !(file.Masters.FirstOrDefault() ?? plugin).Equals(Game, StringComparison.OrdinalIgnoreCase))
+                throw new EasyEditsException("This plugin doesn't build on the main game.");
+            foreach (PluginRecord record in file.Records(ItemRecord.DamageTypes))
+                damages[KeyOf(file, plugin, record.Id)] = ItemRecord.DescribeDamage(ItemRecord.InsideName(record));
             var texts = new TextTable(_game, plugin);
             var found = new Dictionary<string, Source>(); // Kept apart until the whole plugin has been read.
-            foreach (PluginRecord record in file.Records(WeaponRecord.Type))
+            foreach (PluginRecord record in ItemsIn(file))
             {
                 string key = KeyOf(file, plugin, record.Id);
-                bool canEdit = WeaponRecord.CanEdit(record);
+                bool canEdit = KindOf(record).CanEdit(record);
                 if (canEdit && file.IsLocalized)
-                    WeaponRecord.PutTextsIn(record, texts);
+                    ItemRecord.PutTextsIn(record, texts);
                 found[key] = canEdit ? new Source { Plugin = plugin, File = file, Record = record } : null;
             }
             foreach (KeyValuePair<string, Source> item in found)
@@ -106,25 +121,27 @@ namespace ModTether.Core.EasyEdits
 
         private EasyItem Describe(string key, Source source, Dictionary<string, PluginRecord> changed, Dictionary<string, string> damages)
         {
-            uint? extra = WeaponRecord.ExtraType(source.Record);
-            string extraName = null;
+            ItemRecord type = KindOf(source.Record);
+            uint? extra = type.ExtraType(source.Record);
+            string extraName = type.ItemType == ItemType.Armour ? "Energy" : null;
             if (extra != null && !damages.TryGetValue(KeyOf(source.File, source.Plugin, extra.Value), out extraName))
                 extraName = "Other";
-            ItemValues before = WeaponRecord.Read(source.Record);
-            bool isChanged = changed.TryGetValue(key, out PluginRecord mine) && WeaponRecord.CanEdit(mine);
+            ItemValues before = type.Read(source.Record);
+            bool isChanged = changed.TryGetValue(key, out PluginRecord mine) && type.CanEdit(mine);
             return new EasyItem
             {
                 Key = key,
-                InsideName = WeaponRecord.InsideName(source.Record),
-                Kind = WeaponRecord.Kind(source.Record),
+                Type = type.ItemType,
+                InsideName = ItemRecord.InsideName(source.Record),
+                Kind = type.Kind(source.Record),
                 ExtraName = extraName,
                 Before = before,
-                Now = isChanged ? WeaponRecord.Read(mine) : before,
+                Now = isChanged ? type.Read(mine) : before,
                 IsChanged = isChanged,
                 From = source.Plugin,
                 FromName = PluginNames.Describe(source.Plugin),
-                IsUsual = WeaponRecord.IsUsual(source.Record),
-                Explodes = WeaponRecord.Explodes(source.Record)
+                IsUsual = type.IsUsual(source.Record),
+                Explodes = type.Explodes(source.Record)
             };
         }
 
@@ -204,7 +221,7 @@ namespace ModTether.Core.EasyEdits
             return string.IsNullOrWhiteSpace(values.Name) ? "Please type a name."
                 : values.Name.Length > ItemValues.LongestName ? "Please choose a shorter name."
                 : values.Name.Any(char.IsControl) || !PluginText.CanEncode(values.Name, _game.Language) ? "The game can't show one of the letters in that name. Please use ordinary ones."
-                : values.Damage < 0 || values.Damage > ItemValues.MostDamage || values.Extra < 0 || values.Extra > ItemValues.MostDamage ? "Damage goes from 0 to " + ItemValues.MostDamage.ToString("N0") + "."
+                : new[] { values.Damage, values.Extra ?? 0, values.Radiation ?? 0 }.Any(n => n < 0 || n > ItemValues.MostDamage) ? (values.Radiation == null ? "Damage goes" : "Protection goes") + " from 0 to " + ItemValues.MostDamage.ToString("N0") + "."
                 : values.Value < 0 || values.Value > ItemValues.MostValue ? "Value goes from 0 to " + ItemValues.MostValue.ToString("N0") + "."
                 : !(values.Weight >= 0 && values.Weight <= ItemValues.MostWeight) ? "Weight goes from 0 to " + ItemValues.MostWeight.ToString("N0") + "." : null;
         }
@@ -217,21 +234,21 @@ namespace ModTether.Core.EasyEdits
             string path = FindOwn();
             PluginFile mine = ReadOwn() ?? NewOwn();
             string own = Path.GetFileName(path) ?? "";
-            PluginRecord record = mine.Records(WeaponRecord.Type).FirstOrDefault(r => KeyOf(mine, own, r.Id) == item.Key);
+            PluginRecord record = ItemsIn(mine).FirstOrDefault(r => KeyOf(mine, own, r.Id) == item.Key);
             if (record == null)
             {
                 record = CopyFromGame(mine, item);
-                GroupOf(mine, WeaponRecord.Type).Records.Add(record);
+                GroupOf(mine, record.Type).Records.Add(record);
             }
-            WeaponRecord.Change(record, values, _game.Language);
+            KindOf(record).Change(record, values, _game.Language);
             Write(mine, path ?? NewPath(), item.Key, values);
             item.Now = values;
             item.IsChanged = true;
         }
 
-        public string RecipeCost
+        public string RecipeCost(EasyItem item)
         {
-            get { return RecipeRecord.Cost; }
+            return Kinds.First(k => k.ItemType == item.Type).CostOf(item.Kind).Words;
         }
 
         public EasyItem MakeOwn(EasyItem original, ItemValues values)
@@ -242,19 +259,19 @@ namespace ModTether.Core.EasyEdits
             string path = FindOwn();
             PluginFile mine = ReadOwn() ?? NewOwn();
             string own = Path.GetFileName(path) ?? "";
-            PluginRecord record = original.IsOwn ? Copy(mine.Records(WeaponRecord.Type).FirstOrDefault(r => KeyOf(mine, own, r.Id) == original.Key)) : CopyFromGame(mine, original);
-            int game = mine.Masters.FindIndex(m => m.Equals("Fallout4.esm", StringComparison.OrdinalIgnoreCase));
+            PluginRecord record = original.IsOwn ? Copy(ItemsIn(mine).FirstOrDefault(r => KeyOf(mine, own, r.Id) == original.Key)) : CopyFromGame(mine, original);
+            int game = mine.Masters.FindIndex(m => m.Equals(Game, StringComparison.OrdinalIgnoreCase));
             if (record == null || game < 0)
-                throw new EasyEditsException("That weapon can't be copied.");
+                throw new EasyEditsException("That one can't be copied.");
 
             record.Id = mine.TakeNewId();
             Match name = OwnName.Match(original.InsideName);
             string stem = new string(_name.Where(c => c < 128 && char.IsLetterOrDigit(c)).Take(30).ToArray());
             string inside = (stem == "" ? "ModTether" : stem) + "_" + (record.Id & 0xFFF).ToString("X3") + "_" + (original.IsOwn && name.Success ? name.Groups[1].Value : original.InsideName);
-            WeaponRecord.SetInsideName(record, inside);
-            WeaponRecord.Change(record, values, _game.Language);
-            GroupOf(mine, WeaponRecord.Type).Records.Add(record);
-            GroupOf(mine, RecipeRecord.Type).Records.Add(RecipeRecord.New(mine.TakeNewId(), game, record.Id, "co_" + inside));
+            ItemRecord.SetInsideName(record, inside);
+            KindOf(record).Change(record, values, _game.Language);
+            GroupOf(mine, record.Type).Records.Add(record);
+            GroupOf(mine, RecipeRecord.Type).Records.Add(RecipeRecord.New(mine.TakeNewId(), game, record.Id, "co_" + inside, KindOf(record).CostOf(original.Kind).Parts));
 
             path = path ?? NewPath();
             string key = KeyOf(mine, Path.GetFileName(path), record.Id);
@@ -262,6 +279,7 @@ namespace ModTether.Core.EasyEdits
             return new EasyItem
             {
                 Key = key,
+                Type = original.Type,
                 InsideName = inside,
                 Kind = original.Kind,
                 ExtraName = original.ExtraName,
@@ -285,11 +303,11 @@ namespace ModTether.Core.EasyEdits
             return group;
         }
 
-        /// <summary>A copy of a weapon as the game uses it now, that can go in the user's plugin.</summary>
+        /// <summary>A copy of an item as the game uses it now, that can go in the user's plugin.</summary>
         private PluginRecord CopyFromGame(PluginFile mine, EasyItem item)
         {
             if (!_sources.TryGetValue(item.Key, out Source source))
-                throw new EasyEditsException("That weapon isn't in the game any more.");
+                throw new EasyEditsException("That one isn't in the game any more.");
             // With the same masters in the same order, every number in the copy still means the same.
             AddMasters(mine, source.File.Masters.Concat(new[] { source.Plugin }).ToList());
             return Copy(source.Record);
@@ -311,14 +329,14 @@ namespace ModTether.Core.EasyEdits
             if (needed.Count <= mine.Masters.Count)
                 return;
             // Numbers of new things start with how many masters there are, so those move along. That's only safe for the ones made here.
-            List<PluginRecord> weapons = mine.Records(WeaponRecord.Type).Where(r => mine.IsNew(r.Id)).ToList();
+            List<PluginRecord> items = ItemsIn(mine).Where(r => mine.IsNew(r.Id)).ToList();
             List<PluginRecord> recipes = mine.Records(RecipeRecord.Type).Where(r => mine.IsNew(r.Id)).ToList();
-            if (mine.Groups.Any(g => g.Records == null) || !weapons.All(w => OwnName.IsMatch(WeaponRecord.InsideName(w))) || !recipes.All(r => weapons.Any(w => w.Id == RecipeRecord.Makes(r))))
-                throw new EasyEditsException("Something new was added to this plugin with another tool, so weapons from " + PluginNames.Describe(needed.Last()) + " can't be added to it here. Make another project for those.");
+            if (mine.Groups.Any(g => g.Records == null) || !items.All(i => OwnName.IsMatch(ItemRecord.InsideName(i))) || !recipes.All(r => items.Any(i => i.Id == RecipeRecord.Makes(r))))
+                throw new EasyEditsException("Something new was added to this plugin with another tool, so things from " + PluginNames.Describe(needed.Last()) + " can't be added to it here. Make another project for those.");
             uint first = (uint)needed.Count << 24;
             foreach (PluginRecord recipe in recipes)
                 RecipeRecord.SetMakes(recipe, first | (RecipeRecord.Makes(recipe) & 0xFFFFFF));
-            foreach (PluginRecord record in weapons.Concat(recipes))
+            foreach (PluginRecord record in items.Concat(recipes))
                 record.Id = first | (record.Id & 0xFFFFFF);
             mine.Masters = needed;
         }
@@ -355,8 +373,8 @@ namespace ModTether.Core.EasyEdits
             {
                 file.Write(unfinished);
                 PluginFile back = PluginFile.Read(unfinished, OwnTypes, true);
-                PluginRecord record = key == null ? null : back.Records(WeaponRecord.Type).FirstOrDefault(r => KeyOf(back, Path.GetFileName(path), r.Id) == key);
-                if (!back.Masters.SequenceEqual(file.Masters) || !back.Ids().SequenceEqual(file.Ids()) || (key != null && (record == null || !WeaponRecord.Read(record).IsSame(values))))
+                PluginRecord record = key == null ? null : ItemsIn(back).FirstOrDefault(r => KeyOf(back, Path.GetFileName(path), r.Id) == key);
+                if (!back.Masters.SequenceEqual(file.Masters) || !back.Ids().SequenceEqual(file.Ids()) || (key != null && (record == null || !KindOf(record).Read(record).IsSame(values))))
                     throw new EasyEditsException("The plugin didn't come out right, so your last change wasn't saved. What you had before is still there.");
                 File.Delete(path);
                 File.Move(unfinished, path);

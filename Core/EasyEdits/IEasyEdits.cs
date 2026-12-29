@@ -4,16 +4,16 @@ using System.Collections.Generic;
 namespace ModTether.Core.EasyEdits
 {
     /// <summary>
-    /// Changes simple things about the game's weapons, such as their name and damage, without needing to know how plugins work. The changes go in
+    /// Changes simple things about the game's weapons and armour, such as their name and damage, without needing to know how plugins work. The changes go in
     /// a small plugin of the user's own. The forms only know this interface and the plain data it hands out, and get it from EasyEditsFactory.
     /// Whatever goes wrong comes out as an EasyEditsException.
     /// </summary>
     public interface IEasyEdits
     {
-        /// <summary>Every weapon with a name, by name, as it is in the user's game now, with the changes that were made here.</summary>
+        /// <summary>Every weapon and piece of armour with a name, by name, as it is in the user's game now, with the changes that were made here.</summary>
         List<EasyItem> Load();
 
-        /// <summary>Plugins that Load could not read. Their changes to weapons are missing from the list.</summary>
+        /// <summary>Plugins that Load could not read. Their changes are missing from the list.</summary>
         List<string> Unread { get; }
 
         /// <summary>What is wrong with these values, or null.</summary>
@@ -25,8 +25,8 @@ namespace ModTether.Core.EasyEdits
         /// <summary>Makes a new item that is a copy of another, with a recipe for it at the chemistry station. The one it's copied from stays as it is.</summary>
         EasyItem MakeOwn(EasyItem original, ItemValues values);
 
-        /// <summary>What it takes to make one of the user's own at the chemistry station, in words.</summary>
-        string RecipeCost { get; }
+        /// <summary>What it takes to make a copy of this one at the chemistry station, in words.</summary>
+        string RecipeCost(EasyItem item);
 
         /// <summary>Takes this item's changes out again. One that the user made is deleted, with its recipe. The plugin goes too if there's nothing left in it.</summary>
         void Undo(EasyItem item);

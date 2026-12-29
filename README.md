@@ -245,7 +245,7 @@ Everything that reads saves is in `Core/SavedGames`, and uses nothing else from 
 
 ## Workshop: making mods
 
-**Workbench > Workshop (make mods)**, or Ctrl+K. It's in progress. So far it has projects, looking inside them, easy edits to weapons, testing them in the game, packing them up, and the tools.
+**Workbench > Workshop (make mods)**, or Ctrl+K. It's in progress. So far it has projects, looking inside them, easy edits to weapons and armour, testing them in the game, packing them up, and the tools.
 
 ### Help on every page
 
@@ -296,11 +296,12 @@ Double-click a project, or press **Look inside**.
 
 To take this part out of ModTether, delete `GameLibrary.cs` and `GameFilesForm`, its two methods in `IWorkshop`, `WorkshopGuard` and `WorkshopEngine`, its entries in `ModTether.csproj`, and `btnFromGame` in `ProjectFilesForm`.
 
-### Easy edits: changing weapons, and making your own
+### Easy edits: changing weapons and armour, and making your own
 
 - **Easy edits** changes a weapon's name, damage, value and weight in plain boxes. You don't need FO4Edit for it.
-- **Make my own version** adds a new weapon that is a copy of one in the game, with your own name and numbers. The original stays as it is, so enemies don't get yours. It takes the same ammo and parts, and looks the same.
-- To get your own weapon in the game, make it at a chemistry station, under Utility, or use the console. It's only there while the mod is: take the mod out, and it disappears from saved games.
+- For armour and clothing it changes the name, value and weight, and the protection against damage, energy and radiation. Something without energy or radiation protection can be given it. How much power armour can take before it breaks stays as it is.
+- **Make my own version** adds a new weapon or piece of armour that is a copy of one in the game, with your own name and numbers. The original stays as it is, so enemies don't get yours. It takes the same ammo and parts, and looks the same.
+- To get your own in the game, make it at a chemistry station, under Utility, or use the console. It's only there while the mod is: take the mod out, and it disappears from saved games.
 - The changes go in a small plugin in the project, with only the weapons you changed in it. The game's files and other people's mods are only read, never changed.
 - It starts from the version of a weapon that your game uses now, so what other mods did to it is kept. If that comes from a mod or an add-on, your mod needs that too, and the page says so.
 - Lasers, plasma and some others have a second sort of damage, such as energy, with a box of its own.
@@ -335,8 +336,9 @@ Everything is in `Core/EasyEdits`, and uses nothing else from the app. The rest 
 | To change | Edit |
 |---|---|
 | Which editor is used | `EasyEditsFactory.cs`: return your own `IEasyEdits` |
-| What can be changed about a weapon, and where that is in a plugin | `WeaponRecord.cs`. For another type of item, make another one like it |
-| What it costs to make your own weapon, and where | `RecipeRecord.cs` |
+| What can be changed about an item, and where that is in a plugin | `WeaponRecord.cs` and `ArmorRecord.cs`, with what they share in `ItemRecord.cs`. For another type of item, make another one like them |
+| Where you make your own | `RecipeRecord.cs`. What it costs is in the item's own class |
+| The drawings in the header of Make your own version | `BlueprintPictures.cs`, in `Forms` |
 | Finding the version that counts, and keeping the user's plugin | `EasyEditsEngine.cs` |
 | Reading and writing plugins | `PluginFile.cs`. The layout is from the source code of FO4Edit |
 | The names of items, which the game keeps in files of their own | `TextTable.cs` and `PluginText.cs` |

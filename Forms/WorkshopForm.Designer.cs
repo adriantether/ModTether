@@ -262,7 +262,7 @@ namespace ModTether.Forms
             this.btnEasy.Text = "Easy edits...";
             this.btnEasy.UseVisualStyleBackColor = true;
             this.btnEasy.Click += new System.EventHandler(this.btnEasy_Click);
-            this.toolTip.SetToolTip(this.btnEasy, "Changes a weapon's name, damage, value or weight in plain boxes, or makes a new one of your own from it.");
+            this.toolTip.SetToolTip(this.btnEasy, "Changes weapons, armour and clothing in plain boxes, or makes new ones of your own from them.");
             this.btnEasy.Name = "btnEasy";
             // 
             // btnTest
