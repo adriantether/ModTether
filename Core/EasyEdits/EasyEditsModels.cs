@@ -44,6 +44,10 @@ namespace ModTether.Core.EasyEdits
         public string From { get; set; }
         /// <summary>That in words, such as Far Harbor.</summary>
         public string FromName { get; set; }
+        /// <summary>True for a new one that the user made. Before is then what it was copied from.</summary>
+        public bool IsOwn { get; set; }
+        /// <summary>For one that the user made, the name of what it was copied from. Null if that's not known.</summary>
+        public string CopyOf { get; set; }
         /// <summary>False for ones that players don't normally get, such as those left from testing the game.</summary>
         public bool IsUsual { get; set; }
         /// <summary>True for something that explodes. The explosion's damage is kept somewhere else, and isn't changed here.</summary>

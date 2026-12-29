@@ -66,6 +66,7 @@ namespace ModTether.Forms
             this.lblProblem = new System.Windows.Forms.Label();
             this.btnSave = new System.Windows.Forms.Button();
             this.btnUndo = new System.Windows.Forms.Button();
+            this.btnMake = new System.Windows.Forms.Button();
             this.lblNote = new System.Windows.Forms.Label();
             this.pnlBottom = new System.Windows.Forms.Panel();
             this.lblStatus = new System.Windows.Forms.Label();
@@ -220,7 +221,7 @@ namespace ModTether.Forms
             // pnlEdit
             // 
             this.pnlEdit.Dock = System.Windows.Forms.DockStyle.Right;
-            this.pnlEdit.Size = new System.Drawing.Size(360, 440);
+            this.pnlEdit.Size = new System.Drawing.Size(360, 514);
             this.pnlEdit.TabIndex = 3;
             this.pnlEdit.Controls.Add(this.lblItem);
             this.pnlEdit.Controls.Add(this.lblInside);
@@ -242,6 +243,7 @@ namespace ModTether.Forms
             this.pnlEdit.Controls.Add(this.lblProblem);
             this.pnlEdit.Controls.Add(this.btnSave);
             this.pnlEdit.Controls.Add(this.btnUndo);
+            this.pnlEdit.Controls.Add(this.btnMake);
             this.pnlEdit.Controls.Add(this.lblNote);
             this.pnlEdit.Name = "pnlEdit";
             // 
@@ -455,10 +457,21 @@ namespace ModTether.Forms
             this.toolTip.SetToolTip(this.btnUndo, "Takes your changes to this weapon out of the project. Your changes to other weapons stay.");
             this.btnUndo.Name = "btnUndo";
             // 
+            // btnMake
+            // 
+            this.btnMake.Location = new System.Drawing.Point(12, 326);
+            this.btnMake.Size = new System.Drawing.Size(336, 32);
+            this.btnMake.TabIndex = 302;
+            this.btnMake.Text = "Make my own version...";
+            this.btnMake.UseVisualStyleBackColor = true;
+            this.btnMake.Click += new System.EventHandler(this.btnMake_Click);
+            this.toolTip.SetToolTip(this.btnMake, "Makes a new weapon that's a copy of this one, with the numbers above. This one stays as it is, so enemies don't get yours.");
+            this.btnMake.Name = "btnMake";
+            // 
             // lblNote
             // 
-            this.lblNote.Location = new System.Drawing.Point(12, 330);
-            this.lblNote.Size = new System.Drawing.Size(336, 106);
+            this.lblNote.Location = new System.Drawing.Point(12, 366);
+            this.lblNote.Size = new System.Drawing.Size(336, 144);
             this.lblNote.TabIndex = 0;
             this.lblNote.Text = "";
             this.lblNote.UseMnemonic = false;
@@ -512,10 +525,10 @@ namespace ModTether.Forms
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.btnClose;
-            this.ClientSize = new System.Drawing.Size(1070, 660);
+            this.ClientSize = new System.Drawing.Size(1070, 734);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.MinimizeBox = false;
-            this.MinimumSize = new System.Drawing.Size(760, 600);
+            this.MinimumSize = new System.Drawing.Size(760, 640);
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Workshop";
@@ -577,6 +590,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.Label lblProblem;
         private System.Windows.Forms.Button btnSave;
         private System.Windows.Forms.Button btnUndo;
+        private System.Windows.Forms.Button btnMake;
         private System.Windows.Forms.Label lblNote;
         private System.Windows.Forms.Panel pnlBottom;
         private System.Windows.Forms.Label lblStatus;

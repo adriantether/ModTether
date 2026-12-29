@@ -73,7 +73,7 @@ namespace ModTether.Forms
             _filling = true;
             cboShow.Items.Clear();
             cboShow.Items.Add("Weapons you can use (" + _items.Count(i => i.IsUsual || i.IsChanged) + ")");
-            cboShow.Items.Add("Changed in this project (" + _items.Count(i => i.IsChanged) + ")");
+            cboShow.Items.Add("Changed or made in this project (" + _items.Count(i => i.IsChanged) + ")");
             cboShow.Items.Add("Everything (" + _items.Count + ")");
             cboShow.SelectedIndex = chosen;
             _filling = false;
@@ -162,13 +162,16 @@ namespace ModTether.Forms
             _item = item;
             _filling = true;
             lblItem.Text = item == null ? "Click a weapon to change it" : item.Now.Name;
-            lblInside.Text = item == null ? "" : item.FromName + ", where it's called " + item.InsideName;
+            lblInside.Text = item == null ? "" : item.IsOwn ? (item.CopyOf == null ? "Made by you" : "Made by you, from " + item.CopyOf) : item.FromName + ", where it's called " + item.InsideName;
             txtName.Text = item?.Now.Name ?? "";
             txtDamage.Text = item?.Now.Damage.ToString() ?? "";
             txtExtra.Text = item?.Now.Extra?.ToString() ?? "";
             txtValue.Text = item?.Now.Value.ToString() ?? "";
             txtWeight.Text = item == null ? "" : Write(item.Now.Weight);
             lblExtra.Text = (item?.ExtraName ?? "Energy") + " damage";
+            btnUndo.Text = item != null && item.IsOwn ? "Delete my version" : "Put it back as it was";
+            toolTip.SetToolTip(btnUndo, item != null && item.IsOwn ? "Takes this weapon and its recipe out of the project. The one it was copied from stays."
+                : "Takes your changes to this weapon out of the project. Your changes to other weapons stay.");
             _filling = false;
             ShowState();
         }
@@ -185,9 +188,10 @@ namespace ModTether.Forms
             lblProblem.Text = problem ?? "";
             btnSave.Enabled = isDifferent && problem == null;
             btnUndo.Enabled = canType && (_item.IsChanged || isDifferent);
+            btnMake.Enabled = canType && problem == null;
 
             ItemValues before = _item?.Before;
-            lblNameWas.Text = before == null || txtName.Text.Trim() == before.Name ? "" : "was " + before.Name;
+            lblNameWas.Text = before == null || _item.IsOwn || txtName.Text.Trim() == before.Name ? "" : "was " + before.Name;
             ShowWas(lblDamageWas, txtDamage, before?.Damage.ToString());
             ShowWas(lblExtraWas, txtExtra, _item == null ? null : _item.ExtraName == null ? "" : before.Extra?.ToString());
             ShowWas(lblValueWas, txtValue, before?.Value.ToString());
@@ -197,23 +201,34 @@ namespace ModTether.Forms
             lblNote.Text = _item == null ? "" : NoteFor(_item);
             if (!_working)
             {
-                int changed = _items.Count(i => i.IsChanged);
-                lblStatus.Text = changed == 0 ? listItems.Items.Count + (listItems.Items.Count == 1 ? " weapon" : " weapons") : (changed == 1 ? "1 weapon" : changed + " weapons") + " changed, in " + _edits.PluginName;
+                int changed = _items.Count(i => i.IsChanged && !i.IsOwn), made = _items.Count(i => i.IsOwn);
+                lblStatus.Text = changed + made == 0 ? Count(listItems.Items.Count)
+                    : (changed == 0 ? "" : Count(changed) + " changed") + (changed > 0 && made > 0 ? " and " : "") + (made == 0 ? "" : Count(made) + " made") + ", in " + _edits.PluginName;
             }
             _help.Show();
         }
 
-        private static void ShowWas(Label label, TextBox box, string before)
+        private static string Count(int weapons)
         {
-            label.Text = before == null || before == box.Text.Trim() ? "" : "was " + before;
+            return weapons == 1 ? "1 weapon" : weapons.ToString("N0") + " weapons";
+        }
+
+        private void ShowWas(Label label, TextBox box, string before)
+        {
+            label.Text = before == null || before == box.Text.Trim() ? "" : (_item.IsOwn ? "original has " : "was ") + before;
         }
 
         private string NoteFor(EasyItem item)
         {
             var notes = new List<string>();
+            if (item.IsOwn)
+            {
+                notes.Add("To get it in the game, make it at a chemistry station, under Utility. It takes " + _edits.RecipeCost + ".");
+                notes.Add("Or in the console, type  help \"" + item.Now.Name + "\" 4 WEAP  to see its code. Then type  player.additem CODE 1  with that in place of CODE.");
+            }
             if (item.Explodes)
                 notes.Add("Most of this one's damage is from the explosion, and that can't be changed here yet. The number above is only for being hit by it.");
-            if (!item.From.StartsWith("Fallout4", StringComparison.OrdinalIgnoreCase))
+            if (!item.IsOwn && !item.From.StartsWith("Fallout4", StringComparison.OrdinalIgnoreCase))
                 notes.Add("This one is from " + item.FromName + ". Anybody who uses your mod needs that too.");
             if (_edits.Unread.Count > 0)
                 notes.Add("These plugins could not be read, so what they change isn't here: " + string.Join(", ", _edits.Unread) + ".");
@@ -269,14 +284,60 @@ namespace ModTether.Forms
             if (values == null || !Attempt("That change could not be saved.", () => _edits.Save(_item, values)))
                 return false;
             // With everything as it was, there's nothing to keep.
-            if (values.IsSame(_item.Before))
+            if (!_item.IsOwn && values.IsSame(_item.Before))
                 Attempt("The weapon could not be put back.", () => _edits.Undo(_item));
             ShowChange();
             return true;
         }
 
+        private void btnMake_Click(object sender, EventArgs e)
+        {
+            ItemValues values = ReadBoxes(out _);
+            if (values == null)
+                return;
+            using (var form = new OwnWeaponForm(_edits, _item, values, _theme))
+            {
+                if (form.ShowDialog(this) != DialogResult.OK)
+                    return;
+                values = form.GetValues();
+            }
+            EasyItem made = null;
+            if (Attempt("Your weapon could not be made.", () => made = _edits.MakeOwn(_item, values)))
+                ShowOwn(made);
+        }
+
+        /// <summary>Puts a new weapon in the list, and in the boxes.</summary>
+        private void ShowOwn(EasyItem made)
+        {
+            _items.Add(made);
+            _items = _items.OrderBy(i => i.Now.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(i => i.InsideName, StringComparer.Ordinal).ToList();
+            _filling = true;
+            txtFind.Text = "";
+            _filling = false;
+            FillChoices();
+            ShowItem(made); // What was typed belongs to the new one now.
+            ShowItems();
+            listItems.SelectedItems.Cast<ListViewItem>().FirstOrDefault()?.EnsureVisible();
+        }
+
+        private void DeleteOwn()
+        {
+            if (!ThemedMessage.Confirm(this, "Delete " + _item.Now.Name + "?" + Lines + "It goes from your project, with its recipe. If you have one in a saved game, that disappears too, once the project in the game is updated.", Text, "Delete it", "Keep it")
+                || !Attempt("It could not be deleted.", () => _edits.Undo(_item)))
+                return;
+            _items.Remove(_item);
+            ShowItem(null);
+            FillChoices();
+            ShowItems();
+        }
+
         private void btnUndo_Click(object sender, EventArgs e)
         {
+            if (_item.IsOwn)
+            {
+                DeleteOwn();
+                return;
+            }
             if (!_item.IsChanged || Attempt("The weapon could not be put back.", () => _edits.Undo(_item)))
                 ShowChange();
         }
@@ -335,13 +396,15 @@ namespace ModTether.Forms
         {
             return _working ? "One moment..."
                 : _items.Count == 0 ? "There's nothing to change here, as the game's weapons could not be read."
-                : listItems.Items.Count == 0 ? (cboShow.SelectedIndex == 1 && txtFind.Text.Trim() == "" ? "You haven't changed anything yet. Choose Weapons you can use, and click one."
+                : listItems.Items.Count == 0 ? (cboShow.SelectedIndex == 1 && txtFind.Text.Trim() == "" ? "You haven't changed or made anything yet. Choose Weapons you can use, and click one."
                     : "No weapon has that in its name. Try one short word: the game calls the 10mm pistol just 10mm, and laser guns just Laser.")
                 : _item == null ? "Click a weapon in the list. Its name and numbers then show on the right, for you to change."
                 : lblProblem.Text != "" ? "Something in the boxes can't be used yet. The red words say what."
+                : btnSave.Enabled && !_item.IsOwn ? "Next: Save this change alters it for everybody in the game, enemies too. Make my own version leaves it alone, and adds a new one with these numbers."
                 : btnSave.Enabled ? "Next: press Save this change. It goes in your project, not in the game yet."
+                : _item.IsOwn ? "This one is yours. Type over the boxes to change it, or close this and press Put in the game, or Update the test if it's there already."
                 : _item.IsChanged ? "Saved in your project. Change some more, or close this and press Put in the game, or Update the test if it's there already."
-                : "Type over any of the boxes on the right. Your game and other people's mods stay as they are.";
+                : "Type over the boxes on the right to change this weapon, or press Make my own version to add a new one beside it.";
         }
 
         private string WhyOff(Control control)
@@ -349,6 +412,7 @@ namespace ModTether.Forms
             return _working ? "ModTether is still reading."
                 : _item == null ? "no weapon is selected. Click one in the list first."
                 : control == txtExtra ? "this weapon doesn't have a second sort of damage."
+                : control == btnMake ? "something in the boxes can't be used yet."
                 : control == btnSave ? (lblProblem.Text != "" ? "something in the boxes can't be used yet." : "you haven't changed anything since the last time.")
                 : control == btnUndo ? "you haven't changed this weapon." : null;
         }

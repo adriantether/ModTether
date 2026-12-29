@@ -22,7 +22,13 @@ namespace ModTether.Core.EasyEdits
         /// <summary>Puts a change in the plugin, and makes that if it isn't there yet.</summary>
         void Save(EasyItem item, ItemValues values);
 
-        /// <summary>Takes this item's changes out again. The plugin goes too if there's nothing left in it.</summary>
+        /// <summary>Makes a new item that is a copy of another, with a recipe for it at the chemistry station. The one it's copied from stays as it is.</summary>
+        EasyItem MakeOwn(EasyItem original, ItemValues values);
+
+        /// <summary>What it takes to make one of the user's own at the chemistry station, in words.</summary>
+        string RecipeCost { get; }
+
+        /// <summary>Takes this item's changes out again. One that the user made is deleted, with its recipe. The plugin goes too if there's nothing left in it.</summary>
         void Undo(EasyItem item);
 
         /// <summary>The file name of the plugin with the changes, or null if there are none yet.</summary>

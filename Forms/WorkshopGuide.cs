@@ -63,8 +63,22 @@ Not a look but a fact, such as an item's name, or how much damage a gun does. FO
 # What you can change
 On the Workshop page, press Easy edits. Click a weapon, type over its name, damage, value or weight, and press Save this change. Then put the project in the game to try it.
 
+# Change it, or make your own?
+Save this change alters the weapon itself, so everybody in the game has the new one, enemies too.
+Make my own version leaves that one alone, and adds a new weapon beside it with your name and numbers. Only you have it.
+
+# How do I get my own weapon in the game?
+Make it at a chemistry station, under Utility. It takes a bit of scrap.
+For a quick test, use the console, with the key under Esc. Type help, the name between quotes, 4 and WEAP, as in: help ""Pocket Cannon"" 4 WEAP. It shows a code. Then type player.additem CODE 1, with that in place of CODE.
+
+# If I take my mod out
+A weapon you only changed goes back to normal. One you made disappears, from your saved games too, as the game doesn't know what it is any more. If you share a mod with your own weapon in it, tell people that.
+
 # Where does the change go?
 In a small plugin in your project. The game's own files and other people's mods are only read, and never changed. Take your project out, and the weapon is as it was.
+
+# Can my own weapon look different?
+Not from this page. It uses the same model and textures as the one it was copied from, so changing those changes both.
 
 # Finding a weapon
 The game's names are short. The 10mm pistol is just 10mm, laser guns are just Laser, and pipe guns are just Pipe. The game adds the rest from the parts that are on the gun.

@@ -217,6 +217,15 @@
     <EmbeddedResource Update="Forms\TestChangesForm.resx">
       <DependentUpon>TestChangesForm.cs</DependentUpon>
     </EmbeddedResource>
+    <Compile Update="Forms\OwnWeaponForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\OwnWeaponForm.Designer.cs">
+      <DependentUpon>OwnWeaponForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\OwnWeaponForm.resx">
+      <DependentUpon>OwnWeaponForm.cs</DependentUpon>
+    </EmbeddedResource>
     <Compile Update="Forms\EasyEditsForm.cs">
       <SubType>Form</SubType>
     </Compile>

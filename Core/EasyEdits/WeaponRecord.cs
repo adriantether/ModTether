@@ -117,6 +117,14 @@ namespace ModTether.Core.EasyEdits
             return name == null ? "" : PluginText.Decode(name.Data);
         }
 
+        public static void SetInsideName(PluginRecord record, string name)
+        {
+            PluginField field = record.Find("EDID");
+            if (field == null)
+                record.Fields.Insert(0, field = new PluginField("EDID", null)); // It always comes first.
+            field.Data = PluginText.Encode(name);
+        }
+
         public static string Kind(PluginRecord record)
         {
             int kind = record.Find("DNAM").Data[KindAt];

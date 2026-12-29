@@ -59,7 +59,8 @@ namespace ModTether.Core.EasyEdits
     {
         private const int HeaderSize = 24;
         private const uint LightFlag = 0x200, LocalizedFlag = 0x80;
-        private const ushort CurrentVersion = 131;
+        private const uint FirstNewId = 0x800, LastNewId = 0xFFF; // All that a light plugin has room for.
+        public const ushort CurrentVersion = 131;
 
         public uint Flags = LightFlag; // A light plugin doesn't use up one of the 254 places for full ones.
         public ushort Version = CurrentVersion;
@@ -236,10 +237,36 @@ namespace ModTether.Core.EasyEdits
             }
         }
 
+        /// <summary>
+        /// A number that no new thing in this plugin has had yet. One from something that was deleted isn't used again, as somebody's saved game
+        /// may still have that in it.
+        /// </summary>
+        public uint TakeNewId()
+        {
+            uint next = NextId();
+            if (next > LastNewId)
+                throw new EasyEditsException("There's no room for more new things in this project. Make another project for this one.");
+            _nextId = next + 1;
+            return (uint)Masters.Count << 24 | next;
+        }
+
+        private uint? _nextId;
+
         private uint NextId()
         {
+            if (_nextId != null)
+                return _nextId.Value;
             byte[] old = Details.FirstOrDefault(f => f.Type == "HEDR")?.Data;
-            return old != null && old.Length >= 12 ? BitConverter.ToUInt32(old, 8) : 0x800;
+            uint next = old != null && old.Length >= 12 ? BitConverter.ToUInt32(old, 8) & 0xFFFFFF : FirstNewId;
+            // Another tool may have left something else there.
+            uint last = Ids().Where(IsNew).Select(id => id & 0xFFFFFF).DefaultIfEmpty(0u).Max();
+            return Math.Max(FirstNewId, Math.Max(last + 1, next > LastNewId + 1 ? 0 : next));
+        }
+
+        /// <summary>True for something that this plugin adds, rather than changes.</summary>
+        public bool IsNew(uint id)
+        {
+            return id >> 24 >= Masters.Count;
         }
 
         /// <summary>How many records and groups there are, the way the game counts them.</summary>
