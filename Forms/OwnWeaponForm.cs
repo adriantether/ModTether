@@ -116,7 +116,7 @@ namespace ModTether.Forms
             _filling = true;
             cboFrom.BeginUpdate();
             cboFrom.Items.Clear();
-            cboFrom.Items.AddRange(items.Select(i => (object)new Start { Item = i, Text = i.Now.Name + (twice.Contains(i.Now.Name) ? "  (" + i.InsideName + ")" : "") }).ToArray());
+            cboFrom.Items.AddRange(items.Select(i => (object)new Start { Item = i, Text = i.Now.Name + (twice.Contains(i.Now.Name) ? "  (" + i.InsideName + ")" : "") + (_edits.WhyNotHere(i) == null ? "" : "  - for another project") }).ToArray());
             cboFrom.SelectedIndex = items.Count == 0 ? -1 : Math.Max(0, items.IndexOf(chosen));
             cboFrom.DropDownWidth = Math.Max(cboFrom.Width, 400);
             cboFrom.EndUpdate();
@@ -189,6 +189,7 @@ namespace ModTether.Forms
             lblAbout.Text = _item == null ? "" : "A new one, copied from " + _item.Now.Name;
             lblAboutIt.Text = _item == null ? "" : _item.Now.Name + " stays as it is. Yours is a new one beside it, so enemies don't get it."
                 + Lines + "To get one in the game, go to a chemistry station and look under Utility. It takes " + _edits.RecipeCost(_item) + "."
+                + (_item.From.StartsWith("Fallout4", StringComparison.OrdinalIgnoreCase) ? "" : Lines + "It's from " + _item.FromName + ", so anybody who uses your mod needs that. One project can have things from the main game and one add-on.")
                 + Lines + "It's only there while your mod is. Take the mod out, and yours disappears from your saved games.";
             _look = null;
             _lookProblem = null;
@@ -229,6 +230,12 @@ namespace ModTether.Forms
         {
             string problem = "There's nothing to start from here.";
             bool isGood = _item != null && _boxes.Read(_item, _item.Now, out problem) != null;
+            string clash = _item == null ? null : _edits.WhyNotHere(_item);
+            if (clash != null)
+            {
+                isGood = false;
+                problem = "This one can't be used here: " + clash;
+            }
             // A slip in a number isn't worth hiding the reason for.
             lblProblem.Text = isGood ? "" : problem;
             ItemValues before = _item?.Now;

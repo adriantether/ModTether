@@ -91,6 +91,11 @@ namespace ModTether.Forms
             return _engine?.Mods.FirstOrDefault(m => m.IsInstalled() && project.GetFolder().Equals(m.Project, StringComparison.OrdinalIgnoreCase));
         }
 
+        List<string> IWorkshopHost.AddOnsOf(ModProject project)
+        {
+            return AddOns.NeededBy(Path.Combine(project.GetModFolder(), "Data"));
+        }
+
         bool IWorkshopHost.IsInGame(ModProject project)
         {
             return EntryOf(project) != null;

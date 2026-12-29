@@ -187,7 +187,7 @@ namespace ModTether.Forms
 
         private Color ColourOf(EasyItem item)
         {
-            return item.IsChanged ? _theme.Installed : item.IsUsual ? _theme.Text : _theme.Muted;
+            return item.IsChanged ? _theme.Installed : item.IsUsual && _edits.WhyNotHere(item) == null ? _theme.Text : _theme.Muted;
         }
 
         /// <summary>After a change, with the list and the place in it left alone.</summary>
@@ -248,7 +248,8 @@ namespace ModTether.Forms
 
         private void ShowState()
         {
-            bool canType = _item != null && !_working;
+            string clash = _item == null || _working ? null : _edits.WhyNotHere(_item);
+            bool canType = _item != null && !_working && clash == null;
             txtName.Enabled = txtDamage.Enabled = txtValue.Enabled = txtWeight.Enabled = txtRadiation.Enabled = canType;
             txtExtra.Enabled = canType && _item.ExtraName != null;
             txtFind.Enabled = cboShow.Enabled = cboType.Enabled = !_working;
@@ -258,7 +259,7 @@ namespace ModTether.Forms
             lblProblem.Text = problem ?? "";
             btnSave.Enabled = isDifferent && problem == null;
             btnUndo.Enabled = canType && (_item.IsChanged || isDifferent);
-            btnMake.Enabled = !_working && problem == null && _items.Count > 0; // Without one, it can be chosen on that page.
+            btnMake.Enabled = !_working && clash == null && problem == null && _items.Count > 0; // Without one, it can be chosen on that page.
 
             ItemValues before = _item?.Before;
             lblNameWas.Text = before == null || _item.IsOwn || txtName.Text.Trim() == before.Name ? "" : "was " + before.Name;
@@ -269,7 +270,7 @@ namespace ModTether.Forms
             ShowWas(lblRadiationWas, txtRadiation, before?.Radiation?.ToString());
             if (_item != null && _item.ExtraName == null)
                 lblExtraWas.Text = "it has none";
-            lblNote.Text = _item == null ? "" : NoteFor(_item);
+            lblNote.Text = _working ? "" : NoteFor(_item);
             if (!_working)
             {
                 int changed = _items.Count(i => i.IsChanged && !i.IsOwn), made = _items.Count(i => i.IsOwn);
@@ -292,6 +293,10 @@ namespace ModTether.Forms
         private string NoteFor(EasyItem item)
         {
             var notes = new List<string>();
+            if (item == null || !item.IsOwn)
+                notes.Add(RuleFor(item));
+            if (item == null)
+                return notes[0];
             if (item.IsOwn)
             {
                 notes.Add("To get it in the game, make it at a chemistry station, under Utility. It takes " + _edits.RecipeCost(item) + ".");
@@ -301,11 +306,23 @@ namespace ModTether.Forms
                 notes.Add("Most of this one's damage is from the explosion, and that can't be changed here yet. The number above is only for being hit by it.");
             if (!item.IsOwn && item.Kind == "Power armour")
                 notes.Add("How much a piece of power armour can take before it breaks stays as it is. That can't be changed here yet.");
-            if (!item.IsOwn && !item.From.StartsWith("Fallout4", StringComparison.OrdinalIgnoreCase))
-                notes.Add("This one is from " + item.FromName + ". Anybody who uses your mod needs that too.");
             if (_edits.Unread.Count > 0)
                 notes.Add("These plugins could not be read, so what they change isn't here: " + string.Join(", ", _edits.Unread) + ".");
             return string.Join(Lines, notes);
+        }
+
+        /// <summary>A project is for the main game and one add-on. This says which that is, before the user runs into it.</summary>
+        private string RuleFor(EasyItem item)
+        {
+            string addOn = _edits.AddOn;
+            bool isFromGame = item == null || item.From.StartsWith("Fallout4", StringComparison.OrdinalIgnoreCase);
+            if (addOn != null)
+            {
+                return "This project is for the main game and " + addOn + ", so anybody who uses your mod needs " + addOn + "."
+                    + (item != null && _edits.WhyNotHere(item) != null ? " This one is from " + item.FromName + ". To use it, close this, and press New project to make one for " + item.FromName + "." : "");
+            }
+            return isFromGame ? "One project, one add-on: it can have things from the main game, and from one add-on, such as Far Harbor. For another add-on, make another project."
+                : "This one is from " + item.FromName + ". If you use it, this project becomes the one for " + item.FromName + ", and anybody who uses your mod needs that too. For another add-on, make another project.";
         }
 
         /// <summary>Null if something in the boxes can't be used.</summary>
@@ -390,6 +407,8 @@ namespace ModTether.Forms
 
         private void ShowChange()
         {
+            foreach (ListViewItem row in listItems.Items)
+                row.ForeColor = ColourOf((EasyItem)row.Tag); // The first thing from an add-on decides about the others.
             RefreshRow(_item);
             FillChoices();
             ShowItem(_item);
@@ -446,6 +465,7 @@ namespace ModTether.Forms
                     : IsArmour ? "Nothing to wear has that in its name. Try one short word, such as leather, combat or suit."
                     : "No weapon has that in its name. Try one short word: the game calls the 10mm pistol just 10mm, and laser guns just Laser.")
                 : _item == null ? "Click " + (IsArmour ? "an item" : "a weapon") + " in the list. Its name and numbers then show on the right, for you to change. Or press Make my own version to start there."
+                : _edits.WhyNotHere(_item) != null ? "This one belongs in another project. The ones in grey are all like that. Click one in the ordinary colour."
                 : lblProblem.Text != "" ? "Something in the boxes can't be used yet. The red words say what."
                 : btnSave.Enabled && !_item.IsOwn ? "Next: Save this change alters it for everybody in the game, enemies too. Make my own version leaves it alone, and adds a new one with these numbers."
                 : btnSave.Enabled ? "Next: press Save this change. It goes in your project, not in the game yet."
@@ -457,6 +477,7 @@ namespace ModTether.Forms
         private string WhyOff(Control control)
         {
             return _working ? "ModTether is still reading."
+                : _item != null && _edits.WhyNotHere(_item) != null ? _edits.WhyNotHere(_item)
                 : control == btnMake ? (_items.Count == 0 ? "there's nothing to make one from." : "something in the boxes can't be used yet. The red words say what.")
                 : _item == null ? "nothing is selected. Click one in the list first."
                 : control == txtExtra ? "this weapon doesn't have a second sort of damage."

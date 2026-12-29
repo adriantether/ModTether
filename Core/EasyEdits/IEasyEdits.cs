@@ -31,6 +31,15 @@ namespace ModTether.Core.EasyEdits
         /// <summary>Gives one that the user made other materials, by the names that its models have for them. The game's own item isn't changed.</summary>
         void SetMaterials(EasyItem own, Dictionary<string, ItemMaterial> materials);
 
+        /// <summary>
+        /// The add-on or mod that the project is for, such as Far Harbor, or null if it only has things from the main game so far. A project is for the main
+        /// game and one add-on at most, so that players only need that one.
+        /// </summary>
+        string AddOn { get; }
+
+        /// <summary>Why an item can't go in this project, as it's from another add-on, or null if it can.</summary>
+        string WhyNotHere(EasyItem item);
+
         /// <summary>What it takes to make a copy of this one at the chemistry station, in words.</summary>
         string RecipeCost(EasyItem item);
 

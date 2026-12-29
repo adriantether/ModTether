@@ -115,6 +115,10 @@ Most of their damage is from the explosion, and that can't be changed here yet.
 # Does it work on weapons I already have?
 Yes. It changes every one of that weapon in the game, and enemies use it too, so be careful with a gun that they can fire back at you.
 
+# One project, one add-on
+A project can have things from the main game, and from one add-on, such as Far Harbor. For Nuka-World, make another project. That way nobody needs an add-on that they don't have, just to use a part of your mod.
+The first thing you use from an add-on decides which one the project is for. The page says so, and shows what belongs in another project in grey. On the Workshop page, Made for says which one each of your projects is for. In the game, all your mods work together.
+
 # Does another mod change the same weapon?
 Easy edits starts from the version that your game uses now, so that mod's changes are kept. Your mod then needs that one to work, and the page tells you so."),
 

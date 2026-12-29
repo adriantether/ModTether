@@ -39,6 +39,7 @@ namespace ModTether.Forms
             this.listProjects = new System.Windows.Forms.ListView();
             this.colProject = new System.Windows.Forms.ColumnHeader();
             this.colInGame = new System.Windows.Forms.ColumnHeader();
+            this.colFor = new System.Windows.Forms.ColumnHeader();
             this.colFrom = new System.Windows.Forms.ColumnHeader();
             this.colChanged = new System.Windows.Forms.ColumnHeader();
             this.lblNoProjects = new System.Windows.Forms.Label();
@@ -168,6 +169,7 @@ namespace ModTether.Forms
             this.listProjects.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
             this.colProject,
             this.colInGame,
+            this.colFor,
             this.colFrom,
             this.colChanged});
             this.listProjects.Name = "listProjects";
@@ -182,10 +184,15 @@ namespace ModTether.Forms
             this.colInGame.Text = "In the game";
             this.colInGame.Width = 95;
             // 
+            // colFor
+            // 
+            this.colFor.Text = "Made for";
+            this.colFor.Width = 150;
+            // 
             // colFrom
             // 
             this.colFrom.Text = "Started from";
-            this.colFrom.Width = 200;
+            this.colFrom.Width = 160;
             // 
             // colChanged
             // 
@@ -556,6 +563,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.ListView listProjects;
         private System.Windows.Forms.ColumnHeader colProject;
         private System.Windows.Forms.ColumnHeader colInGame;
+        private System.Windows.Forms.ColumnHeader colFor;
         private System.Windows.Forms.ColumnHeader colFrom;
         private System.Windows.Forms.ColumnHeader colChanged;
         private System.Windows.Forms.Label lblNoProjects;

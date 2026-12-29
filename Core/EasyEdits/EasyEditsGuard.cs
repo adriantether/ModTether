@@ -23,6 +23,16 @@ namespace ModTether.Core.EasyEdits
             get { return Run(() => _edits.PluginName); }
         }
 
+        public string AddOn
+        {
+            get { return Run(() => _edits.AddOn); }
+        }
+
+        public string WhyNotHere(EasyItem item)
+        {
+            return Run(() => _edits.WhyNotHere(item));
+        }
+
         public string RecipeCost(EasyItem item)
         {
             return Run(() => _edits.RecipeCost(item));

@@ -320,7 +320,7 @@ To take this part out of ModTether, delete `GameLibrary.cs` and `GameFilesForm`,
 - The numbers are for the plain weapon. Perks, attachments and legendary effects go on top, and the game may add words to the name.
 - The parts on a gun add a percentage to its weight and value. A 10mm with a weight of 3 shows as 3.5 in the game, and with a weight of 1 as 1.1.
 - Most of the damage of grenades, mines and launchers is from the explosion, and that can't be changed here yet.
-- One project can have weapons from the main game and from one add-on or mod. For another add-on, make another project.
+- **One project, one add-on.** A project can have things from the main game and from one add-on or mod, so nobody needs an add-on that they don't have. The first thing you use from an add-on decides which one it's for. The page says so, and shows what belongs in another project in grey. **Made for**, in the list of projects, says which one each is for.
 - The plugin is a light one (ESPFE), so it doesn't use up one of the 254 places for full plugins.
 
 ### Testing it in the game
@@ -530,6 +530,7 @@ Barlow (text) and Saira Stencil One (headings) are in the `Fonts` folder, and ar
 - `Core/Models.cs` and `Core/JsonStore.cs` - a mod's record, and reading and writing records
 - `Core/ModEngine.cs` - unpack, install, uninstall, upgrade, find installed mods
 - `Core/Requirements.cs` - what a mod needs, and what is missing
+- `Core/AddOns.cs` - the names of the game's add-ons, and which ones a mod's files are for
 - `Core/ReadmeReader.cs` - finds a mod's readme and reads its description, author and version
 - `Core/ArchiveLayout.cs` - works out where an archive's files belong
 - `Core/CategoryList.cs` - the standard category list, and changing it

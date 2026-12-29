@@ -62,9 +62,12 @@ namespace ModTether.Forms
             int reading = ++_reading;
             select = select ?? Project?.GetFolder();
             List<ModProject> projects;
+            var addOns = new Dictionary<ModProject, string>();
             try
             {
-                projects = await Task.Run(_workshop.LoadProjects); // Going through all their files can take a moment.
+                // Going through all their files can take a moment.
+                projects = await Task.Run(_workshop.LoadProjects);
+                addOns = await Task.Run(() => projects.ToDictionary(p => p, MadeFor));
             }
             catch (WorkshopException ex)
             {
@@ -78,7 +81,7 @@ namespace ModTether.Forms
             listProjects.Items.Clear();
             foreach (ModProject project in projects)
             {
-                var item = new ListViewItem(new[] { project.Details.Name, _host.IsInGame(project) ? "Testing" : "", project.Origin?.Name ?? "Nothing, it's all new", Describe(project.GetChanged()) })
+                var item = new ListViewItem(new[] { project.Details.Name, _host.IsInGame(project) ? "Testing" : "", addOns[project], project.Origin?.Name ?? "Nothing, it's all new", Describe(project.GetChanged()) })
                 {
                     Tag = project,
                     ForeColor = _theme.Text,
@@ -98,6 +101,22 @@ namespace ModTether.Forms
                 FitColumns(listProjects);
             }
             ShowProject();
+        }
+
+        private const string OnlyGame = "The main game";
+
+        /// <summary>For the list: the main game, or the add-on that it needs.</summary>
+        private string MadeFor(ModProject project)
+        {
+            try
+            {
+                List<string> addOns = _host.AddOnsOf(project);
+                return addOns.Count > 0 ? string.Join(", ", addOns) : project.HasFiles() ? OnlyGame : "Nothing in it yet";
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                return "Can't be read now"; // Such as while another program is saving something in there.
+            }
         }
 
         private void ShowNoProjects(string text)
@@ -131,10 +150,12 @@ namespace ModTether.Forms
                 return;
             }
             ProjectOrigin origin = project.Origin;
+            string madeFor = listProjects.SelectedItems[0].SubItems[colFor.Index].Text;
             lblProject.Text = string.Join(Environment.NewLine, new[]
             {
                 project.Details.Description,
                 origin == null ? null : "A copy of " + origin.Name + " " + origin.Version + (string.IsNullOrEmpty(origin.Author) ? "" : ", by " + origin.Author) + ". Ask before you share it.",
+                madeFor == OnlyGame || !_hasFiles ? null : "Anybody who uses it needs " + madeFor + ".",
                 project.GetFolder()
             }.Where(t => !string.IsNullOrEmpty(t)));
         }

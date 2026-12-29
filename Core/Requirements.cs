@@ -50,13 +50,6 @@ namespace ModTether.Core
         private const string F4sePlugins = "Data/F4SE/Plugins/";
         private const long LargestDll = 64L * 1024 * 1024;
 
-        private static readonly Dictionary<string, string> Dlcs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        {
-            { "DLCRobot.esm", "Automatron" }, { "DLCworkshop01.esm", "Wasteland Workshop" }, { "DLCCoast.esm", "Far Harbor" },
-            { "DLCworkshop02.esm", "Contraptions Workshop" }, { "DLCworkshop03.esm", "Vault-Tec Workshop" },
-            { "DLCNukaWorld.esm", "Nuka-World" }, { "DLCUltraHighResolution.esm", "High Resolution Texture Pack" }
-        };
-
         /// <summary>True for the only files whose contents have to be read to know what a mod needs.</summary>
         public static bool MustRead(string gamePath)
         {
@@ -176,7 +169,7 @@ namespace ModTether.Core
                     if (game.SwitchedOff.Contains(master))
                         missing.Add("Needs " + master + ", which is installed but switched off.");
                 }
-                else if (Dlcs.TryGetValue(master, out dlc))
+                else if (AddOns.TryDescribe(master, out dlc))
                     missing.Add("Needs the " + dlc + " DLC (" + master + ").");
                 else if (game.ReadyToInstall.TryGetValue(master, out mod))
                     missing.Add("Needs " + master + ". You have it ready to install: " + mod + ".");

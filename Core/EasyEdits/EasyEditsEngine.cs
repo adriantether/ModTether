@@ -30,6 +30,7 @@ namespace ModTether.Core.EasyEdits
         private readonly string _name;
         private readonly string _author;
         private Dictionary<string, Source> _sources = new Dictionary<string, Source>();
+        private List<string> _masters = new List<string>(); // What the user's plugin builds on so far.
         private readonly Dictionary<string, PluginFile> _lookFiles = new Dictionary<string, PluginFile>(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>An item in the last plugin that changes it.</summary>
@@ -80,6 +81,7 @@ namespace ModTether.Core.EasyEdits
 
             var changed = new Dictionary<string, PluginRecord>();
             PluginFile mine = ReadOwn();
+            _masters = mine?.Masters ?? new List<string>();
             foreach (PluginRecord record in mine == null ? new PluginRecord[0] : ItemsIn(mine))
                 changed[KeyOf(mine, own, record.Id)] = record;
             List<EasyItem> items = sources.Select(s => Describe(s.Key, s.Value, changed, damages)).ToList();
@@ -309,7 +311,7 @@ namespace ModTether.Core.EasyEdits
             if (!_sources.TryGetValue(key, out Source source))
                 throw new EasyEditsException("That one isn't in the game any more.");
             // With the same masters in the same order, every number in the copy still means the same.
-            AddMasters(mine, source.File.Masters.Concat(new[] { source.Plugin }).ToList());
+            AddMasters(mine, Needs(source));
             return source.Record.Copy();
         }
 
@@ -321,14 +323,35 @@ namespace ModTether.Core.EasyEdits
                 .Select(s => s.Key).FirstOrDefault();
         }
 
+        public string AddOn
+        {
+            get { return _masters.Count < 2 ? null : PluginNames.Describe(_masters.Last()); }
+        }
+
+        public string WhyNotHere(EasyItem item)
+        {
+            return _sources.TryGetValue(item.Key, out Source source) ? Clash(_masters, Needs(source)) : null;
+        }
+
+        /// <summary>The plugins that a copy of an item builds on.</summary>
+        private static List<string> Needs(Source item)
+        {
+            return item.File.Masters.Concat(new[] { item.Plugin }).ToList();
+        }
+
+        /// <summary>Why something can't go in a plugin, or null. One can only build on a longer list of the same plugins, which is the main game and one add-on.</summary>
+        private static string Clash(List<string> has, List<string> needed)
+        {
+            int same = Math.Min(has.Count, needed.Count);
+            return has.Take(same).SequenceEqual(needed.Take(same), StringComparer.OrdinalIgnoreCase) ? null
+                : "this project is for " + PluginNames.Describe(has.Last()) + ", and this one is from " + PluginNames.Describe(needed.Last()) + ". Each add-on has a project of its own.";
+        }
+
         private static void AddMasters(PluginFile mine, List<string> needed)
         {
-            int same = Math.Min(mine.Masters.Count, needed.Count);
-            if (!mine.Masters.Take(same).SequenceEqual(needed.Take(same), StringComparer.OrdinalIgnoreCase))
-            {
-                throw new EasyEditsException("This one comes from " + PluginNames.Describe(needed.Last()) + ", and you've already changed something from " + PluginNames.Describe(mine.Masters.Last())
-                    + " in this project. Those two can't go together in one project yet. Make another project for this one.");
-            }
+            string clash = Clash(mine.Masters, needed);
+            if (clash != null)
+                throw new EasyEditsException(char.ToUpperInvariant(clash[0]) + clash.Substring(1));
             if (needed.Count <= mine.Masters.Count)
                 return;
             // Numbers of new things start with how many masters there are, so those move along. That's only safe for the ones made here.
@@ -370,7 +393,10 @@ namespace ModTether.Core.EasyEdits
                         mine.Groups.Remove(group);
                 }
                 if (mine.Groups.Count == 0)
+                {
                     File.Delete(path);
+                    _masters = new List<string>();
+                }
                 else
                     Write(mine, path, null, null);
             }
@@ -445,6 +471,7 @@ namespace ModTether.Core.EasyEdits
                     throw new EasyEditsException("The plugin didn't come out right, so your last change wasn't saved. What you had before is still there.");
                 File.Delete(path);
                 File.Move(unfinished, path);
+                _masters = file.Masters;
             }
             finally
             {
