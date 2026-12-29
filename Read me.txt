@@ -32,6 +32,8 @@ THE WORKBENCH
   you have, shows what's inside them, changes weapons and armour or makes new ones in plain boxes, gives
   your own weapons, armour and clothing new colours, piece by piece in 3D, puts them in the game to
   test, packs them into one file, and finds and opens the modding tools. Ask a mod's author before you share a changed copy.
+- Trading Post looks through the mods on Nexus Mods: everything, or what was added in the last day, week, month or year,
+  or between two dates. It opens empty, and asks Nexus for nothing until you choose something.
 - Strongbox backs up your saves, settings, plugin list and mods, and puts them back. It asks before it does anything,
   and Stop undoes what it has done so far. Keep the backups on another drive than the game if you can.
 
@@ -59,3 +61,4 @@ An unofficial, fan-made tool. Not connected with Bethesda or Nexus Mods.
 ModTether is free, and so is its code: https://github.com/adriantether/ModTether
 Use it as you like, as long as you keep Adrian Tether's name and the licence with it. See LICENSE.txt.
 The fonts are Barlow and Saira Stencil One, under the SIL Open Font License. Their licences are in the Fonts folder.
+Reading WebP pictures is based on golang.org/x/image. Its licence is in WebP licence.txt.

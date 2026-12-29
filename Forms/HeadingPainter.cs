@@ -41,6 +41,13 @@ namespace ModTether.Forms
             InvalidateRect(SendMessage(list.Handle, GetHeader, IntPtr.Zero, IntPtr.Zero), IntPtr.Zero, true);
         }
 
+        /// <summary>Draws the headings again, after something about them changed that Windows doesn't know of.</summary>
+        public static void Refresh(ListView list)
+        {
+            if (list.IsHandleCreated && Painters.TryGetValue(list, out _))
+                InvalidateRect(SendMessage(list.Handle, GetHeader, IntPtr.Zero, IntPtr.Zero), IntPtr.Zero, true);
+        }
+
         protected override void WndProc(ref Message m)
         {
             // The rows are drawn through another message, so this one is always about the headings.

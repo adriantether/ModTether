@@ -9,6 +9,7 @@ A mod manager for Fallout 4. Version 1.0 alpha, done by Adrian Tether, 2026.
 - **Rigs** switches between sets of settings, each with its own modpack if you like
 - **Load order** shows the order the game loads plugins in, works out a better one, and leaves the last word to you
 - **Flashback** is an album of your saved games, with the picture the game took of each. It tells you which mods a save is missing, and shows the pictures you took yourself too
+- **Trading Post** looks through the mods on Nexus Mods, by when they were added
 - **Workshop** keeps the mods you're making, starts new ones from a copy of a mod you have, and finds and opens the modding tools (just begun)
 - **Strongbox** backs up your game, saves and settings, and puts them back if something goes wrong
 - Checks the mods you tick for updates on Nexus Mods, with as few requests as it can (being tested)
@@ -439,6 +440,31 @@ Everything behind the page is in `Core/Backups`, and none of it knows about the 
 | Pausing and stopping | `WorkControl.cs` |
 | What a backup's own files hold | `BackupModels.cs` |
 
+## Trading Post: finding mods
+
+**Workbench > Trading Post**, or Ctrl+P, looks through the Fallout 4 mods on Nexus Mods.
+
+- It opens empty, and asks Nexus for nothing until you choose something.
+- **Added in** has All time, 24 Hours, 7 Days, 14 Days, 28 Days and 1 Year. Or fill in one or two dates and press **Go**: with only the first it shows everything since then, and with only the last everything up to then.
+- **Show first** chooses which mods are at the top, such as the newest or the most downloaded.
+- Click a heading in the list to sort by it, and again to turn it round. **Mod**, **Downloads**, **Endorsed** and **Added** sort everything, which is one request. Nexus can't sort by the others, so those sort the 50 mods on the page.
+- Click a mod for its picture and description. **On this PC** says if you have it already.
+- Pictures come from the internet, so on a slow connection they take a bit. The box shows how far it is, and says so if it's slow. It fetches the smaller copy if Nexus has one, and going back to a mod doesn't fetch it again.
+- **Open its Nexus page** opens its files in your browser. Save the download in your mod folder, and it's in the mod list. Downloading from the page itself is next.
+- It shows 50 mods at a time. Each page is one request. Going back to one you've seen takes none, and neither do the pictures. Mods for adults are left out.
+- You don't have to be signed in. If you're connected, the requests are your account's, so both numbers under the mod list count them. The page shows them too.
+
+| To change | Edit |
+|---|---|
+| Where the mods come from | `NexusModsFactory.cs`: return your own `INexusMods` |
+| What Nexus is asked, and reading the answer | `NexusModsEngine.cs`, in `Core/NexusMods`. The search is described at https://graphql.nexusmods.com |
+| The page | `TradingPostForm`, in `Forms` |
+| The sign, the bulbs and the workbench | `TradingPost.cs`, in `Forms` |
+
+Nexus Mods sends its pictures as WebP, even when the name ends in `.png`, and not every Windows can open those. So `Core/Pictures` reads them itself, and leaves the other kinds to Windows. `PictureReaderFactory.cs` decides how: return your own `IPictureReader` there. If a picture can't be shown, the page says why.
+
+Everything behind it is in `Core/NexusMods`, and uses nothing else from the app. The app lends it one thing, an `INexusPass` that puts the key on a request and counts it. `MainForm.TradingPost.cs` gets that from the account. Any error comes out as a `NexusModsException`, through `NexusModsGuard`.
+
 ## Nexus Mods account
 
 **Settings > Nexus Mods account** signs in with a personal API key, which you get from your Nexus settings page. Once connected, you can check your mods for updates; see below.
@@ -493,7 +519,7 @@ ModTether is free to use, change, share and build on, under the MIT licence in `
 
 A line in your own readme or About box, such as "Based on ModTether by Adrian Tether", with a link to https://github.com/adriantether/ModTether, would be very welcome too.
 
-The fonts have their own licence, below.
+The fonts have their own licence, below. The part that reads WebP pictures (`Core/Pictures/Webp*.cs`) is based on golang.org/x/image, and its licence is in `WebP licence.txt`. Keep that file with it.
 
 ## Fonts
 

@@ -53,6 +53,7 @@ namespace ModTether.Forms
             this.menuStrongbox = new System.Windows.Forms.ToolStripMenuItem();
             this.menuLoadOrder = new System.Windows.Forms.ToolStripMenuItem();
             this.menuWorkshop = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuTradingPost = new System.Windows.Forms.ToolStripMenuItem();
             this.menuFlashback = new System.Windows.Forms.ToolStripMenuItem();
             this.menuTheme = new System.Windows.Forms.ToolStripMenuItem();
             this.menuThemeScrapyard = new System.Windows.Forms.ToolStripMenuItem();
@@ -290,7 +291,8 @@ namespace ModTether.Forms
             this.menuLoadOrder,
             this.menuStrongbox,
             this.menuFlashback,
-            this.menuWorkshop});
+            this.menuWorkshop,
+            this.menuTradingPost});
             // 
             // menuTinker
             // 
@@ -333,6 +335,13 @@ namespace ModTether.Forms
             this.menuWorkshop.Name = "menuWorkshop";
             this.menuWorkshop.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.K)));
             this.menuWorkshop.Click += new System.EventHandler(this.menuWorkshop_Click);
+            // 
+            // menuTradingPost
+            // 
+            this.menuTradingPost.Text = "Trading &Post (find mods on Nexus)";
+            this.menuTradingPost.Name = "menuTradingPost";
+            this.menuTradingPost.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.P)));
+            this.menuTradingPost.Click += new System.EventHandler(this.menuTradingPost_Click);
             // 
             // menuModFolder
             // 
@@ -1628,6 +1637,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.ToolStripMenuItem menuStrongbox;
         private System.Windows.Forms.ToolStripMenuItem menuLoadOrder;
         private System.Windows.Forms.ToolStripMenuItem menuWorkshop;
+        private System.Windows.Forms.ToolStripMenuItem menuTradingPost;
         private System.Windows.Forms.ToolStripMenuItem menuFlashback;
         private System.Windows.Forms.ToolStripMenuItem menuTheme;
         private System.Windows.Forms.ToolStripMenuItem menuThemeScrapyard;

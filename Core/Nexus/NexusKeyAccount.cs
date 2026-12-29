@@ -118,6 +118,21 @@ namespace ModTether.Core.Nexus
             _store.Delete();
         }
 
+        public void Sign(HttpRequestMessage request)
+        {
+            const string api = "api.nexusmods.com";
+            if (_key != null && request.RequestUri.Scheme == Uri.UriSchemeHttps && request.RequestUri.Host == api)
+                request.Headers.TryAddWithoutValidation("apikey", _key);
+        }
+
+        public void Count(HttpRequestMessage request, HttpResponseMessage reply)
+        {
+            _log.Add(DateTime.UtcNow);
+            // Without a key, the numbers in it aren't about this account.
+            if (_key != null && request.Headers.Contains("apikey"))
+                ReadAllowance(reply);
+        }
+
         public async Task<NexusUpdatedList> GetUpdatedAsync(NexusPeriod period, CancellationToken stop)
         {
             DateTime now = DateTime.UtcNow;

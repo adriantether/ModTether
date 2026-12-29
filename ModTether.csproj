@@ -32,6 +32,9 @@
     <None Update="LICENSE.txt">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
+    <None Update="WebP licence.txt">
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
   </ItemGroup>
 
   <!-- The app's own fonts, copied next to the program. -->
@@ -186,6 +189,10 @@
       <SubType>Code</SubType>
       <DependentUpon>MainForm.cs</DependentUpon>
     </Compile>
+    <Compile Update="Forms\MainForm.TradingPost.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
     <Compile Update="Forms\MainForm.EasyEdits.cs">
       <SubType>Code</SubType>
       <DependentUpon>MainForm.cs</DependentUpon>
@@ -198,6 +205,15 @@
     </Compile>
     <EmbeddedResource Update="Forms\WorkshopForm.resx">
       <DependentUpon>WorkshopForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\TradingPostForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\TradingPostForm.Designer.cs">
+      <DependentUpon>TradingPostForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\TradingPostForm.resx">
+      <DependentUpon>TradingPostForm.cs</DependentUpon>
     </EmbeddedResource>
     <Compile Update="Forms\GameFilesForm.cs">
       <SubType>Form</SubType>

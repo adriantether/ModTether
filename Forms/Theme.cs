@@ -394,7 +394,7 @@ namespace ModTether.Forms
             DrawHeading(e.Graphics, e.Bounds, e.Header, e.Font);
         }
 
-        /// <param name="column">Null for the empty part after the last one.</param>
+        /// <param name="column">Null for the empty part after the last one. If its Tag is a SortOrder, it gets a small arrow.</param>
         internal void DrawHeading(Graphics g, Rectangle bounds, ColumnHeader column, Font font)
         {
             using (var back = new SolidBrush(ListHeading.IsEmpty ? ButtonBack : ListHeading))
@@ -404,7 +404,17 @@ namespace ModTether.Forms
             if (column == null)
                 return;
             TextFormatFlags side = column.TextAlign == HorizontalAlignment.Right ? TextFormatFlags.Right : TextFormatFlags.Left;
-            TextRenderer.DrawText(g, column.Text, font, Rectangle.Inflate(bounds, -4, 0), Text,
+            Rectangle words = Rectangle.Inflate(bounds, -4, 0);
+            if (column.Tag is SortOrder order && order != SortOrder.None)
+            {
+                const int half = 4, height = 5;
+                words.Width -= half * 2 + 6;
+                int x = Math.Min(words.Right, words.Left + TextRenderer.MeasureText(g, column.Text, font).Width) + half + 1, y = bounds.Top + (bounds.Height - height) / 2;
+                int tip = order == SortOrder.Ascending ? y : y + height, wide = order == SortOrder.Ascending ? y + height : y;
+                using (var arrow = new SolidBrush(Link))
+                    g.FillPolygon(arrow, new[] { new Point(x, tip), new Point(x + half, wide), new Point(x - half, wide) });
+            }
+            TextRenderer.DrawText(g, column.Text, font, words, Text,
                 side | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
         }
 

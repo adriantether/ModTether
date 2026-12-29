@@ -1,4 +1,5 @@
 using System;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -66,6 +67,16 @@ namespace ModTether.Core.Nexus
         public void ForgetKey()
         {
             Run(a => a.ForgetKey());
+        }
+
+        public void Sign(HttpRequestMessage request)
+        {
+            Run(a => a.Sign(request));
+        }
+
+        public void Count(HttpRequestMessage request, HttpResponseMessage reply)
+        {
+            Run(a => a.Count(request, reply));
         }
 
         public Task<NexusUpdatedList> GetUpdatedAsync(NexusPeriod period, CancellationToken stop)

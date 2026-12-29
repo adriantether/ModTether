@@ -31,6 +31,8 @@ namespace ModTether.Forms
                 _workshop.CatchUp();
             if (menuFlashback.Checked && !_busy)
                 _flashback.CatchUp();
+            if (menuTradingPost.Checked && !_busy)
+                _tradingPost.CatchUp();
             if (!_busy)
                 NoticePlugins();
             UpdateLaunchButtons(); // F4SE may have been added or removed while another window was in use.

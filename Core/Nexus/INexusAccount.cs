@@ -1,3 +1,4 @@
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -37,6 +38,12 @@ namespace ModTether.Core.Nexus
 
         /// <summary>Removes the saved key from this PC. The key itself still works until it is cancelled on the Nexus site.</summary>
         void ForgetKey();
+
+        /// <summary>For another part of the app that asks Nexus something itself: puts the key on its request, if somebody is signed in. The key only goes to Nexus's own API.</summary>
+        void Sign(HttpRequestMessage request);
+
+        /// <summary>Counts a request that was signed that way, and reads from the answer how many are left.</summary>
+        void Count(HttpRequestMessage request, HttpResponseMessage reply);
 
         /// <summary>Which of the game's mods had a new file lately, all in one request. Null if Nexus doesn't have the list.</summary>
         Task<NexusUpdatedList> GetUpdatedAsync(NexusPeriod period, CancellationToken stop);

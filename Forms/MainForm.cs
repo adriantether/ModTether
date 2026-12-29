@@ -151,6 +151,7 @@ namespace ModTether.Forms
             _loadOrder?.UseTheme(theme);
             _workshop?.UseTheme(theme);
             _flashback?.UseTheme(theme);
+            _tradingPost?.UseTheme(theme);
             StatusIcons.Fill(iconsMods, Math.Max(16, Font.Height), theme);
             FillTicks();
             menuThemeScrapyard.Checked = theme == Theme.Scrapyard;
@@ -726,6 +727,8 @@ namespace ModTether.Forms
                 _workshop.Enabled = !_busy;
             if (_flashback != null)
                 _flashback.Enabled = !_busy;
+            if (_tradingPost != null)
+                _tradingPost.Enabled = !_busy;
             btnOrder.Enabled = !_busy;
             UpdateLaunchButtons();
             ShowNexusBar();
@@ -1153,7 +1156,7 @@ namespace ModTether.Forms
 
         private void menuAbout_Click(object sender, EventArgs e)
         {
-            using (var form = new AboutForm(_theme))
+            using (var form = new AboutForm(_theme, Open))
                 form.ShowDialog(this);
         }
 

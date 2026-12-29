@@ -8,9 +8,12 @@ namespace ModTether.Forms
     public partial class AboutForm : Form
     {
         private readonly Theme _theme;
+        private readonly Action<string> _open;
 
-        internal AboutForm(Theme theme)
+        /// <param name="open">Opens a web page.</param>
+        internal AboutForm(Theme theme, Action<string> open)
         {
+            _open = open;
             InitializeComponent();
             AppFonts.ApplyTo(this);
             picIcon.Image = AppIcon.Draw(picIcon.Width);
@@ -27,6 +30,11 @@ namespace ModTether.Forms
         private void pnlHeader_Paint(object sender, PaintEventArgs e)
         {
             Theme.DrawHeader(e.Graphics, pnlHeader.ClientRectangle);
+        }
+
+        private void lnkReleases_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            _open(lnkReleases.Text);
         }
 
         private void ApplyTheme()

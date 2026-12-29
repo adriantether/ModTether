@@ -36,6 +36,7 @@ namespace ModTether.Forms
             this.lblAuthor = new System.Windows.Forms.Label();
             this.lblMessage = new System.Windows.Forms.Label();
             this.lblUnofficial = new System.Windows.Forms.Label();
+            this.lnkReleases = new System.Windows.Forms.LinkLabel();
             this.btnClose = new System.Windows.Forms.Button();
             this.pnlHeader.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picIcon)).BeginInit();
@@ -106,11 +107,21 @@ namespace ModTether.Forms
             this.lblUnofficial.Text = "An unofficial, fan-made tool. Not connected with Bethesda or Nexus Mods.";
             this.lblUnofficial.Name = "lblUnofficial";
             // 
+            // lnkReleases
+            // 
+            this.lnkReleases.Location = new System.Drawing.Point(20, 254);
+            this.lnkReleases.Size = new System.Drawing.Size(420, 22);
+            this.lnkReleases.TabIndex = 4;
+            this.lnkReleases.TabStop = true;
+            this.lnkReleases.Text = "https://github.com/adriantether/ModTether/releases";
+            this.lnkReleases.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkReleases_LinkClicked);
+            this.lnkReleases.Name = "lnkReleases";
+            // 
             // btnClose
             // 
             this.btnClose.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.btnClose.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.btnClose.Location = new System.Drawing.Point(344, 260);
+            this.btnClose.Location = new System.Drawing.Point(344, 290);
             this.btnClose.Size = new System.Drawing.Size(96, 32);
             this.btnClose.TabIndex = 0;
             this.btnClose.Text = "Close";
@@ -123,11 +134,12 @@ namespace ModTether.Forms
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.btnClose;
-            this.ClientSize = new System.Drawing.Size(460, 306);
+            this.ClientSize = new System.Drawing.Size(460, 336);
             this.Controls.Add(this.btnClose);
             this.Controls.Add(this.lblAuthor);
             this.Controls.Add(this.lblMessage);
             this.Controls.Add(this.lblUnofficial);
+            this.Controls.Add(this.lnkReleases);
             this.Controls.Add(this.pnlHeader);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
@@ -154,6 +166,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.Label lblAuthor;
         private System.Windows.Forms.Label lblMessage;
         private System.Windows.Forms.Label lblUnofficial;
+        private System.Windows.Forms.LinkLabel lnkReleases;
         private System.Windows.Forms.Button btnClose;
     }
 }
