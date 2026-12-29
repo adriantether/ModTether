@@ -94,9 +94,9 @@ namespace ModTether.Core.Nexus
             return RunAsync(a => a.GetFilesAsync(modId, stop));
         }
 
-        public Task<Uri> GetDownloadAddressAsync(int modId, long fileId, CancellationToken stop)
+        public Task<Uri> GetDownloadAddressAsync(int modId, long fileId, NexusTicket ticket, CancellationToken stop)
         {
-            return RunAsync(a => a.GetDownloadAddressAsync(modId, fileId, stop));
+            return RunAsync(a => a.GetDownloadAddressAsync(modId, fileId, ticket, stop));
         }
 
         /// <summary>If it can't be read, the answer is the same as for someone who never signed in.</summary>

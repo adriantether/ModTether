@@ -82,31 +82,41 @@ namespace ModTether.Forms
         private string WhyNoDownload()
         {
             return !IsConnected ? "you're not connected to Nexus Mods. Log in with Settings > Nexus Mods account."
-                : !_nexus.User.IsPremium ? "you have a free Nexus account, and Nexus only allows this with Premium."
                 : string.IsNullOrEmpty(_settings.ModFolder) || !Directory.Exists(_settings.ModFolder) ? "there's no mod folder to put it in yet. Choose one with Settings > Mod folder." : null;
         }
 
         private void ChooseDownload(NexusMod mod)
         {
-            if (WhyNoDownload() != null)
+            if (WhyNoDownload() != null || (NeedsSite && !OfferLinks()))
                 return;
             using (var form = new ChooseFileForm(mod, this, _theme))
             {
                 if (form.ShowDialog(this) != DialogResult.OK)
                     return;
-                foreach (NexusFile file in form.GetChosen())
-                    try
-                    {
-                        Downloads.Add(new DownloadRequest
-                        {
-                            ModId = mod.Id, FileId = file.Id, FileName = file.FileName, Folder = _settings.ModFolder, Size = file.Size > 0 ? file.Size : (long?)null,
-                            Title = string.IsNullOrEmpty(file.Name) || file.Name.IndexOf(mod.Name, StringComparison.OrdinalIgnoreCase) >= 0 ? file.Name ?? mod.Name : mod.Name + ": " + file.Name
-                        });
-                    }
-                    catch (DownloadException ex)
-                    {
-                        ShowInfo((file.Name ?? file.FileName) + Line + Line + ex.Message);
-                    }
+                if (NeedsSite)
+                    StartOnSite(mod, form.GetChosen().First());
+                else
+                    foreach (NexusFile file in form.GetChosen())
+                        StartDownload(mod.Id, mod.Name, file);
+            }
+        }
+
+        /// <param name="modName">Null if it isn't known.</param>
+        private bool StartDownload(int modId, string modName, NexusFile file)
+        {
+            try
+            {
+                Downloads.Add(new DownloadRequest
+                {
+                    ModId = modId, FileId = file.Id, FileName = file.FileName, Folder = _settings.ModFolder, Size = file.Size > 0 ? file.Size : (long?)null,
+                    Title = modName == null || string.IsNullOrEmpty(file.Name) || file.Name.IndexOf(modName, StringComparison.OrdinalIgnoreCase) >= 0 ? file.Name ?? modName ?? file.FileName : modName + ": " + file.Name
+                });
+                return true;
+            }
+            catch (DownloadException ex)
+            {
+                ShowInfo((file.Name ?? file.FileName) + Line + Line + ex.Message);
+                return false;
             }
         }
 
@@ -114,7 +124,7 @@ namespace ModTether.Forms
         {
             try
             {
-                return await _nexus.GetDownloadAddressAsync(request.ModId, request.FileId, stop);
+                return await _nexus.GetDownloadAddressAsync(request.ModId, request.FileId, _tickets.TryGetValue(request.FileId, out NexusTicket ticket) ? ticket : null, stop);
             }
             catch (NexusException ex)
             {

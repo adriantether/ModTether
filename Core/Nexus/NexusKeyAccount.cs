@@ -179,17 +179,27 @@ namespace ModTether.Core.Nexus
             return result;
         }
 
-        public async Task<Uri> GetDownloadAddressAsync(int modId, long fileId, CancellationToken stop)
+        public async Task<Uri> GetDownloadAddressAsync(int modId, long fileId, NexusTicket ticket, CancellationToken stop)
         {
             string key = SignedInKey();
-            if (User != null && !User.IsPremium)
-                throw new NexusException("Nexus only lets Premium accounts download inside another program. You can still get the file from its Nexus page.");
-            List<NexusAddressReply> places = await AskAsync<List<NexusAddressReply>>(key, ModAddress + modId + "/files/" + fileId + "/download_link.json", stop);
+            bool isPremium = User != null && User.IsPremium;
+            if (ticket != null && ticket.HasRunOut && isPremium)
+                ticket = null; // It works without one too.
+            if (ticket == null && !isPremium)
+                throw new NexusException("With a free account, a download has to start on the Nexus page of the mod. Press Mod Manager Download there.");
+            if (ticket != null && ticket.HasRunOut)
+                throw new NexusException(TicketRanOut);
+            string place = ModAddress + modId + "/files/" + fileId + "/download_link.json";
+            List<NexusAddressReply> places = await AskAsync<List<NexusAddressReply>>(key, ticket == null ? place : place + "?key=" + Uri.EscapeDataString(ticket.Key) + "&expires=" + ticket.Expires, stop);
             if (places == null)
-                throw new NexusException("Nexus wouldn't give this file. It may have been taken off, or your account may not be a Premium one any more.");
+                throw new NexusException(isPremium ? "Nexus wouldn't give this file. It may have been taken off, or your account may not be a Premium one any more."
+                    : "Nexus wouldn't give this file. It may have been taken off, or you may be logged in on the site with another account than here.");
             string first = places.Select(p => p?.URI).FirstOrDefault(p => !string.IsNullOrEmpty(p)); // The first is the one that the user prefers, as set on the site.
             return Uri.TryCreate(first, UriKind.Absolute, out Uri address) ? address : throw NotUnderstood(null);
         }
+
+        private const string TicketMark = "/download_link.json?key=";
+        private const string TicketRanOut = "The button's pass for this file has run out, as Nexus only lets it work for a while. Press Mod Manager Download on its Nexus page again, and it carries on here.";
 
         private static DateTime FromStamp(long seconds)
         {
@@ -207,7 +217,7 @@ namespace ModTether.Core.Nexus
             if (string.IsNullOrEmpty(user?.name))
                 throw NotUnderstood(null);
             _key = key;
-            return new NexusUser { Name = user.name, IsPremium = user.is_premium };
+            return new NexusUser { Name = user.name, IsPremium = user.is_premium, Id = user.user_id ?? 0 };
         }
 
         /// <summary>Sends one request. Null if there is nothing at that address, or it isn't for this user.</summary>
@@ -227,6 +237,8 @@ namespace ModTether.Core.Nexus
                             throw new NexusKeyException();
                         if (address != CheckAddress && (reply.StatusCode == HttpStatusCode.Forbidden || reply.StatusCode == HttpStatusCode.NotFound))
                             return null;
+                        if (address.Contains(TicketMark) && (reply.StatusCode == HttpStatusCode.BadRequest || reply.StatusCode == HttpStatusCode.Gone))
+                            throw new NexusException(TicketRanOut);
                         if ((int)reply.StatusCode == 429)
                             throw new NexusException("Nexus Mods has had too many requests from this account for now. Try again in an hour.");
                         if (reply.StatusCode != HttpStatusCode.OK)

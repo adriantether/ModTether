@@ -54,7 +54,7 @@ namespace ModTether.Forms
         private readonly Dictionary<int, ModPage> _seen = new Dictionary<int, ModPage>(); // The pages of this search so far, so that going back doesn't ask again.
         private readonly Dictionary<int, byte[]> _pictureFiles = new Dictionary<int, byte[]>(); // By the number of the mod, so that going back to one doesn't fetch it again. Null if it has none.
         private CancellationTokenSource _asking, _picturing;
-        private ColumnHeader _pageColumn; // What only this page is sorted by, as Nexus can't sort by it. Null if it's as Nexus sent it.
+        private ColumnHeader _pageColumn; // The heading that the mods on this page are sorted by. Null if it's as Nexus sent it.
         private bool _isPageUpwards;
         private bool _filling;
 
@@ -129,32 +129,29 @@ namespace ModTether.Forms
                 UseOrder();
         }
 
-        /// <summary>The columns that Nexus can sort by.</summary>
+        /// <summary>For the columns that Nexus can sort by too.</summary>
         private ModSort? SortOf(ColumnHeader column)
         {
             return column == colMod ? ModSort.Name : column == colDownloads ? ModSort.Downloads : column == colLiked ? ModSort.Endorsements : column == colAdded ? ModSort.Added : (ModSort?)null;
         }
 
-        /// <summary>Sorts by a column, and the other way round if it was already.</summary>
+        /// <summary>Sorts the mods on this page by a column, and the other way round if they were already. It never fetches others: that's what Show first is for.</summary>
         private void listMods_ColumnClick(object sender, ColumnClickEventArgs e)
         {
             if (_page == null)
                 return;
             ColumnHeader column = listMods.Columns[e.Column];
-            ModSort? sort = SortOf(column);
-            if (sort == null)
-            {
-                _isPageUpwards = _pageColumn == column ? !_isPageUpwards : column != colHere; // The ones that the user has come first.
-                _pageColumn = column;
-                ShowPage();
-                return;
-            }
             Order now = Orders[cboSort.SelectedIndex];
-            bool isUpwards = _pageColumn == null && now.Sort == sort ? !now.IsUpwards : sort == ModSort.Name;
-            _filling = true;
-            cboSort.SelectedIndex = Array.FindIndex(Orders, o => o.Sort == sort && o.IsUpwards == isUpwards);
-            _filling = false;
-            UseOrder();
+            _isPageUpwards = _pageColumn == column ? !_isPageUpwards : _pageColumn == null && SortOf(column) == now.Sort ? !now.IsUpwards
+                : column == colMod || column == colCategory || column == colAuthor; // Names from A, and the rest with the highest, the newest or the ones that the user has first.
+            _pageColumn = column;
+            NexusMod selected = Selected;
+            ShowPage();
+            ListViewItem row = listMods.Items.Cast<ListViewItem>().FirstOrDefault(r => r.Tag == selected);
+            if (row == null)
+                return;
+            row.Selected = row.Focused = true;
+            row.EnsureVisible();
         }
 
         private void UseOrder()
@@ -193,7 +190,7 @@ namespace ModTether.Forms
         private List<NexusMod> ModsToShow()
         {
             List<NexusMod> mods = _page?.Mods ?? new List<NexusMod>();
-            return _pageColumn == null ? mods : SortBy(mods, m => _pageColumn == colCategory ? m.Category : _pageColumn == colAuthor ? m.Author : _host.WhereIs(m), _isPageUpwards);
+            return _pageColumn == null ? mods : SortBy(mods, m => SortOf(_pageColumn) is ModSort sort ? KeyOf(m, sort) : _pageColumn == colCategory ? m.Category : _pageColumn == colAuthor ? m.Author : _host.WhereIs(m), _isPageUpwards);
         }
 
         /// <summary>The arrow in the heading of the column that it's sorted by.</summary>
@@ -509,7 +506,7 @@ namespace ModTether.Forms
 
         private string Describe(ColumnHeader column)
         {
-            return column == colCategory ? "category" : column == colAuthor ? "author" : "what you have";
+            return column == colMod ? "name" : column == colDownloads ? "downloads" : column == colLiked ? "endorsements" : column == colAdded ? "date added" : column == colCategory ? "category" : column == colAuthor ? "author" : "what you have";
         }
 
         private void ShowState()
@@ -524,8 +521,9 @@ namespace ModTether.Forms
             btnOpen.Enabled = Selected != null;
             string why = _host.WhyNoDownload();
             btnDownload.Enabled = Selected != null && why == null;
-            lblNoDownload.Visible = why != null;
-            lblNoDownload.Text = "Download is off because " + why;
+            string note = why != null ? "Download is off because " + why : _host.DownloadNote();
+            lblNoDownload.Visible = note != null;
+            lblNoDownload.Text = note ?? "";
             lblNoDownload.MaximumSize = new Size(Math.Max(200, pnlPages.ClientSize.Width - pnlPages.Padding.Horizontal), 0); // So that it wraps.
             lblPage.Text = total == 0 ? "" : (first + 1).ToString("N0") + " to " + last.ToString("N0") + " of " + total.ToString("N0") + " mods " + _when + (IsOnlyPage ? ", this page by " + Describe(_pageColumn) : "");
             lblUse.Text = _host.DescribeUse();
@@ -571,8 +569,8 @@ namespace ModTether.Forms
                 : _page.Mods.Count == 0 ? "There's nothing here. Choose a longer time."
                 : txtPage.Focused && ReadPage() == null ? "There's no such page. Type a number from 1 to " + PageCount.ToString("N0") + ", and press Enter."
                 : txtPage.Focused && ReadPage() != PageNumber ? "Press Enter to go to page " + txtPage.Text.Trim() + "."
-                : IsOnlyPage ? "Nexus can't sort by " + Describe(_pageColumn) + ", so that only sorts the mods on this page. The headings Mod, Downloads, Endorsed and Added sort all of them."
-                : "Coloured rows are mods you already have. Click a mod to see what it is, or a heading to sort by it. To get one, press " + (_host.WhyNoDownload() == null ? "Download, and choose its file." : "Open its Nexus page, and save the download in your mod folder.") + " Mods for adults aren't in this list.";
+                : IsOnlyPage ? "A heading only sorts the mods on this page, now by " + Describe(_pageColumn) + ". To choose which of all the mods come first, use Show first at the top."
+                : "Coloured rows are mods you already have. Click a mod to see what it is, or a heading to sort this page by it. To get one, press " + (_host.WhyNoDownload() == null ? "Download, and choose its file." : "Open its Nexus page, and save the download in your mod folder.") + " Mods for adults aren't in this list.";
         }
 
         private string WhyOff(Control button)

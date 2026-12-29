@@ -32,6 +32,8 @@ namespace ModTether.Core
         /// <summary>Ask first if a download is over DownloadLimit, which is in megabytes.</summary>
         public bool WarnAboutDownloads { get; set; } = true;
         public int DownloadLimit { get; set; } = 5;
+        /// <summary>Offer to take over the Mod Manager Download buttons of the Nexus site. Off once the user has said no.</summary>
+        public bool OfferSiteLinks { get; set; } = true;
         /// <summary>The main window's place on the screen. A width of 0 means it hasn't been saved yet.</summary>
         public int WindowLeft { get; set; }
         public int WindowTop { get; set; }

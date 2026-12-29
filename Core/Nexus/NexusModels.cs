@@ -19,6 +19,27 @@ namespace ModTether.Core.Nexus
     {
         public string Name { get; internal set; }
         public bool IsPremium { get; internal set; }
+        /// <summary>The user's number on the site. 0 if Nexus didn't say.</summary>
+        public long Id { get; internal set; }
+    }
+
+    /// <summary>Lets a free account download one file. The site gives it when the user presses the Mod Manager Download button there, and it only works for a while.</summary>
+    public class NexusTicket
+    {
+        public NexusTicket(string key, long expires)
+        {
+            Key = key;
+            Expires = expires;
+        }
+
+        public string Key { get; }
+        /// <summary>In seconds since 1970.</summary>
+        public long Expires { get; }
+
+        public bool HasRunOut
+        {
+            get { return DateTimeOffset.UtcNow.ToUnixTimeSeconds() >= Expires; }
+        }
     }
 
     /// <summary>How many times the app may still ask Nexus something. It's counted per account, so other programs that use it count too.</summary>
@@ -98,6 +119,7 @@ namespace ModTether.Core.Nexus
     {
         public string name { get; set; }
         public bool is_premium { get; set; }
+        public long? user_id { get; set; }
     }
 
     internal class NexusUpdatedReply

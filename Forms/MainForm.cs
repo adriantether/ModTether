@@ -25,7 +25,12 @@ namespace ModTether.Forms
         private GameState _game = new GameState();
         private bool _filling; // True while code, not the user, is changing the controls.
 
-        public MainForm()
+        public MainForm() : this(null)
+        {
+        }
+
+        /// <param name="link">The link from the Nexus site that the app was started with, or null.</param>
+        public MainForm(string link)
         {
             InitializeComponent();
             AppFonts.ApplyTo(this);
@@ -43,6 +48,7 @@ namespace ModTether.Forms
             LoadThemes();
             UseTheme(Theme.Find(_settings.Theme));
             ShowPages(_modPages);
+            StartLinks(link);
         }
 
         private async void MainForm_Shown(object sender, EventArgs e)
@@ -51,6 +57,7 @@ namespace ModTether.Forms
             DetectMissingSettings();
             await OpenGameAsync();
             await StartBackupsAsync();
+            _isOpen = true;
         }
 
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)

@@ -250,7 +250,7 @@ namespace ModTether.Forms
             this.cboSort.Size = new System.Drawing.Size(150, 24);
             this.cboSort.TabIndex = 10;
             this.cboSort.SelectedIndexChanged += new System.EventHandler(this.cboSort_SelectedIndexChanged);
-            this.toolTip.SetToolTip(this.cboSort, "Which mods come first in the list. Clicking a heading in the list does the same.");
+            this.toolTip.SetToolTip(this.cboSort, "Which of all the mods come first. Clicking a heading in the list only sorts the mods on the page that you're looking at.");
             this.cboSort.Name = "cboSort";
             // 
             // listMods

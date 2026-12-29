@@ -55,7 +55,9 @@ namespace ModTether.Core.Nexus
         /// <summary>Every file on a mod's page, old ones too, and which replaced which. Takes one request. Null if the page is hidden or was removed.</summary>
         Task<NexusModFiles> GetFilesAsync(int modId, CancellationToken stop);
 
-        /// <summary>Where a file can be downloaded from. The address only works for a while. Takes one request. Nexus only gives it to Premium accounts, and for others this throws.</summary>
-        Task<Uri> GetDownloadAddressAsync(int modId, long fileId, CancellationToken stop);
+        /// <summary>Where a file can be downloaded from. The address only works for a while. Takes one request.
+        /// Nexus only gives it to Premium accounts, or to somebody with a ticket for that file, and for others this throws.</summary>
+        /// <param name="ticket">Null if there is none.</param>
+        Task<Uri> GetDownloadAddressAsync(int modId, long fileId, NexusTicket ticket, CancellationToken stop);
     }
 }

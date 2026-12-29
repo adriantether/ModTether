@@ -35,7 +35,8 @@ THE WORKBENCH
 - Trading Post looks through the mods on Nexus Mods: everything, or what was added in the last day, week, month or year,
   or between two dates. It opens empty, and asks Nexus for nothing until you choose something.
 - Downloads gets mods from the Trading Post, several at once, and shows how each one is going. It asks first if one is over
-  your limit, which is 5 MB until you change it. This needs a Nexus Premium account for now.
+  your limit, which is 5 MB until you change it. With a free Nexus account, your browser opens at the file. Press
+  Slow download there, and it comes to ModTether by itself. The first time, ModTether asks to set that up.
 - Strongbox backs up your saves, settings, plugin list and mods, and puts them back. It asks before it does anything,
   and Stop undoes what it has done so far. Keep the backups on another drive than the game if you can.
 

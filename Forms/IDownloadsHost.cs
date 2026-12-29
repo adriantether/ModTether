@@ -19,6 +19,21 @@ namespace ModTether.Forms
         /// <summary>How long that many bytes will take, in words, going by what was downloaded before. Null if there's no telling.</summary>
         string GuessTime(long bytes);
 
+        /// <summary>True for a free account, where each download has to be started on the site.</summary>
+        bool NeedsSite { get; }
+
+        /// <summary>True if the Mod Manager Download buttons on the site come to this app. Setting it tells the user if that doesn't work.</summary>
+        bool TakesLinks { get; set; }
+
+        /// <summary>Checks if a link gets here, and tells the user.</summary>
+        void TestLinks();
+
+        /// <summary>Which program gets them now, in a sentence.</summary>
+        string DescribeLinks();
+
+        /// <summary>The files of a mod, on the site.</summary>
+        void OpenModPage(int modId);
+
         void OpenPage(string address);
 
         void OpenModFolder();

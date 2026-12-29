@@ -82,7 +82,7 @@ namespace ModTether.Forms
             lnkAccount.LinkColor = lnkAccount.VisitedLinkColor = isPremium ? _theme.Installed : _theme.Text;
             lnkAccount.BackColor = System.Drawing.Color.Transparent; // The bar behind it has a pattern in some themes.
             toolTip.SetToolTip(lnkAccount, (!IsConnected ? "You're not connected to Nexus Mods, so mods can't be downloaded in ModTether yet." : isPremium ? "You can download mods in ModTether, from the Trading Post."
-                : "Nexus only lets Premium accounts download inside another program. With a free account, get mods from their Nexus page.") + " Click to open your Nexus account.");
+                : "You can download mods from the Trading Post. With a free account, each download starts on the Nexus page, and then comes here by itself.") + " Click to open your Nexus account.");
         }
 
         private void lnkAccount_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)

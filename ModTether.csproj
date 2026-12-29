@@ -197,6 +197,10 @@
       <SubType>Code</SubType>
       <DependentUpon>MainForm.cs</DependentUpon>
     </Compile>
+    <Compile Update="Forms\MainForm.SiteLinks.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
     <Compile Update="Forms\MainForm.Downloads.cs">
       <SubType>Code</SubType>
       <DependentUpon>MainForm.cs</DependentUpon>

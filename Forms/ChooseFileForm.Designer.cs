@@ -190,7 +190,7 @@ namespace ModTether.Forms
             // btnDownload
             // 
             this.btnDownload.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
-            this.btnDownload.Size = new System.Drawing.Size(130, 32);
+            this.btnDownload.Size = new System.Drawing.Size(150, 32);
             this.btnDownload.TabIndex = 0;
             this.btnDownload.Text = "Download";
             this.btnDownload.UseVisualStyleBackColor = true;

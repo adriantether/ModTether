@@ -31,7 +31,11 @@ namespace ModTether.Forms
             _filling = false;
             _help = new HelpLine(this, lblHelp, toolTip, WhatNext, WhyOff, lblOff);
             _downloads.Changed += (sender, e) => ShowDownloads();
-            VisibleChanged += (sender, e) => ShowDownloads();
+            VisibleChanged += (sender, e) =>
+            {
+                ShowDownloads();
+                ShowLinks();
+            };
             ShowDownloads();
         }
 
@@ -107,6 +111,7 @@ namespace ModTether.Forms
             btnCancel.Enabled = selected.Any(d => d.IsActive);
             btnRetry.Enabled = selected.Any(d => d.CanRetry);
             btnCancelAll.Enabled = _downloads.All.Any(d => d.IsActive);
+            btnPage.Enabled = selected.Count == 1;
             btnClear.Enabled = _downloads.All.Any(d => !d.IsActive);
             Set(lblDetail, selected.Count != 1 ? "" : selected[0].Problem ?? selected[0].Request.FileName + (selected[0].State == DownloadState.Done ? " is in your mod folder, and in the list on the left under Not installed yet." : ""));
             lblDetail.ForeColor = selected.Count == 1 && selected[0].State == DownloadState.Failed ? _theme.Missing : _theme.Text;
@@ -135,7 +140,37 @@ namespace ModTether.Forms
             return text + ", " + Math.Min(100, received * 100 / total) + "%" + (speed > 0 ? ", about " + Amounts.Time(TimeSpan.FromSeconds(Math.Min(1e6, Math.Max(0, total - received) / speed))) + " left" : "");
         }
 
+        /// <summary>Another program may have taken the links since, so this looks again each time.</summary>
+        internal void ShowLinks()
+        {
+            _filling = true;
+            chkLinks.Checked = _host.TakesLinks;
+            _filling = false;
+            btnTest.Enabled = chkLinks.Checked;
+            Set(lblLinks, _host.DescribeLinks());
+            _help?.Show();
+        }
+
         // ---------------------------------------------------------------- buttons
+
+        private void chkLinks_CheckedChanged(object sender, EventArgs e)
+        {
+            if (_filling)
+                return;
+            _host.TakesLinks = chkLinks.Checked;
+            ShowLinks();
+        }
+
+        private void btnTest_Click(object sender, EventArgs e)
+        {
+            _host.TestLinks();
+        }
+
+        private void btnPage_Click(object sender, EventArgs e)
+        {
+            if (Selected.Count == 1)
+                _host.OpenModPage(Selected[0].Request.ModId);
+        }
 
         private void listDownloads_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -202,7 +237,7 @@ namespace ModTether.Forms
         private string WhatNext()
         {
             return chkWarn.Checked && ReadLimit() == null ? "The limit has to be a whole number of megabytes, such as 5. Until then it stays at " + _host.WarnAbove + "."
-                : _downloads.All.Count == 0 ? "Start here: press Find mods, choose a mod, and press Download there."
+                : _downloads.All.Count == 0 ? _host.NeedsSite ? "Start here: press Find mods, choose a mod, and press Download there. You can also press Mod Manager Download on any Fallout 4 mod's Nexus page." : "Start here: press Find mods, choose a mod, and press Download there."
                 : _downloads.All.Any(d => d.State == DownloadState.Failed) ? "One of them didn't work. Click it to see why, and press Try again."
                 : _downloads.All.Any(d => d.IsActive) ? "You can carry on with other things. Two download at a time, and the rest wait their turn. Each mod goes in the list on the left by itself when it's done."
                 : "All done. The mods are in the list on the left, under Not installed yet. Click one there to install it.";
@@ -210,11 +245,13 @@ namespace ModTether.Forms
 
         private string WhyOff(Control button)
         {
+            if (button == btnTest)
+                return "the box beside it isn't ticked, so there's nothing to test.";
             if (_downloads.All.Count == 0)
                 return "there are no downloads yet.";
             return button == btnCancelAll ? "nothing is being downloaded." : button == btnClear ? "none of them has finished yet."
                 : Selected.Count == 0 ? "no download is selected. Click one first."
-                : button == btnCancel ? "this one isn't being downloaded any more." : button == btnRetry ? "that's only for one that was cancelled or didn't work." : null;
+                : button == btnPage ? "more than one is selected. Click one of them." : button == btnCancel ? "this one isn't being downloaded any more." : button == btnRetry ? "that's only for one that was cancelled or didn't work." : null;
         }
 
         // ---------------------------------------------------------------- looks
@@ -228,8 +265,10 @@ namespace ModTether.Forms
             TradingPost.ApplyTo(pnlHeader, lblTitle, lblAbout);
             lblEmpty.BackColor = theme.Surface;
             lblEmpty.Text = "Nothing is being downloaded." + Environment.NewLine + Environment.NewLine + "Press Find mods to look for some on Nexus Mods.";
+            lblLinks.ForeColor = theme.Muted;
             txtWarn.Enabled = chkWarn.Checked;
             ShowDownloads();
+            ShowLinks();
         }
 
         private void list_DrawColumnHeader(object sender, DrawListViewColumnHeaderEventArgs e)

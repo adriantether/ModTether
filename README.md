@@ -470,11 +470,11 @@ Everything behind the page is in `Core/Backups`, and none of it knows about the 
 - It opens empty, and asks Nexus for nothing until you choose something.
 - **Added in** has All time, 24 Hours, 7 Days, 14 Days, 28 Days and 1 Year. Or fill in one or two dates and press **Go**: with only the first it shows everything since then, and with only the last everything up to then.
 - **Show first** chooses which mods are at the top, such as the newest or the most downloaded.
-- Click a heading in the list to sort by it, and again to turn it round. **Mod**, **Downloads**, **Endorsed** and **Added** sort everything, which is one request. Nexus can't sort by the others, so those sort the 50 mods on the page.
+- Click a heading in the list to sort the mods on the page by it, and again to turn it round. That never fetches other mods, so it takes no request. To choose which of all the mods come first, use **Show first**, which takes one.
 - Click a mod for its picture and description.
 - Mods you already have stand out: the row is coloured, and **On this PC** has a label. Green is **Installed**, and the other colour is **Downloaded** (in your mod folder, not installed yet) or **Downloading**. It goes by the mod's number on Nexus, which is in the name of the file. If you renamed the file, it goes by the name of the mod, and that has to be the same.
 - Pictures come from the internet, so on a slow connection they take a bit. The box shows how far it is, and says so if it's slow. It fetches the smaller copy if Nexus has one, and going back to a mod doesn't fetch it again.
-- **Download...** shows the files of the mod, to choose from. See Downloads, below. For now that needs a Nexus Premium account, as Nexus doesn't let others download inside another program. The top of the main window says which kind of account you have, as Nexus told ModTether when you connected. If downloading is off, the line above the buttons says why.
+- **Download...** shows the files of the mod, to choose from. See Downloads, below. With a free Nexus account it works a little differently, see Free accounts, below. The top of the main window says which kind of account you have, as Nexus told ModTether when you connected. If downloading is off, the line above the buttons says why.
 - **Open its Nexus page** opens its files in your browser. Save the download in your mod folder, press F5, and it's in the mod list.
 - It shows 50 mods at a time. The bar under the list has **First**, **Previous** and **Next**, and the page you're on. Type another number there and press Enter to jump to it. Each page is one request. Going back to one you've seen takes none, and neither do the pictures. Mods for adults are left out.
 - You don't have to be signed in. If you're connected, the requests are your account's, so both numbers under the mod list count them. The page shows them too.
@@ -503,6 +503,31 @@ Press **Download...** on the Trading Post, and choose a file. It goes in your mo
 - If you close ModTether while something is downloading, it asks first. Unfinished downloads start again from the beginning next time.
 - Looking at a mod's files takes one Nexus request, and each download takes one more. If the connection is lost for long, it may take another.
 
+### Free accounts
+
+Nexus lets a free account download too, as long as each download starts on its site:
+
+1. Press **Download...** on the Trading Post. The first time, ModTether asks to be the program for the site's **Mod Manager Download** buttons. Press **Set it up**.
+2. Choose a file and press **Get it on Nexus...**. Your browser opens at that file.
+3. Press **Slow download** there and wait for the countdown. The browser may ask if it can open ModTether. Say yes, and the file goes in the Downloads page like any other.
+
+- **Test it**, at the bottom of the Downloads page, checks that Windows gives these links to ModTether. Nothing is downloaded. If that works and a button on the site still does nothing, your browser is stopping it, and the message says where to look.
+- **Open its Nexus page** also asks once if you want the buttons to come to ModTether, when they go to another program.
+- You can also press **Mod Manager Download** on any Fallout 4 mod's page. That works with a Premium account too. If ModTether isn't open, it starts.
+- Be logged in to the same account in your browser and in ModTether.
+- The button gives a pass for one file, which only works for a while. If it runs out while a download waits its turn, press the button once more and it carries on. **Nexus page** on the Downloads page takes you there.
+- Only one program on a PC gets these buttons. If that was Vortex or Mod Organizer, ModTether remembers it. Buttons for other games still go there, and unticking the box at the bottom of the Downloads page gives them all back. If you open that other program later, it may take them again. Tick the box to change it back.
+
+| To change | Edit |
+|---|---|
+| How the links get here | `SiteLinksFactory.cs`: return your own `ISiteLinks` |
+| Which links are accepted | `SiteLink`, in `SiteLinksModels.cs` |
+| What is written in the registry | `WindowsRegister`, in `LinkRegister.cs`. It only writes for the current user, under `Software\Classes\nxm` and `Software\ModTether` |
+
+Windows starts a second ModTether for each link. That one hands the link to the one that is open, through `LinkPipe.cs`, and closes. It's all in `Core/SiteLinks`, which knows nothing about downloading. `MainForm.SiteLinks.cs` joins the two. Any web page can make such a link, so one that isn't exactly for a file of a Fallout 4 mod is refused.
+
+### Changing it
+
 | To change | Edit |
 |---|---|
 | How files are downloaded | `DownloadsFactory.cs`: return your own `IDownloads` |
@@ -516,7 +541,7 @@ Press **Download...** on the Trading Post, and choose a file. It goes in your mo
 
 **Settings > Nexus Mods account** signs in with a personal API key, which you get from your Nexus settings page. Once connected, you can check your mods for updates; see below.
 
-- The key is only ever sent to `api.nexusmods.com`. Nothing is sent until you open that window or press **Connect** under the mod list.
+- The key is only ever sent to `api.nexusmods.com`. Nothing is sent until you open that window, press **Connect** under the mod list, or start a download on the Nexus site.
 - **Remember me** keeps it in `%LOCALAPPDATA%\ModTether\nexus-key.bin`, encrypted by Windows so that only your login on this PC can read it. The app then logs in by itself when you open the window.
 - **Sign out** keeps a remembered key, so **Log in** works without pasting it again. **Forget key** deletes it from this PC. Never put a key in the code.
 - Nexus only allows personal keys for testing. Before a version with this in it is released, [the app has to be registered with them](https://help.nexusmods.com/article/114-api-acceptable-use-policy), and `NexusFactory` changed to use their login.

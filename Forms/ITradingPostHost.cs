@@ -20,6 +20,9 @@ namespace ModTether.Forms
         /// <summary>Why mods can't be downloaded here, or null if they can.</summary>
         string WhyNoDownload();
 
+        /// <summary>What's good to know before downloading, or null if there's nothing special.</summary>
+        string DownloadNote();
+
         /// <summary>Shows the files of a mod, and downloads the ones that the user picks.</summary>
         void ChooseDownload(NexusMod mod);
 

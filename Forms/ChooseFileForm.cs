@@ -105,11 +105,11 @@ namespace ModTether.Forms
         private void ShowChoice()
         {
             List<NexusFile> chosen = GetChosen();
-            btnDownload.Enabled = chosen.Count > 0;
-            btnDownload.Text = chosen.Count > 1 ? "Download " + chosen.Count : "Download";
+            btnDownload.Enabled = chosen.Count > 0 && (chosen.Count == 1 || !_host.NeedsSite);
+            btnDownload.Text = _host.NeedsSite ? "Get it on Nexus..." : chosen.Count > 1 ? "Download " + chosen.Count : "Download";
             string about = chosen.Count == 1 ? Plain(chosen[0].Description) : "";
             lblFile.Text = chosen.Count == 0 ? "" : chosen.Count > 1 ? "Selected: " + string.Join(", ", chosen.Select(f => f.Name)) + "." : about == "" ? "The author didn't write anything about this file." : about;
-            string warning = Warning(chosen);
+            string warning = Warning(chosen, _host);
             lblSize.Text = chosen.Count == 0 ? "" : warning ?? SizeOf(chosen) + "." + (_host.GuessTime(chosen.Sum(f => f.Size)) is string time ? " That takes about " + time + "." : "");
             lblSize.BackColor = warning == null ? BackColor : _theme.NoticeBack;
             lblSize.ForeColor = warning == null ? _theme.Text : _theme.NoticeText;
@@ -122,13 +122,13 @@ namespace ModTether.Forms
         }
 
         /// <summary>Null if it's not over the limit. If the size isn't known, it might be.</summary>
-        private string Warning(List<NexusFile> files)
+        private static string Warning(List<NexusFile> files, IDownloadsHost host)
         {
-            int? limit = _host.WarnAbove;
+            int? limit = host.WarnAbove;
             long size = files.Sum(f => f.Size);
             if (limit == null || files.Count == 0 || (size <= limit * Amounts.Megabyte && files.All(f => f.Size > 0)))
                 return null;
-            string time = _host.GuessTime(size);
+            string time = host.GuessTime(size);
             return SizeOf(files) + (files.Any(f => f.Size == 0) ? ", so it could be" : ", which is") + " over your limit of " + limit.Value.ToString("N0") + " MB."
                 + (time == null ? "" : " At the speed of your last download, it takes about " + time + ".");
         }
@@ -142,17 +142,21 @@ namespace ModTether.Forms
 
         private void btnDownload_Click(object sender, EventArgs e)
         {
-            List<NexusFile> chosen = GetChosen(), here = chosen.Where(_host.IsHere).ToList();
-            if (chosen.Count == 0)
-                return;
-            if (here.Count > 0 && !ThemedMessage.Confirm(this, "You have this in your mod folder already:" + Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, here.Select(f => "    " + f.Name))
+            List<NexusFile> chosen = GetChosen();
+            if (chosen.Count > 0 && IsSure(this, chosen, _host))
+                DialogResult = DialogResult.OK;
+        }
+
+        /// <summary>Asks first if the user has a file already, or if it's over the limit. True to go ahead.</summary>
+        internal static bool IsSure(IWin32Window owner, List<NexusFile> chosen, IDownloadsHost host)
+        {
+            List<NexusFile> here = chosen.Where(host.IsHere).ToList();
+            if (here.Count > 0 && !ThemedMessage.Confirm(owner, "You have this in your mod folder already:" + Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, here.Select(f => "    " + f.Name))
                 + Environment.NewLine + Environment.NewLine + "Downloading it again replaces that file.", "You have this already", "Download again", "Cancel", MessageBoxIcon.Question, true))
-                return;
-            string warning = Warning(chosen);
-            if (warning != null && !ThemedMessage.Confirm(this, warning + Environment.NewLine + Environment.NewLine + "Do you want to download it? You can still cancel it later, on the Downloads page. That's also where you can change your limit.",
-                "A big download", "Download", "Cancel", MessageBoxIcon.Warning))
-                return;
-            DialogResult = DialogResult.OK;
+                return false;
+            string warning = Warning(chosen, host);
+            return warning == null || ThemedMessage.Confirm(owner, warning + Environment.NewLine + Environment.NewLine + "Do you want to download it? You can still cancel it later, on the Downloads page. That's also where you can change your limit.",
+                "A big download", "Download", "Cancel", MessageBoxIcon.Warning);
         }
 
         private void btnPage_Click(object sender, EventArgs e)
@@ -185,6 +189,7 @@ namespace ModTether.Forms
         private string WhatNext()
         {
             return _isAsking ? "One moment..." : listFiles.Items.Count == 0 ? "There's nothing to download here. Its Nexus page may say why."
+                : _host.NeedsSite ? "Press Get it on Nexus. Your browser opens at this file. Press Slow download there and wait for the countdown, and the file comes here by itself. Most mods only need the Main file."
                 : listFiles.Items.Count == 1 ? "Press Download to get this file. It goes in your mod folder, and then it's in your mod list."
                 : "Most mods only need the Main file. Optional ones are extras, and Update ones go on top of the main file. Hold Ctrl and click to choose more than one.";
         }
@@ -193,7 +198,7 @@ namespace ModTether.Forms
         {
             _theme.Apply(this);
             _theme.Apply(toolTip);
-            _help = _help ?? new HelpLine(this, lblHelp, toolTip, WhatNext, c => c != btnDownload ? null : _isAsking ? "Nexus is still being asked." : listFiles.Items.Count == 0 ? "there's no file to download." : "no file is selected. Click one first.", lblOff);
+            _help = _help ?? new HelpLine(this, lblHelp, toolTip, WhatNext, c => c != btnDownload ? null : _isAsking ? "Nexus is still being asked." : listFiles.Items.Count == 0 ? "there's no file to download." : listFiles.SelectedItems.Count > 1 ? "with a free account, files have to be got one at a time. Click one of them." : "no file is selected. Click one first.", lblOff);
             _help.Show();
             _help.UseTheme(_theme);
             TradingPost.ApplyTo(pnlHeader, lblTitle, lblAbout);

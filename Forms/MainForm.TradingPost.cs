@@ -87,6 +87,11 @@ namespace ModTether.Forms
             return WhyNoDownload();
         }
 
+        string ITradingPostHost.DownloadNote()
+        {
+            return NeedsSite ? "You have a free Nexus account. That works too: choose a file with Download, press Slow download on the page that opens, and it comes here by itself." : null;
+        }
+
         void ITradingPostHost.ChooseDownload(NexusMod mod)
         {
             ChooseDownload(mod);
@@ -99,6 +104,7 @@ namespace ModTether.Forms
 
         void ITradingPostHost.OpenPage(string address)
         {
+            OfferLinksForPage();
             Open(address);
         }
     }

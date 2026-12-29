@@ -40,6 +40,11 @@ namespace ModTether.Forms
             this.btnClear = new System.Windows.Forms.Button();
             this.btnFolder = new System.Windows.Forms.Button();
             this.btnFind = new System.Windows.Forms.Button();
+            this.btnPage = new System.Windows.Forms.Button();
+            this.pnlLinks = new System.Windows.Forms.FlowLayoutPanel();
+            this.chkLinks = new ModTether.Forms.ThemedCheckBox();
+            this.lblLinks = new System.Windows.Forms.Label();
+            this.btnTest = new System.Windows.Forms.Button();
             this.listDownloads = new System.Windows.Forms.ListView();
             this.colFile = new System.Windows.Forms.ColumnHeader();
             this.colProgress = new System.Windows.Forms.ColumnHeader();
@@ -58,6 +63,7 @@ namespace ModTether.Forms
             this.pnlHeader.SuspendLayout();
             this.pnlTop.SuspendLayout();
             this.pnlWarn.SuspendLayout();
+            this.pnlLinks.SuspendLayout();
             this.SuspendLayout();
             // 
             // pnlHeader
@@ -104,6 +110,7 @@ namespace ModTether.Forms
             this.pnlTop.Controls.Add(this.btnCancelAll);
             this.pnlTop.Controls.Add(this.btnRetry);
             this.pnlTop.Controls.Add(this.btnClear);
+            this.pnlTop.Controls.Add(this.btnPage);
             this.pnlTop.Controls.Add(this.btnFolder);
             this.pnlTop.Controls.Add(this.btnFind);
             this.pnlTop.Name = "pnlTop";
@@ -151,6 +158,58 @@ namespace ModTether.Forms
             this.btnClear.Click += new System.EventHandler(this.btnClear_Click);
             this.toolTip.SetToolTip(this.btnClear, "Takes the ones that are done, cancelled or failed off this list. Downloaded files stay in your mod folder.");
             this.btnClear.Name = "btnClear";
+            // 
+            // btnPage
+            // 
+            this.btnPage.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
+            this.btnPage.Size = new System.Drawing.Size(110, 32);
+            this.btnPage.TabIndex = 4;
+            this.btnPage.Text = "Nexus page";
+            this.btnPage.UseVisualStyleBackColor = true;
+            this.btnPage.Click += new System.EventHandler(this.btnPage_Click);
+            this.toolTip.SetToolTip(this.btnPage, "Opens the files of the selected mod on the Nexus site, in your browser");
+            this.btnPage.Name = "btnPage";
+            // 
+            // pnlLinks
+            // 
+            this.pnlLinks.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlLinks.Size = new System.Drawing.Size(742, 36);
+            this.pnlLinks.TabIndex = 6;
+            this.pnlLinks.Padding = new System.Windows.Forms.Padding(12, 0, 12, 4);
+            this.pnlLinks.AutoSize = true;
+            this.pnlLinks.Controls.Add(this.chkLinks);
+            this.pnlLinks.Controls.Add(this.btnTest);
+            this.pnlLinks.Controls.Add(this.lblLinks);
+            this.pnlLinks.Name = "pnlLinks";
+            // 
+            // chkLinks
+            // 
+            this.chkLinks.Margin = new System.Windows.Forms.Padding(0, 5, 8, 4);
+            this.chkLinks.TabIndex = 0;
+            this.chkLinks.Text = "Mod Manager Download on the Nexus site comes to ModTether";
+            this.chkLinks.AutoSize = true;
+            this.chkLinks.CheckedChanged += new System.EventHandler(this.chkLinks_CheckedChanged);
+            this.toolTip.SetToolTip(this.chkLinks, "When you press Mod Manager Download on a mod's page, your browser gives the file to one program. This makes that ModTether. Untick it to give it back to the program that had it before.");
+            this.chkLinks.Name = "chkLinks";
+            // 
+            // btnTest
+            // 
+            this.btnTest.Margin = new System.Windows.Forms.Padding(0, 1, 8, 4);
+            this.btnTest.Size = new System.Drawing.Size(80, 28);
+            this.btnTest.TabIndex = 1;
+            this.btnTest.Text = "Test it";
+            this.btnTest.UseVisualStyleBackColor = true;
+            this.btnTest.Click += new System.EventHandler(this.btnTest_Click);
+            this.toolTip.SetToolTip(this.btnTest, "Has Windows open a link like the one behind that button, to see if it gets to ModTether. Nothing is downloaded.");
+            this.btnTest.Name = "btnTest";
+            // 
+            // lblLinks
+            // 
+            this.lblLinks.Margin = new System.Windows.Forms.Padding(0, 7, 0, 4);
+            this.lblLinks.TabIndex = 2;
+            this.lblLinks.AutoSize = true;
+            this.lblLinks.UseMnemonic = false;
+            this.lblLinks.Name = "lblLinks";
             // 
             // btnFolder
             // 
@@ -296,7 +355,7 @@ namespace ModTether.Forms
             // lblOff
             // 
             this.lblOff.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.lblOff.Size = new System.Drawing.Size(742, 42);
+            this.lblOff.Size = new System.Drawing.Size(742, 58);
             this.lblOff.TabIndex = 89;
             this.lblOff.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
             this.lblOff.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -327,6 +386,7 @@ namespace ModTether.Forms
             this.Controls.Add(this.pnlTop);
             this.Controls.Add(this.pnlHeader);
             this.Controls.Add(this.lblDetail);
+            this.Controls.Add(this.pnlLinks);
             this.Controls.Add(this.pnlWarn);
             this.Controls.Add(this.lblOff);
             this.Controls.Add(this.lblHelp);
@@ -336,6 +396,8 @@ namespace ModTether.Forms
             this.pnlTop.ResumeLayout(false);
             this.pnlTop.PerformLayout();
             this.pnlWarn.ResumeLayout(false);
+            this.pnlLinks.ResumeLayout(false);
+            this.pnlLinks.PerformLayout();
             this.pnlWarn.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -354,6 +416,11 @@ namespace ModTether.Forms
         private System.Windows.Forms.Button btnClear;
         private System.Windows.Forms.Button btnFolder;
         private System.Windows.Forms.Button btnFind;
+        private System.Windows.Forms.Button btnPage;
+        private System.Windows.Forms.FlowLayoutPanel pnlLinks;
+        private ModTether.Forms.ThemedCheckBox chkLinks;
+        private System.Windows.Forms.Label lblLinks;
+        private System.Windows.Forms.Button btnTest;
         private System.Windows.Forms.ListView listDownloads;
         private System.Windows.Forms.ColumnHeader colFile;
         private System.Windows.Forms.ColumnHeader colProgress;
