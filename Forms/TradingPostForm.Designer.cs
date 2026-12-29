@@ -59,12 +59,21 @@ namespace ModTether.Forms
             this.lblPicture = new System.Windows.Forms.Label();
             this.picMod = new System.Windows.Forms.PictureBox();
             this.lblMod = new System.Windows.Forms.Label();
+            this.lblOwned = new System.Windows.Forms.Label();
             this.lblSummary = new System.Windows.Forms.Label();
-            this.pnlPages = new System.Windows.Forms.FlowLayoutPanel();
-            this.btnOpen = new System.Windows.Forms.Button();
+            this.pnlPaging = new System.Windows.Forms.FlowLayoutPanel();
+            this.btnFirst = new System.Windows.Forms.Button();
             this.btnPrevious = new System.Windows.Forms.Button();
+            this.lblJump = new System.Windows.Forms.Label();
+            this.txtPage = new System.Windows.Forms.TextBox();
+            this.lblOf = new System.Windows.Forms.Label();
             this.btnNext = new System.Windows.Forms.Button();
             this.lblPage = new System.Windows.Forms.Label();
+            this.pnlPages = new System.Windows.Forms.FlowLayoutPanel();
+            this.btnDownload = new System.Windows.Forms.Button();
+            this.btnOpen = new System.Windows.Forms.Button();
+            this.btnDownloads = new System.Windows.Forms.Button();
+            this.lblNoDownload = new System.Windows.Forms.Label();
             this.lblUse = new System.Windows.Forms.Label();
             this.lblOff = new System.Windows.Forms.Label();
             this.lblHelp = new System.Windows.Forms.Label();
@@ -72,6 +81,7 @@ namespace ModTether.Forms
             this.pnlTop.SuspendLayout();
             this.pnlSort.SuspendLayout();
             this.pnlMod.SuspendLayout();
+            this.pnlPaging.SuspendLayout();
             this.pnlPages.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -325,6 +335,7 @@ namespace ModTether.Forms
             this.pnlMod.Controls.Add(this.lblPicture);
             this.pnlMod.Controls.Add(this.picMod);
             this.pnlMod.Controls.Add(this.lblMod);
+            this.pnlMod.Controls.Add(this.lblOwned);
             this.pnlMod.Controls.Add(this.lblSummary);
             this.pnlMod.Name = "pnlMod";
             // 
@@ -356,46 +367,57 @@ namespace ModTether.Forms
             this.lblMod.UseMnemonic = false;
             this.lblMod.Name = "lblMod";
             // 
+            // lblOwned
+            // 
+            this.lblOwned.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right | System.Windows.Forms.AnchorStyles.Bottom));
+            this.lblOwned.Location = new System.Drawing.Point(230, 104);
+            this.lblOwned.Size = new System.Drawing.Size(500, 20);
+            this.lblOwned.TabIndex = 4;
+            this.lblOwned.AutoEllipsis = true;
+            this.lblOwned.UseMnemonic = false;
+            this.lblOwned.Name = "lblOwned";
+            // 
             // lblSummary
             // 
             this.lblSummary.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right | System.Windows.Forms.AnchorStyles.Bottom));
             this.lblSummary.Location = new System.Drawing.Point(230, 34);
-            this.lblSummary.Size = new System.Drawing.Size(500, 90);
+            this.lblSummary.Size = new System.Drawing.Size(500, 68);
             this.lblSummary.TabIndex = 2;
             this.lblSummary.AutoEllipsis = true;
             this.lblSummary.UseMnemonic = false;
             this.lblSummary.Name = "lblSummary";
             // 
-            // pnlPages
+            // pnlPaging
             // 
-            this.pnlPages.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlPages.Size = new System.Drawing.Size(742, 44);
-            this.pnlPages.TabIndex = 5;
-            this.pnlPages.Padding = new System.Windows.Forms.Padding(12, 2, 12, 4);
-            this.pnlPages.AutoSize = true;
-            this.pnlPages.Controls.Add(this.btnOpen);
-            this.pnlPages.Controls.Add(this.btnPrevious);
-            this.pnlPages.Controls.Add(this.btnNext);
-            this.pnlPages.Controls.Add(this.lblPage);
-            this.pnlPages.Controls.Add(this.lblUse);
-            this.pnlPages.SetFlowBreak(this.lblPage, true);
-            this.pnlPages.Name = "pnlPages";
+            this.pnlPaging.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlPaging.Size = new System.Drawing.Size(742, 42);
+            this.pnlPaging.TabIndex = 3;
+            this.pnlPaging.Padding = new System.Windows.Forms.Padding(12, 6, 12, 2);
+            this.pnlPaging.AutoSize = true;
+            this.pnlPaging.Controls.Add(this.btnFirst);
+            this.pnlPaging.Controls.Add(this.btnPrevious);
+            this.pnlPaging.Controls.Add(this.lblJump);
+            this.pnlPaging.Controls.Add(this.txtPage);
+            this.pnlPaging.Controls.Add(this.lblOf);
+            this.pnlPaging.Controls.Add(this.btnNext);
+            this.pnlPaging.Controls.Add(this.lblPage);
+            this.pnlPaging.Name = "pnlPaging";
             // 
-            // btnOpen
+            // btnFirst
             // 
-            this.btnOpen.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
-            this.btnOpen.Size = new System.Drawing.Size(180, 32);
-            this.btnOpen.TabIndex = 0;
-            this.btnOpen.Text = "Open its Nexus page";
-            this.btnOpen.UseVisualStyleBackColor = true;
-            this.btnOpen.Click += new System.EventHandler(this.btnOpen_Click);
-            this.toolTip.SetToolTip(this.btnOpen, "Opens the files of this mod on the Nexus site, in your browser. Double-clicking it in the list does the same.");
-            this.btnOpen.Name = "btnOpen";
+            this.btnFirst.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
+            this.btnFirst.Size = new System.Drawing.Size(64, 30);
+            this.btnFirst.TabIndex = 0;
+            this.btnFirst.Text = "First";
+            this.btnFirst.UseVisualStyleBackColor = true;
+            this.btnFirst.Click += new System.EventHandler(this.btnFirst_Click);
+            this.toolTip.SetToolTip(this.btnFirst, "Goes back to the first page of mods");
+            this.btnFirst.Name = "btnFirst";
             // 
             // btnPrevious
             // 
             this.btnPrevious.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
-            this.btnPrevious.Size = new System.Drawing.Size(100, 32);
+            this.btnPrevious.Size = new System.Drawing.Size(84, 30);
             this.btnPrevious.TabIndex = 1;
             this.btnPrevious.Text = "Previous";
             this.btnPrevious.UseVisualStyleBackColor = true;
@@ -403,11 +425,41 @@ namespace ModTether.Forms
             this.toolTip.SetToolTip(this.btnPrevious, "Shows the page of mods before this one");
             this.btnPrevious.Name = "btnPrevious";
             // 
+            // lblJump
+            // 
+            this.lblJump.Margin = new System.Windows.Forms.Padding(2, 7, 4, 4);
+            this.lblJump.TabIndex = 2;
+            this.lblJump.Text = "Page";
+            this.lblJump.AutoSize = true;
+            this.lblJump.UseMnemonic = false;
+            this.lblJump.Name = "lblJump";
+            // 
+            // txtPage
+            // 
+            this.txtPage.Margin = new System.Windows.Forms.Padding(0, 4, 4, 4);
+            this.txtPage.Size = new System.Drawing.Size(56, 23);
+            this.txtPage.TabIndex = 3;
+            this.txtPage.MaxLength = 7;
+            this.txtPage.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.txtPage.TextChanged += new System.EventHandler(this.txtPage_TextChanged);
+            this.txtPage.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtPage_KeyDown);
+            this.txtPage.Leave += new System.EventHandler(this.txtPage_Leave);
+            this.toolTip.SetToolTip(this.txtPage, "The page you're on. To jump to another one, type its number here and press Enter.");
+            this.txtPage.Name = "txtPage";
+            // 
+            // lblOf
+            // 
+            this.lblOf.Margin = new System.Windows.Forms.Padding(0, 7, 10, 4);
+            this.lblOf.TabIndex = 4;
+            this.lblOf.AutoSize = true;
+            this.lblOf.UseMnemonic = false;
+            this.lblOf.Name = "lblOf";
+            // 
             // btnNext
             // 
             this.btnNext.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
-            this.btnNext.Size = new System.Drawing.Size(100, 32);
-            this.btnNext.TabIndex = 2;
+            this.btnNext.Size = new System.Drawing.Size(84, 30);
+            this.btnNext.TabIndex = 5;
             this.btnNext.Text = "Next";
             this.btnNext.UseVisualStyleBackColor = true;
             this.btnNext.Click += new System.EventHandler(this.btnNext_Click);
@@ -416,16 +468,74 @@ namespace ModTether.Forms
             // 
             // lblPage
             // 
-            this.lblPage.Margin = new System.Windows.Forms.Padding(4, 10, 0, 4);
-            this.lblPage.TabIndex = 3;
+            this.lblPage.Margin = new System.Windows.Forms.Padding(6, 7, 0, 4);
+            this.lblPage.TabIndex = 6;
             this.lblPage.AutoSize = true;
             this.lblPage.UseMnemonic = false;
             this.lblPage.Name = "lblPage";
             // 
+            // pnlPages
+            // 
+            this.pnlPages.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlPages.Size = new System.Drawing.Size(742, 44);
+            this.pnlPages.TabIndex = 5;
+            this.pnlPages.Padding = new System.Windows.Forms.Padding(12, 2, 12, 4);
+            this.pnlPages.AutoSize = true;
+            this.pnlPages.Controls.Add(this.lblNoDownload);
+            this.pnlPages.Controls.Add(this.btnDownload);
+            this.pnlPages.Controls.Add(this.btnOpen);
+            this.pnlPages.Controls.Add(this.btnDownloads);
+            this.pnlPages.Controls.Add(this.lblUse);
+            this.pnlPages.SetFlowBreak(this.lblNoDownload, true);
+            this.pnlPages.Name = "pnlPages";
+            // 
+            // btnDownload
+            // 
+            this.btnDownload.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
+            this.btnDownload.Size = new System.Drawing.Size(120, 32);
+            this.btnDownload.TabIndex = 0;
+            this.btnDownload.Text = "Download...";
+            this.btnDownload.UseVisualStyleBackColor = true;
+            this.btnDownload.Click += new System.EventHandler(this.btnDownload_Click);
+            this.toolTip.SetToolTip(this.btnDownload, "Shows the files of this mod and how big they are, so you can choose which to download. Nothing is downloaded yet. Double-clicking it in the list does the same.");
+            this.btnDownload.Name = "btnDownload";
+            // 
+            // btnDownloads
+            // 
+            this.btnDownloads.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
+            this.btnDownloads.Size = new System.Drawing.Size(110, 32);
+            this.btnDownloads.TabIndex = 4;
+            this.btnDownloads.Text = "Downloads";
+            this.btnDownloads.UseVisualStyleBackColor = true;
+            this.btnDownloads.Click += new System.EventHandler(this.btnDownloads_Click);
+            this.toolTip.SetToolTip(this.btnDownloads, "Shows what's being downloaded and how it's going. You can cancel downloads there.");
+            this.btnDownloads.Name = "btnDownloads";
+            // 
+            // btnOpen
+            // 
+            this.btnOpen.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
+            this.btnOpen.Size = new System.Drawing.Size(160, 32);
+            this.btnOpen.TabIndex = 1;
+            this.btnOpen.Text = "Open its Nexus page";
+            this.btnOpen.UseVisualStyleBackColor = true;
+            this.btnOpen.Click += new System.EventHandler(this.btnOpen_Click);
+            this.toolTip.SetToolTip(this.btnOpen, "Opens the files of this mod on the Nexus site, in your browser");
+            this.btnOpen.Name = "btnOpen";
+            // 
+            // lblNoDownload
+            // 
+            this.lblNoDownload.Margin = new System.Windows.Forms.Padding(0, 0, 0, 6);
+            this.lblNoDownload.Padding = new System.Windows.Forms.Padding(6, 4, 6, 4);
+            this.lblNoDownload.TabIndex = 7;
+            this.lblNoDownload.AutoSize = true;
+            this.lblNoDownload.UseMnemonic = false;
+            this.lblNoDownload.Visible = false;
+            this.lblNoDownload.Name = "lblNoDownload";
+            // 
             // lblUse
             // 
-            this.lblUse.Margin = new System.Windows.Forms.Padding(0, 0, 0, 6);
-            this.lblUse.TabIndex = 4;
+            this.lblUse.Margin = new System.Windows.Forms.Padding(6, 9, 0, 6);
+            this.lblUse.TabIndex = 6;
             this.lblUse.AutoSize = true;
             this.lblUse.UseMnemonic = false;
             this.toolTip.SetToolTip(this.lblUse, "Nexus only lets you ask it so many things in a day. Each page of mods is one. Going back to a page you've seen, and the pictures, are free.");
@@ -466,6 +576,7 @@ namespace ModTether.Forms
             this.Controls.Add(this.lblEmpty);
             this.Controls.Add(this.pnlTop);
             this.Controls.Add(this.pnlHeader);
+            this.Controls.Add(this.pnlPaging);
             this.Controls.Add(this.pnlMod);
             this.Controls.Add(this.pnlPages);
             this.Controls.Add(this.lblOff);
@@ -479,6 +590,8 @@ namespace ModTether.Forms
             this.pnlTop.PerformLayout();
             this.pnlMod.ResumeLayout(false);
             this.pnlMod.PerformLayout();
+            this.pnlPaging.ResumeLayout(false);
+            this.pnlPaging.PerformLayout();
             this.pnlPages.ResumeLayout(false);
             this.pnlPages.PerformLayout();
             this.ResumeLayout(false);
@@ -517,12 +630,21 @@ namespace ModTether.Forms
         private System.Windows.Forms.Label lblPicture;
         private System.Windows.Forms.PictureBox picMod;
         private System.Windows.Forms.Label lblMod;
+        private System.Windows.Forms.Label lblOwned;
         private System.Windows.Forms.Label lblSummary;
-        private System.Windows.Forms.FlowLayoutPanel pnlPages;
-        private System.Windows.Forms.Button btnOpen;
+        private System.Windows.Forms.FlowLayoutPanel pnlPaging;
+        private System.Windows.Forms.Button btnFirst;
         private System.Windows.Forms.Button btnPrevious;
+        private System.Windows.Forms.Label lblJump;
+        private System.Windows.Forms.TextBox txtPage;
+        private System.Windows.Forms.Label lblOf;
         private System.Windows.Forms.Button btnNext;
         private System.Windows.Forms.Label lblPage;
+        private System.Windows.Forms.FlowLayoutPanel pnlPages;
+        private System.Windows.Forms.Button btnDownload;
+        private System.Windows.Forms.Button btnOpen;
+        private System.Windows.Forms.Button btnDownloads;
+        private System.Windows.Forms.Label lblNoDownload;
         private System.Windows.Forms.Label lblUse;
         private System.Windows.Forms.Label lblOff;
         private System.Windows.Forms.Label lblHelp;

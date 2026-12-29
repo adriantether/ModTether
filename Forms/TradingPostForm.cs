@@ -91,15 +91,23 @@ namespace ModTether.Forms
         {
             foreach (ListViewItem row in listMods.Items)
                 ShowPlace(row);
-            lblUse.Text = _host.DescribeUse();
+            ShowOwned();
+            ShowState();
+        }
+
+        private void ShowOwned()
+        {
+            string owned = Selected == null ? null : _host.DescribeOwned(Selected);
+            lblOwned.Text = owned ?? "";
+            lblOwned.ForeColor = Selected == null ? _theme.Text : OwnedMark.ColourOf(_host.WhereIs(Selected), _theme);
         }
 
         private void ShowPlace(ListViewItem row)
         {
-            string place = _host.WhereIs(((NexusMod)row.Tag).Id);
+            string place = _host.WhereIs((NexusMod)row.Tag);
             if (row.SubItems[colHere.Index].Text != place)
                 row.SubItems[colHere.Index].Text = place;
-            row.ForeColor = place == "" ? _theme.Text : _theme.Installed;
+            row.ForeColor = OwnedMark.ColourOf(place, _theme);
         }
 
         // ---------------------------------------------------------------- choosing
@@ -185,7 +193,7 @@ namespace ModTether.Forms
         private List<NexusMod> ModsToShow()
         {
             List<NexusMod> mods = _page?.Mods ?? new List<NexusMod>();
-            return _pageColumn == null ? mods : SortBy(mods, m => _pageColumn == colCategory ? m.Category : _pageColumn == colAuthor ? m.Author : _host.WhereIs(m.Id), _isPageUpwards);
+            return _pageColumn == null ? mods : SortBy(mods, m => _pageColumn == colCategory ? m.Category : _pageColumn == colAuthor ? m.Author : _host.WhereIs(m), _isPageUpwards);
         }
 
         /// <summary>The arrow in the heading of the column that it's sorted by.</summary>
@@ -279,12 +287,15 @@ namespace ModTether.Forms
             _search = new ModSearch { From = from, To = to, Sort = order.Sort, IsUpwards = order.IsUpwards };
             _when = when;
             _seen.Clear();
+            _page = null;
             Ask(0);
         }
 
         private async void Ask(int skip)
         {
             _asking?.Cancel();
+            ModPage before = _page;
+            int beforeSkip = _search.Skip;
             _search.Skip = skip;
             if (_seen.TryGetValue(skip, out ModPage seen))
             {
@@ -316,6 +327,14 @@ namespace ModTether.Forms
             }
             _asking = null;
             _host.ShowUse();
+            if (problem != null && before != null)
+            {
+                _page = before; // Better than losing the place in a long list.
+                _search.Skip = beforeSkip;
+                ShowPage();
+                ThemedMessage.Show(this, "Page " + (skip / ModSearch.PageSize + 1).ToString("N0") + " couldn't be shown, so you're still on page " + PageNumber.ToString("N0") + "." + Environment.NewLine + Environment.NewLine + problem, "Trading Post", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             ShowPage();
             if (problem == null)
                 return;
@@ -323,6 +342,53 @@ namespace ModTether.Forms
             _filling = true;
             cboTime.SelectedIndex = -1; // Or choosing the same one again would do nothing.
             _filling = false;
+        }
+
+        /// <summary>From 1.</summary>
+        private int PageNumber
+        {
+            get { return (_search?.Skip ?? 0) / ModSearch.PageSize + 1; }
+        }
+
+        /// <summary>How many mods this search has on all its pages. While the next page is on its way, it's known from the ones before.</summary>
+        private int Total
+        {
+            get { return (_page ?? _seen.Values.FirstOrDefault())?.Total ?? 0; }
+        }
+
+        private int PageCount
+        {
+            get { return Math.Max(1, (Total + ModSearch.PageSize - 1) / ModSearch.PageSize); }
+        }
+
+        private int? ReadPage()
+        {
+            return int.TryParse(txtPage.Text.Trim(), NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out int page) && page >= 1 && page <= PageCount ? page : (int?)null;
+        }
+
+        private void txtPage_TextChanged(object sender, EventArgs e)
+        {
+            txtPage.ForeColor = ReadPage() == null ? _theme.Missing : _theme.Text;
+            _help?.Show(); // Null while the page is still being made.
+        }
+
+        private void txtPage_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Enter)
+                return;
+            e.Handled = e.SuppressKeyPress = true; // Or it beeps.
+            if (_page != null && ReadPage() is int page && page != PageNumber)
+                Ask((page - 1) * ModSearch.PageSize);
+        }
+
+        private void txtPage_Leave(object sender, EventArgs e)
+        {
+            txtPage.Text = PageNumber.ToString("N0"); // Whatever was typed and not used.
+        }
+
+        private void btnFirst_Click(object sender, EventArgs e)
+        {
+            Ask(0);
         }
 
         private void btnPrevious_Click(object sender, EventArgs e)
@@ -351,6 +417,7 @@ namespace ModTether.Forms
                 listMods.Items[0].Selected = true;
             listMods.EndUpdate();
             ShowArrow();
+            txtPage.Text = PageNumber.ToString("N0");
             bool hasMods = listMods.Items.Count > 0;
             listMods.Visible = hasMods;
             lblEmpty.Visible = !hasMods;
@@ -365,6 +432,7 @@ namespace ModTether.Forms
             pnlMod.Visible = mod != null;
             lblMod.Text = mod == null ? "" : mod.Name + (mod.Version == "" ? "" : "  " + mod.Version);
             lblSummary.Text = mod == null ? "" : "By " + mod.Author + (mod.Updated == null ? "" : ", last updated on " + mod.Updated.Value.ToLocalTime().ToString("d MMMM yyyy")) + Environment.NewLine + Environment.NewLine + mod.Summary;
+            ShowOwned();
             ShowPicture(mod);
             ShowState();
         }
@@ -446,11 +514,19 @@ namespace ModTether.Forms
 
         private void ShowState()
         {
-            int first = _search?.Skip ?? 0, total = _page?.Total ?? 0, last = Math.Min(total, first + ModSearch.PageSize);
+            int first = _search?.Skip ?? 0, total = Total, last = Math.Min(total, first + ModSearch.PageSize);
             btnGo.Enabled = WrongDates() == null;
-            btnPrevious.Enabled = _page != null && first > 0;
+            pnlPaging.Visible = total > ModSearch.PageSize; // With only one page there's nowhere to go.
+            lblOf.Text = "of " + PageCount.ToString("N0");
+            txtPage.Enabled = _page != null;
+            btnFirst.Enabled = btnPrevious.Enabled = _page != null && first > 0;
             btnNext.Enabled = _page != null && last < total;
             btnOpen.Enabled = Selected != null;
+            string why = _host.WhyNoDownload();
+            btnDownload.Enabled = Selected != null && why == null;
+            lblNoDownload.Visible = why != null;
+            lblNoDownload.Text = "Download is off because " + why;
+            lblNoDownload.MaximumSize = new Size(Math.Max(200, pnlPages.ClientSize.Width - pnlPages.Padding.Horizontal), 0); // So that it wraps.
             lblPage.Text = total == 0 ? "" : (first + 1).ToString("N0") + " to " + last.ToString("N0") + " of " + total.ToString("N0") + " mods " + _when + (IsOnlyPage ? ", this page by " + Describe(_pageColumn) : "");
             lblUse.Text = _host.DescribeUse();
             _help.Show();
@@ -465,7 +541,18 @@ namespace ModTether.Forms
 
         private void listMods_ItemActivate(object sender, EventArgs e)
         {
-            btnOpen.PerformClick();
+            (btnDownload.Enabled ? btnDownload : btnOpen).PerformClick();
+        }
+
+        private void btnDownload_Click(object sender, EventArgs e)
+        {
+            if (Selected != null)
+                _host.ChooseDownload(Selected);
+        }
+
+        private void btnDownloads_Click(object sender, EventArgs e)
+        {
+            _host.OpenDownloads();
         }
 
         private void btnOpen_Click(object sender, EventArgs e)
@@ -482,8 +569,10 @@ namespace ModTether.Forms
                 : _search == null ? "Start here: choose a time, or two dates and Go. Nothing is asked of Nexus until you do."
                 : _page == null ? "That didn't work this time. Choose a time again to try once more."
                 : _page.Mods.Count == 0 ? "There's nothing here. Choose a longer time."
+                : txtPage.Focused && ReadPage() == null ? "There's no such page. Type a number from 1 to " + PageCount.ToString("N0") + ", and press Enter."
+                : txtPage.Focused && ReadPage() != PageNumber ? "Press Enter to go to page " + txtPage.Text.Trim() + "."
                 : IsOnlyPage ? "Nexus can't sort by " + Describe(_pageColumn) + ", so that only sorts the mods on this page. The headings Mod, Downloads, Endorsed and Added sort all of them."
-                : "Click a mod to see what it is, or a heading to sort by it. To get one, press Open its Nexus page, and save the download in your mod folder. Mods for adults aren't in this list.";
+                : "Coloured rows are mods you already have. Click a mod to see what it is, or a heading to sort by it. To get one, press " + (_host.WhyNoDownload() == null ? "Download, and choose its file." : "Open its Nexus page, and save the download in your mod folder.") + " Mods for adults aren't in this list.";
         }
 
         private string WhyOff(Control button)
@@ -494,7 +583,9 @@ namespace ModTether.Forms
                 return "Nexus is still being asked.";
             if (_page == null || _page.Mods.Count == 0)
                 return "there are no mods here yet. Choose a time first.";
-            return button == btnOpen ? "no mod is selected. Click one first." : !btnPrevious.Enabled && !btnNext.Enabled ? "these are all of them." : button == btnPrevious ? "this is the first page." : "this is the last page.";
+            if (button == btnDownload && _host.WhyNoDownload() != null)
+                return null; // That's next to the button already.
+            return button == btnOpen || button == btnDownload ? "no mod is selected. Click one first." : !btnPrevious.Enabled && !btnNext.Enabled ? "these are all of them." : button == btnPrevious || button == btnFirst ? "this is the first page." : "this is the last page.";
         }
 
         // ---------------------------------------------------------------- looks
@@ -509,8 +600,12 @@ namespace ModTether.Forms
             lblEmpty.BackColor = picMod.BackColor = lblPicture.BackColor = theme.Surface;
             lblPicture.ForeColor = theme.Text;
             lblEmpty.ForeColor = theme.Text;
-            lblPage.ForeColor = lblUse.ForeColor = theme.Muted;
+            lblPage.ForeColor = theme.Text;
+            lblUse.ForeColor = theme.Muted;
+            lblNoDownload.BackColor = theme.NoticeBack;
+            lblNoDownload.ForeColor = theme.NoticeText;
             lblMod.Font = new Font(Font.FontFamily, 12, FontStyle.Bold);
+            lblOwned.Font = new Font(Font, FontStyle.Bold);
             CatchUp();
         }
 
@@ -521,7 +616,7 @@ namespace ModTether.Forms
 
         private void list_DrawSubItem(object sender, DrawListViewSubItemEventArgs e)
         {
-            _theme.DrawCell(e);
+            OwnedMark.DrawCell(e, _theme, colHere);
         }
 
         private void list_Resize(object sender, EventArgs e)
@@ -529,20 +624,9 @@ namespace ModTether.Forms
             FitColumns();
         }
 
-        /// <summary>Shares out the width. Each column has the least that it needs, and the ones with words get most of what's left.</summary>
         private void FitColumns()
         {
-            int[] least = { 170, 126, 96, 100, 90, 92, 88 }, shares = { 36, 20, 16, 7, 7, 7, 7 }; // Shares are out of a hundred.
-            if (listMods.Columns.Count < least.Length)
-                return; // The page is still being made.
-            float scale = Math.Max(96, DeviceDpi) / 96f;
-            int spare = Math.Max(0, listMods.Width - SystemInformation.VerticalScrollBarWidth - 4 - least.Sum(w => (int)(w * scale)));
-            for (int i = 0; i < least.Length; i++)
-            {
-                int width = (int)(least[i] * scale) + spare * shares[i] / 100;
-                if (listMods.Columns[i].Width != width)
-                    listMods.Columns[i].Width = width;
-            }
+            ColumnWidths.Fit(listMods, new[] { 170, 126, 96, 100, 90, 92, 104 }, new[] { 36, 20, 16, 7, 7, 7, 7 });
         }
 
         private void pnlHeader_Paint(object sender, PaintEventArgs e)

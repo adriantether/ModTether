@@ -212,6 +212,8 @@ namespace ModTether.Forms
         private void ApplyToItem(ToolStripItem item, ToolStripRenderer renderer)
         {
             item.ForeColor = Text;
+            if (item is ToolStripStatusLabel label)
+                label.LinkColor = label.ActiveLinkColor = label.VisitedLinkColor = Link;
             if (!(item is ToolStripMenuItem menu))
                 return;
             menu.DropDown.Renderer = renderer;
@@ -419,10 +421,11 @@ namespace ModTether.Forms
         }
 
         /// <summary>Draws one cell, so that a selected row stays readable even when the list isn't in use.</summary>
-        public void DrawCell(DrawListViewSubItemEventArgs e)
+        /// <param name="tint">Behind the text, if it isn't the usual colour.</param>
+        public void DrawCell(DrawListViewSubItemEventArgs e, Color? tint = null)
         {
             bool selected = e.Item.Selected;
-            using (var back = new SolidBrush(selected ? Selection : Surface))
+            using (var back = new SolidBrush(selected ? Selection : tint ?? Surface))
                 e.Graphics.FillRectangle(back, e.Bounds);
             TextFormatFlags side = e.Header.TextAlign == HorizontalAlignment.Right ? TextFormatFlags.Right : TextFormatFlags.Left;
             TextRenderer.DrawText(e.Graphics, e.SubItem.Text, e.Item.ListView.Font, Rectangle.Inflate(e.Bounds, -4, 0),

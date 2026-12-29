@@ -168,11 +168,27 @@ namespace ModTether.Core.Nexus
                 FileName = f.file_name,
                 Version = f.version,
                 Uploaded = FromStamp(f.uploaded_timestamp),
-                IsCurrent = CurrentKinds.Contains(f.category_name)
+                IsCurrent = CurrentKinds.Contains(f.category_name),
+                Size = Math.Max(0, f.size_in_bytes ?? (f.size_kb ?? 0) * 1024),
+                Description = f.description,
+                Kind = !CurrentKinds.Contains(f.category_name) ? "Old" : f.category_name.Substring(0, 1) + f.category_name.Substring(1).ToLowerInvariant(),
+                IsPrimary = f.is_primary == true
             }));
             foreach (NexusReplacedReply step in (reply.file_updates ?? new List<NexusReplacedReply>()).Where(u => u != null))
                 result.ReplacedBy[step.old_file_id] = step.new_file_id;
             return result;
+        }
+
+        public async Task<Uri> GetDownloadAddressAsync(int modId, long fileId, CancellationToken stop)
+        {
+            string key = SignedInKey();
+            if (User != null && !User.IsPremium)
+                throw new NexusException("Nexus only lets Premium accounts download inside another program. You can still get the file from its Nexus page.");
+            List<NexusAddressReply> places = await AskAsync<List<NexusAddressReply>>(key, ModAddress + modId + "/files/" + fileId + "/download_link.json", stop);
+            if (places == null)
+                throw new NexusException("Nexus wouldn't give this file. It may have been taken off, or your account may not be a Premium one any more.");
+            string first = places.Select(p => p?.URI).FirstOrDefault(p => !string.IsNullOrEmpty(p)); // The first is the one that the user prefers, as set on the site.
+            return Uri.TryCreate(first, UriKind.Absolute, out Uri address) ? address : throw NotUnderstood(null);
         }
 
         private static DateTime FromStamp(long seconds)

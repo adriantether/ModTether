@@ -17,7 +17,7 @@ namespace ModTether.Forms
 
         private bool IsAtWorkbench
         {
-            get { return menuTinker.Checked || menuRigs.Checked || menuStrongbox.Checked || menuLoadOrder.Checked || menuWorkshop.Checked || menuFlashback.Checked || menuTradingPost.Checked; }
+            get { return menuTinker.Checked || menuRigs.Checked || menuStrongbox.Checked || menuLoadOrder.Checked || menuWorkshop.Checked || menuFlashback.Checked || menuTradingPost.Checked || _isAtDownloads; }
         }
 
         private void menuTinker_Click(object sender, EventArgs e)
@@ -58,10 +58,12 @@ namespace ModTether.Forms
             splitMain.Panel2.Controls.Add(tool);
         }
 
+        /// <param name="item">Its place in the menu, or null if it isn't in there.</param>
         private void OpenTool(ToolStripMenuItem item, Form tool)
         {
             SaveNotes();
-            item.Checked = true;
+            if (item != null)
+                item.Checked = true;
             ShowSelection(); // Hides the mod's details.
             tool.Show();
             tool.BringToFront();
@@ -73,6 +75,7 @@ namespace ModTether.Forms
             if (!SettleTinkering())
                 return false;
             menuTinker.Checked = menuRigs.Checked = menuStrongbox.Checked = menuLoadOrder.Checked = menuWorkshop.Checked = menuFlashback.Checked = menuTradingPost.Checked = false;
+            _isAtDownloads = false;
             _tinker?.Hide();
             _rigs?.Hide();
             _strongbox?.Hide();
@@ -80,6 +83,7 @@ namespace ModTether.Forms
             _workshop?.Hide();
             _flashback?.Hide();
             _tradingPost?.Hide();
+            _downloadsPage?.Hide();
             ShowSelection();
             return true;
         }

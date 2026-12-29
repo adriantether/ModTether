@@ -29,10 +29,25 @@ namespace ModTether.Forms
             _tradingPost.CatchUp();
         }
 
-        string ITradingPostHost.WhereIs(int nexusId)
+        string ITradingPostHost.WhereIs(NexusMod mod)
         {
-            List<ModEntry> mods = _mods.Where(m => m.NexusId == nexusId).ToList();
-            return mods.Any(m => m.IsInstalled()) ? "Installed" : mods.Any(HasArchive) ? "Downloaded" : "";
+            List<ModEntry> mods = FindOwned(mod);
+            return mods.Any(m => m.IsInstalled()) ? OwnedMark.Installed : mods.Any(HasArchive) ? OwnedMark.Downloaded
+                : _downloads != null && _downloads.All.Any(d => d.IsActive && d.Request.ModId == mod.Id) ? OwnedMark.Downloading : "";
+        }
+
+        string ITradingPostHost.DescribeOwned(NexusMod mod)
+        {
+            List<ModEntry> mods = FindOwned(mod);
+            ModEntry installed = mods.FirstOrDefault(m => m.IsInstalled()), waiting = mods.FirstOrDefault(m => !m.IsInstalled() && HasArchive(m)), one = installed ?? waiting;
+            return one == null ? null : (installed != null ? "You have this mod installed" : "You have this mod in your mod folder, not installed yet") + (string.IsNullOrEmpty(one.Version) ? "" : ": version " + one.Version) + ".";
+        }
+
+        /// <summary>By its number on Nexus. A file that was renamed doesn't have that any more, so then its name has to be the same.</summary>
+        private List<ModEntry> FindOwned(NexusMod mod)
+        {
+            string letters = ModNaming.Letters(mod.Name);
+            return _mods.Where(m => m.NexusId == mod.Id || (m.NexusId <= 0 && m.Project == null && letters.Length > 4 && ModNaming.Letters(m.Name) == letters)).ToList();
         }
 
         string ITradingPostHost.DescribeUse()
@@ -65,6 +80,21 @@ namespace ModTether.Forms
             {
                 _account.Count(request, reply);
             }
+        }
+
+        string ITradingPostHost.WhyNoDownload()
+        {
+            return WhyNoDownload();
+        }
+
+        void ITradingPostHost.ChooseDownload(NexusMod mod)
+        {
+            ChooseDownload(mod);
+        }
+
+        void ITradingPostHost.OpenDownloads()
+        {
+            OpenDownloads();
         }
 
         void ITradingPostHost.OpenPage(string address)

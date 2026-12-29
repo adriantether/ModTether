@@ -64,7 +64,7 @@ namespace ModTether.Forms
                     ShowInfo("Please wait for the current job to finish.");
                 return;
             }
-            if (!SettleTinkering())
+            if (!SettleDownloads(e.CloseReason) || !SettleTinkering())
             {
                 e.Cancel = true;
                 return;
@@ -152,6 +152,7 @@ namespace ModTether.Forms
             _workshop?.UseTheme(theme);
             _flashback?.UseTheme(theme);
             _tradingPost?.UseTheme(theme);
+            _downloadsPage?.UseTheme(theme);
             StatusIcons.Fill(iconsMods, Math.Max(16, Font.Height), theme);
             FillTicks();
             menuThemeScrapyard.Checked = theme == Theme.Scrapyard;

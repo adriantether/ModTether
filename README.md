@@ -10,6 +10,7 @@ A mod manager for Fallout 4. Version 1.0 alpha, done by Adrian Tether, 2026.
 - **Load order** shows the order the game loads plugins in, works out a better one, and leaves the last word to you
 - **Flashback** is an album of your saved games, with the picture the game took of each. It tells you which mods a save is missing, and shows the pictures you took yourself too
 - **Trading Post** looks through the mods on Nexus Mods, by when they were added
+- **Downloads** gets mods from there, several at once, and shows how each one is going
 - **Workshop** keeps the mods you're making, starts new ones from a copy of a mod you have, and finds and opens the modding tools (just begun)
 - **Strongbox** backs up your game, saves and settings, and puts them back if something goes wrong
 - Checks the mods you tick for updates on Nexus Mods, with as few requests as it can (being tested)
@@ -448,10 +449,12 @@ Everything behind the page is in `Core/Backups`, and none of it knows about the 
 - **Added in** has All time, 24 Hours, 7 Days, 14 Days, 28 Days and 1 Year. Or fill in one or two dates and press **Go**: with only the first it shows everything since then, and with only the last everything up to then.
 - **Show first** chooses which mods are at the top, such as the newest or the most downloaded.
 - Click a heading in the list to sort by it, and again to turn it round. **Mod**, **Downloads**, **Endorsed** and **Added** sort everything, which is one request. Nexus can't sort by the others, so those sort the 50 mods on the page.
-- Click a mod for its picture and description. **On this PC** says if you have it already.
+- Click a mod for its picture and description.
+- Mods you already have stand out: the row is coloured, and **On this PC** has a label. Green is **Installed**, and the other colour is **Downloaded** (in your mod folder, not installed yet) or **Downloading**. It goes by the mod's number on Nexus, which is in the name of the file. If you renamed the file, it goes by the name of the mod, and that has to be the same.
 - Pictures come from the internet, so on a slow connection they take a bit. The box shows how far it is, and says so if it's slow. It fetches the smaller copy if Nexus has one, and going back to a mod doesn't fetch it again.
-- **Open its Nexus page** opens its files in your browser. Save the download in your mod folder, and it's in the mod list. Downloading from the page itself is next.
-- It shows 50 mods at a time. Each page is one request. Going back to one you've seen takes none, and neither do the pictures. Mods for adults are left out.
+- **Download...** shows the files of the mod, to choose from. See Downloads, below. For now that needs a Nexus Premium account, as Nexus doesn't let others download inside another program. The top of the main window says which kind of account you have, as Nexus told ModTether when you connected. If downloading is off, the line above the buttons says why.
+- **Open its Nexus page** opens its files in your browser. Save the download in your mod folder, press F5, and it's in the mod list.
+- It shows 50 mods at a time. The bar under the list has **First**, **Previous** and **Next**, and the page you're on. Type another number there and press Enter to jump to it. Each page is one request. Going back to one you've seen takes none, and neither do the pictures. Mods for adults are left out.
 - You don't have to be signed in. If you're connected, the requests are your account's, so both numbers under the mod list count them. The page shows them too.
 
 | To change | Edit |
@@ -464,6 +467,28 @@ Everything behind the page is in `Core/Backups`, and none of it knows about the 
 Nexus Mods sends its pictures as WebP, even when the name ends in `.png`, and not every Windows can open those. So `Core/Pictures` reads them itself, and leaves the other kinds to Windows. `PictureReaderFactory.cs` decides how: return your own `IPictureReader` there. If a picture can't be shown, the page says why.
 
 Everything behind it is in `Core/NexusMods`, and uses nothing else from the app. The app lends it one thing, an `INexusPass` that puts the key on a request and counts it. `MainForm.TradingPost.cs` gets that from the account. Any error comes out as a `NexusModsException`, through `NexusModsGuard`.
+
+## Downloads
+
+Press **Download...** on the Trading Post, and choose a file. It goes in your mod folder, and in the mod list by itself when it's done, under Not installed yet. The **Downloads** button there shows them all.
+
+- The window to choose a file says how big each one is, and what its author wrote about it. Hold Ctrl to choose more than one.
+- If it's over your limit, which is 5 MB at first, you're asked before it starts and can cancel it. The limit is at the bottom of the Downloads page, where you can change it or turn it off.
+- Two download at a time, and the rest wait their turn. Each has its own progress, speed and time left. You can carry on with other things. The bottom of the main window shows how it's going, and a click on that opens the page.
+- **Cancel** stops the selected ones, and removes what had arrived. **Cancel all** stops the lot.
+- If the connection drops, it tries again by itself and carries on from where it was. If it gives up after a while, **Try again** carries on from there too.
+- Only `.7z`, `.zip` and `.rar` files are downloaded. What arrives is checked to really be one of those.
+- If you close ModTether while something is downloading, it asks first. Unfinished downloads start again from the beginning next time.
+- Looking at a mod's files takes one Nexus request, and each download takes one more. If the connection is lost for long, it may take another.
+
+| To change | Edit |
+|---|---|
+| How files are downloaded | `DownloadsFactory.cs`: return your own `IDownloads` |
+| How many at once, and when it gives up | `DownloadsEngine.cs`, in `Core/Downloads` |
+| Getting one file, and carrying on halfway | `Transfer.cs`, in `Core/Downloads` |
+| The pages | `DownloadsForm` and `ChooseFileForm`, in `Forms` |
+
+`Core/Downloads` knows nothing about Nexus or about mods. The app lends it one thing, an `IDownloadSource` that says where a file is. `MainForm.Downloads.cs` gets that from the Nexus account, and puts what arrives in the mod list.
 
 ## Nexus Mods account
 

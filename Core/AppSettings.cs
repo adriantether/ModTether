@@ -29,6 +29,9 @@ namespace ModTether.Core
         public int BackupOffers { get; set; }
         /// <summary>The last day that a due backup was turned down, so it isn't asked again until the next.</summary>
         public DateTime BackupRefusedOn { get; set; }
+        /// <summary>Ask first if a download is over DownloadLimit, which is in megabytes.</summary>
+        public bool WarnAboutDownloads { get; set; } = true;
+        public int DownloadLimit { get; set; } = 5;
         /// <summary>The main window's place on the screen. A width of 0 means it hasn't been saved yet.</summary>
         public int WindowLeft { get; set; }
         public int WindowTop { get; set; }

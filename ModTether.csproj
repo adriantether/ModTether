@@ -193,6 +193,10 @@
       <SubType>Code</SubType>
       <DependentUpon>MainForm.cs</DependentUpon>
     </Compile>
+    <Compile Update="Forms\MainForm.Downloads.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
     <Compile Update="Forms\MainForm.EasyEdits.cs">
       <SubType>Code</SubType>
       <DependentUpon>MainForm.cs</DependentUpon>
@@ -214,6 +218,24 @@
     </Compile>
     <EmbeddedResource Update="Forms\TradingPostForm.resx">
       <DependentUpon>TradingPostForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\DownloadsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\DownloadsForm.Designer.cs">
+      <DependentUpon>DownloadsForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\DownloadsForm.resx">
+      <DependentUpon>DownloadsForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\ChooseFileForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\ChooseFileForm.Designer.cs">
+      <DependentUpon>ChooseFileForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\ChooseFileForm.resx">
+      <DependentUpon>ChooseFileForm.cs</DependentUpon>
     </EmbeddedResource>
     <Compile Update="Forms\GameFilesForm.cs">
       <SubType>Form</SubType>

@@ -49,6 +49,7 @@ namespace ModTether.Forms
         private void ShowNexusBar()
         {
             ShowNexusUse();
+            ShowAccount();
             if (!IsConnected)
                 _ticked.Clear();
             _ticked.RemoveWhere(m => !CanTick(m) || !_mods.Contains(m));
@@ -73,6 +74,23 @@ namespace ModTether.Forms
                 : DescribeCost(_ticked));
         }
 
+        /// <summary>At the top of the window: which kind of account it is, as that decides if mods can be downloaded here. Nexus says so when the user connects.</summary>
+        private void ShowAccount()
+        {
+            bool isPremium = IsConnected && _nexus.User.IsPremium;
+            lnkAccount.Text = "Nexus: " + (_connecting ? "connecting..." : !IsConnected ? "not connected" : isPremium ? "Premium account" : "free account");
+            lnkAccount.LinkColor = lnkAccount.VisitedLinkColor = isPremium ? _theme.Installed : _theme.Text;
+            lnkAccount.BackColor = System.Drawing.Color.Transparent; // The bar behind it has a pattern in some themes.
+            toolTip.SetToolTip(lnkAccount, (!IsConnected ? "You're not connected to Nexus Mods, so mods can't be downloaded in ModTether yet." : isPremium ? "You can download mods in ModTether, from the Trading Post."
+                : "Nexus only lets Premium accounts download inside another program. With a free account, get mods from their Nexus page.") + " Click to open your Nexus account.");
+        }
+
+        private void lnkAccount_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            if (!_busy && !_connecting)
+                menuNexus.PerformClick();
+        }
+
         /// <summary>What was used in the last 24 hours, beside the link to a mod's Nexus page.</summary>
         private void ShowNexusUse()
         {
@@ -87,6 +105,7 @@ namespace ModTether.Forms
             ShowNexusBar();
             foreach (TreeNode node in AllNodes().Where(n => n.Tag is ModEntry && !IsGhost(n)))
                 ShowTick(node);
+            _tradingPost?.CatchUp();
         }
 
         private async void btnNexus_Click(object sender, EventArgs e)

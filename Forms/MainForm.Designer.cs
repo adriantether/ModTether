@@ -69,6 +69,7 @@ namespace ModTether.Forms
             this.menuSettingsSeparator = new System.Windows.Forms.ToolStripSeparator();
             this.statusMain = new System.Windows.Forms.StatusStrip();
             this.lblStatus = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lblDownloads = new System.Windows.Forms.ToolStripStatusLabel();
             this.progressMain = new System.Windows.Forms.ToolStripProgressBar();
             this.splitMain = new System.Windows.Forms.SplitContainer();
             this.treeMods = new System.Windows.Forms.TreeView();
@@ -175,6 +176,7 @@ namespace ModTether.Forms
             this.menuExportPack = new System.Windows.Forms.ToolStripMenuItem();
             this.menuPackExport = new System.Windows.Forms.ToolStripMenuItem();
             this.pnlLaunch = new System.Windows.Forms.FlowLayoutPanel();
+            this.lnkAccount = new System.Windows.Forms.LinkLabel();
             this.btnPlay = new System.Windows.Forms.Button();
             this.btnOrder = new System.Windows.Forms.Button();
             this.btnPlayF4se = new System.Windows.Forms.Button();
@@ -458,6 +460,7 @@ namespace ModTether.Forms
             this.statusMain.Name = "statusMain";
             this.statusMain.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.lblStatus,
+            this.lblDownloads,
             this.progressMain});
             // 
             // lblStatus
@@ -466,6 +469,15 @@ namespace ModTether.Forms
             this.lblStatus.Text = "Ready";
             this.lblStatus.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.lblStatus.Name = "lblStatus";
+            // 
+            // lblDownloads
+            // 
+            this.lblDownloads.IsLink = true;
+            this.lblDownloads.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
+            this.lblDownloads.ToolTipText = "Opens the Downloads page";
+            this.lblDownloads.Visible = false;
+            this.lblDownloads.Click += new System.EventHandler(this.lblDownloads_Click);
+            this.lblDownloads.Name = "lblDownloads";
             // 
             // progressMain
             // 
@@ -1499,6 +1511,7 @@ namespace ModTether.Forms
             this.pnlLaunch.Controls.Add(this.btnPlayF4se);
             this.pnlLaunch.Controls.Add(this.btnPlay);
             this.pnlLaunch.Controls.Add(this.btnOrder);
+            this.pnlLaunch.Controls.Add(this.lnkAccount);
             this.pnlLaunch.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlLaunch.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
             this.pnlLaunch.Location = new System.Drawing.Point(0, 24);
@@ -1507,6 +1520,18 @@ namespace ModTether.Forms
             this.pnlLaunch.Size = new System.Drawing.Size(1084, 54);
             this.pnlLaunch.TabIndex = 3;
             this.pnlLaunch.WrapContents = false;
+            // 
+            // lnkAccount
+            // 
+            this.lnkAccount.AutoSize = true;
+            this.lnkAccount.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
+            this.lnkAccount.Margin = new System.Windows.Forms.Padding(8, 13, 20, 0);
+            this.lnkAccount.Name = "lnkAccount";
+            this.lnkAccount.TabIndex = 3;
+            this.lnkAccount.TabStop = true;
+            this.lnkAccount.Text = "Nexus: not connected";
+            this.lnkAccount.UseMnemonic = false;
+            this.lnkAccount.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkAccount_LinkClicked);
             // 
             // btnOrder
             // 
@@ -1653,6 +1678,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.ToolStripSeparator menuSettingsSeparator;
         private System.Windows.Forms.StatusStrip statusMain;
         private System.Windows.Forms.ToolStripStatusLabel lblStatus;
+        private System.Windows.Forms.ToolStripStatusLabel lblDownloads;
         private System.Windows.Forms.ToolStripProgressBar progressMain;
         private System.Windows.Forms.SplitContainer splitMain;
         private System.Windows.Forms.TreeView treeMods;
@@ -1759,6 +1785,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.ToolStripMenuItem menuExportPack;
         private System.Windows.Forms.ToolStripMenuItem menuPackExport;
         private System.Windows.Forms.FlowLayoutPanel pnlLaunch;
+        private System.Windows.Forms.LinkLabel lnkAccount;
         private System.Windows.Forms.Button btnPlay;
         private System.Windows.Forms.Button btnOrder;
         private System.Windows.Forms.Button btnPlayF4se;

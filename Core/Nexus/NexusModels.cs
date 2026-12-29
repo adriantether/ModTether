@@ -76,6 +76,14 @@ namespace ModTether.Core.Nexus
         public DateTime Uploaded { get; internal set; }
         /// <summary>False once the author has moved it to the old files, or taken it off.</summary>
         public bool IsCurrent { get; internal set; }
+        /// <summary>In bytes. 0 if Nexus didn't say.</summary>
+        public long Size { get; internal set; }
+        /// <summary>What its author says about it. It can have codes in it.</summary>
+        public string Description { get; internal set; }
+        /// <summary>Main, Update, Optional, Miscellaneous, or Old.</summary>
+        public string Kind { get; internal set; }
+        /// <summary>The one that the author wants people to get first.</summary>
+        public bool IsPrimary { get; internal set; }
     }
 
     public class NexusModFiles
@@ -120,6 +128,15 @@ namespace ModTether.Core.Nexus
         public string file_name { get; set; }
         public string version { get; set; }
         public long uploaded_timestamp { get; set; }
+        public string description { get; set; }
+        public bool? is_primary { get; set; }
+        public long? size_in_bytes { get; set; }
+        public long? size_kb { get; set; }
+    }
+
+    internal class NexusAddressReply
+    {
+        public string URI { get; set; }
     }
 
     internal class NexusReplacedReply
