@@ -70,6 +70,7 @@ namespace ModTether.Forms
             this.btnPink = new System.Windows.Forms.Button();
             this.btnOther = new System.Windows.Forms.Button();
             this.lblNow = new System.Windows.Forms.Label();
+            this.chkColour = new ModTether.Forms.ThemedCheckBox();
             this.lblNoColour = new System.Windows.Forms.Label();
             this.lblYours = new System.Windows.Forms.Label();
             this.picNow = new System.Windows.Forms.PictureBox();
@@ -485,6 +486,18 @@ namespace ModTether.Forms
             this.lblNoColour.Visible = false;
             this.lblNoColour.Name = "lblNoColour";
             // 
+            // chkColour
+            // 
+            this.chkColour.Location = new System.Drawing.Point(660, 79);
+            this.chkColour.TabIndex = 40;
+            this.chkColour.Text = "Change its colour";
+            this.chkColour.AutoSize = true;
+            this.chkColour.UseVisualStyleBackColor = true;
+            this.chkColour.Visible = false;
+            this.chkColour.CheckedChanged += new System.EventHandler(this.chkColour_CheckedChanged);
+            this.toolTip.SetToolTip(this.chkColour, "Tick this to pick a colour for your power armour. Without it, yours looks the same as the original.");
+            this.chkColour.Name = "chkColour";
+            // 
             // lblNow
             // 
             this.lblNow.Location = new System.Drawing.Point(400, 146);
@@ -637,6 +650,7 @@ namespace ModTether.Forms
             this.Controls.Add(this.lblColour);
             this.Controls.Add(this.pnlColours);
             this.Controls.Add(this.lblNoColour);
+            this.Controls.Add(this.chkColour);
             this.Controls.Add(this.lblNow);
             this.Controls.Add(this.lblYours);
             this.Controls.Add(this.picNow);
@@ -700,6 +714,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.Button btnPink;
         private System.Windows.Forms.Button btnOther;
         private System.Windows.Forms.Label lblNoColour;
+        private ModTether.Forms.ThemedCheckBox chkColour;
         private System.Windows.Forms.Label lblNow;
         private System.Windows.Forms.Label lblYours;
         private System.Windows.Forms.PictureBox picNow;

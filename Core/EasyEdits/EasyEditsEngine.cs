@@ -16,7 +16,7 @@ namespace ModTether.Core.EasyEdits
         private const string Game = "Fallout4.esm";
         private static readonly ItemRecord[] Kinds = { new WeaponRecord(), new ArmorRecord() };
         private static readonly string[] Types = Kinds.Select(k => k.Type).Concat(new[] { ItemRecord.DamageTypes }).ToArray();
-        private static readonly string[] OwnTypes = Kinds.Select(k => k.Type).Concat(new[] { RecipeRecord.Type, LookRecords.Worn, LookRecords.Swap }).ToArray();
+        private static readonly string[] OwnTypes = Kinds.Select(k => k.Type).Concat(new[] { RecipeRecord.Type, LookRecords.Worn, LookRecords.Swap, LookRecords.Part }).ToArray();
         private static readonly string[] LookTypes = { LookRecords.Worn, LookRecords.Swap, LookRecords.Part };
         // The names that new items get: the project, a number, and the name of what it was copied from.
         private static readonly Regex OwnName = new Regex("^[A-Za-z0-9]+_[0-9A-F]{3}_(.+)$");
@@ -343,14 +343,14 @@ namespace ModTether.Core.EasyEdits
             // Numbers of new things start with how many masters there are, so those move along. That's only safe for the ones made here.
             List<PluginRecord> items = ItemsIn(mine).Where(r => mine.IsNew(r.Id)).ToList();
             List<PluginRecord> recipes = mine.Records(RecipeRecord.Type).Where(r => mine.IsNew(r.Id)).ToList();
-            List<PluginRecord> looks = mine.Records(LookRecords.Worn).Concat(mine.Records(LookRecords.Swap)).ToList();
+            List<PluginRecord> looks = mine.Records(LookRecords.Worn).Concat(mine.Records(LookRecords.Swap)).Concat(mine.Records(LookRecords.Part)).ToList();
             var made = new HashSet<uint>(items.Where(i => i.Type == ArmorRecord.TypeName).SelectMany(i => LookRecords.MadeFor(mine, i)));
             if (mine.Groups.Any(g => g.Records == null) || looks.Any(l => !made.Contains(l.Id)) || !items.All(i => OwnName.IsMatch(ItemRecord.InsideName(i))) || !recipes.All(r => items.Any(i => i.Id == RecipeRecord.Makes(r))))
                 throw new EasyEditsException("Something new was added to this plugin with another tool, so things from " + PluginNames.Describe(needed.Last()) + " can't be added to it here. Make another project for those.");
             uint first = (uint)needed.Count << 24;
             foreach (PluginRecord recipe in recipes)
                 RecipeRecord.SetMakes(recipe, first | (RecipeRecord.Makes(recipe) & 0xFFFFFF));
-            foreach (PluginRecord record in items.Where(i => i.Type == ArmorRecord.TypeName).Concat(looks.Where(l => l.Type == LookRecords.Worn)))
+            foreach (PluginRecord record in items.Where(i => i.Type == ArmorRecord.TypeName).Concat(looks.Where(l => l.Type != LookRecords.Swap)))
                 LookRecords.Renumber(record, id => made.Contains(id) ? first | (id & 0xFFFFFF) : id);
             foreach (PluginRecord record in items.Concat(recipes).Concat(looks))
                 record.Id = first | (record.Id & 0xFFFFFF);
@@ -386,8 +386,7 @@ namespace ModTether.Core.EasyEdits
 
         public string WhyNoColour(EasyItem item)
         {
-            return item.Type != ItemType.Armour ? "A weapon is put together from parts, such as the barrel and the grip, and each has textures of its own. ModTether can't recolour those yet."
-                : item.Kind == ArmorRecord.PowerArmourKind ? "What you see of power armour is a separate part on top of it, with textures of its own. ModTether can't recolour those yet." : null;
+            return item.Type != ItemType.Armour ? "A weapon is put together from parts, such as the barrel and the grip, and each has textures of its own. ModTether can't recolour those yet." : null;
         }
 
         public List<ItemModel> FindModels(EasyItem item)
@@ -399,10 +398,15 @@ namespace ModTether.Core.EasyEdits
             if (key == null || !_sources.TryGetValue(key, out Source source))
                 throw new EasyEditsException("What this one was copied from isn't in the game any more.");
             var found = new LookFinder(this, source);
-            if (LookRecords.PartsOf(source.Record).Select(id => found.Find(LookRecords.Part, id)).Any(p => p != null && LookRecords.IsPaint(p.Record)))
-                throw new EasyEditsException("This one gets its paint from a part that's on it, the sort you change at a workbench. ModTether can't recolour those yet.");
-            // What's in the templates goes over anything that the models have.
-            Dictionary<string, ItemMaterial> over = found.Materials(LookRecords.TemplateSwaps(source.Record).Take(1));
+            List<PluginRecord> parts = found.Parts();
+            if (parts.SelectMany(LookRecords.PickedFrom).Select(id => found.Find(LookRecords.Part, id)).Any(p => p != null && LookRecords.IsPaint(p.Record)))
+                throw new EasyEditsException("The game picks a random paint for this one each time, so there's no one look to change.");
+            // What the parts and the template bring goes over anything that the models have.
+            var swaps = new List<uint>();
+            foreach (PluginRecord part in parts)
+                LookRecords.Apply(part, swaps);
+            uint? template = LookRecords.TemplateSwap(source.Record);
+            Dictionary<string, ItemMaterial> over = found.Materials(template == null ? swaps : swaps.Concat(new[] { template.Value }));
             var models = new List<ItemModel>();
             foreach (Found record in new[] { new Found { Record = source.Record, File = source.File, Plugin = source.Plugin } }.Concat(LookRecords.WornBy(source.Record).Select(id => found.Find(LookRecords.Worn, id))).Where(r => r != null))
             {
@@ -415,6 +419,7 @@ namespace ModTether.Core.EasyEdits
                     models.Add(new ItemModel { Name = model.Key, Materials = materials });
                 }
             }
+            models.AddRange(parts.Select(LookRecords.ModelOf).Where(m => m != null).Select(m => new ItemModel { Name = m, Materials = new Dictionary<string, ItemMaterial>(over, StringComparer.OrdinalIgnoreCase) }));
             return models;
         }
 
@@ -446,7 +451,29 @@ namespace ModTether.Core.EasyEdits
             }
             LookRecords.UseWorn(record, instead);
             LookRecords.UseSwap(record, swap);
+            LookRecords.UseParts(record, CopyParts(mine, found, own.InsideName, swap));
             Write(mine, path, own.Key, own.Now);
+        }
+
+        /// <summary>
+        /// What a part brings goes over what the armour itself has, so the ones with paint need a copy with the user's instead. If there's no paint, but
+        /// there is a part with a model, as on most power armour, that gets it.
+        /// </summary>
+        /// <returns>The number of each copy, by that of the part it's for.</returns>
+        private Dictionary<uint, uint> CopyParts(PluginFile mine, LookFinder found, string insideName, uint swap)
+        {
+            var instead = new Dictionary<uint, uint>();
+            List<PluginRecord> parts = found.Parts();
+            List<PluginRecord> painted = parts.Where(LookRecords.IsPaint).ToList();
+            foreach (PluginRecord part in painted.Count > 0 ? painted : parts.Where(p => LookRecords.ModelOf(p) != null).Take(1))
+            {
+                PluginRecord copy = Copy(part);
+                LookRecords.Paint(copy, swap);
+                copy.Id = instead[part.Id] = mine.TakeNewId();
+                ItemRecord.SetInsideName(copy, insideName + "_Part" + instead.Count);
+                GroupOf(mine, LookRecords.Part).Records.Add(copy);
+            }
+            return instead;
         }
 
         /// <summary>A record, and the plugin that it's in.</summary>
@@ -487,6 +514,27 @@ namespace ModTether.Core.EasyEdits
                 return null;
             }
 
+            /// <summary>
+            /// The parts that are on it from the start. They're copies, with the numbers and texts that the user's plugin needs.
+            /// </summary>
+            public List<PluginRecord> Parts()
+            {
+                var parts = new List<PluginRecord>();
+                foreach (uint id in LookRecords.PartsOf(_item.Record))
+                {
+                    Found part = Find(LookRecords.Part, id);
+                    if (part == null)
+                        continue;
+                    PluginRecord copy = Copy(part.Record);
+                    LookRecords.Renumber(copy, n => Here(part, n));
+                    if (part.File.IsLocalized)
+                        ItemRecord.PutTextsIn(copy, _engine.TextsOf(part.Plugin));
+                    copy.Id = id;
+                    parts.Add(copy);
+                }
+                return parts;
+            }
+
             /// <summary>The number that the item's plugin has for something, from the one that another plugin has.</summary>
             public uint Here(Found from, uint id)
             {
@@ -500,9 +548,23 @@ namespace ModTether.Core.EasyEdits
 
             public Dictionary<string, ItemMaterial> Materials(IEnumerable<uint> swaps)
             {
-                Found swap = swaps.Select(id => Find(LookRecords.Swap, id)).FirstOrDefault(s => s != null);
-                return swap == null ? new Dictionary<string, ItemMaterial>(StringComparer.OrdinalIgnoreCase) : LookRecords.ReadSwap(swap.Record);
+                var materials = new Dictionary<string, ItemMaterial>(StringComparer.OrdinalIgnoreCase);
+                foreach (Found swap in swaps.Select(id => Find(LookRecords.Swap, id)).Where(s => s != null))
+                {
+                    foreach (KeyValuePair<string, ItemMaterial> material in LookRecords.ReadSwap(swap.Record))
+                        materials[material.Key] = material.Value;
+                }
+                return materials;
             }
+        }
+
+        private readonly Dictionary<string, TextTable> _texts = new Dictionary<string, TextTable>(StringComparer.OrdinalIgnoreCase);
+
+        private TextTable TextsOf(string plugin)
+        {
+            if (!_texts.TryGetValue(plugin, out TextTable texts))
+                _texts[plugin] = texts = new TextTable(_game, plugin);
+            return texts;
         }
 
         private PluginFile LookFile(string plugin)

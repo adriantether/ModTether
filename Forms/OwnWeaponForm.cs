@@ -215,24 +215,27 @@ namespace ModTether.Forms
             if (_item != null && _item.ExtraName == null)
                 lblExtraWas.Text = "it has none";
 
-            bool canColour = _look != null && _look.Problem == null;
+            bool hasLook = _look != null && _look.Problem == null, isAsked = _item?.Kind == PowerArmour, canColour = hasLook && (!isAsked || chkColour.Checked);
+            chkColour.Visible = isAsked && hasLook;
+            chkColour.Enabled = !_making;
             foreach (Button button in pnlColours.Controls)
                 button.Enabled = canColour && !_making;
             ShowColours();
-            chkPart.Enabled = canColour && !_making && _colour != null;
+            chkPart.Enabled = canColour && !_making && Colour != null;
             cboType.Enabled = cboFrom.Enabled = !_making;
             string noColour = _lookProblem ?? _look?.Problem;
-            lblColour.Text = "Main colour" + (canColour ? ": " + NameOf(_chosen) : noColour != null ? ": not for this one" : "");
+            lblColour.Text = "Main colour" + (canColour ? ": " + NameOf(_chosen) : noColour != null ? ": not for this one" : hasLook ? ": tick the box to pick one" : "");
             lblNoColour.Visible = noColour != null;
             lblNow.Visible = lblYours.Visible = picNow.Visible = picYours.Visible = noColour == null;
             lblNoColour.Text = noColour == null ? "" : "You can't change the colour of this one" + Lines + "Why: " + noColour
                 + Lines + "What you can do: change its name and all the numbers on the left. Yours will look the same as the original. Most armour and clothing can have a colour: pick one of those under Type.";
             lblLook.Text = noColour != null ? ""
                 : _look == null ? "Looking up its textures..."
-                : (_look.Parts.Count > 1 ? "It has " + _look.Parts.Count + " textures, and " + (_colour == null ? "you can give each of them the colour" : _look.Parts.Count(p => p.IsChosen) + " of them get" + (_look.Parts.Count(p => p.IsChosen) == 1 ? "s" : "") + " the colour") + ". " : "")
+                : !canColour ? "Tick Change its colour to pick a colour for your power armour. Without it, yours looks the same as the original."
+                : (_look.Parts.Count > 1 ? "It has " + _look.Parts.Count + " textures, and " + (Colour == null ? "you can give each of them the colour" : _look.Parts.Count(p => p.IsChosen) + " of them get" + (_look.Parts.Count(p => p.IsChosen) == 1 ? "s" : "") + " the colour") + ". " : "")
                     + "These are the flat sheets that the game wraps around it, so it looks a little different when it's worn. A better material from a workbench can change its colour again."
-                    + (_look.Missed > 0 ? " Some of it can't be recoloured, and stays as it is." : "");
-            btnMake.Enabled = isGood && !_looking && !_making && (_colour == null || !canColour || _look.Parts.Any(p => p.IsChosen));
+                    + (isAsked ? " So can a paint from a power armour station." : "") + (_look.Missed > 0 ? " Some of it can't be recoloured, and stays as it is." : "");
+            btnMake.Enabled = isGood && !_looking && !_making && (Colour == null || _look.Parts.Any(p => p.IsChosen));
             btnCancel.Enabled = !_making;
             _help.Show();
         }
@@ -265,6 +268,18 @@ namespace ModTether.Forms
                 _colour = button == btnAsItIs ? (Color?)null : _colours[button];
             _chosen = button;
             ShowColours();
+            ShowPictures();
+            ShowState();
+        }
+
+        /// <summary>The one to use now, or null for as it is. A colour that was picked is kept, for when the tick comes back or the next item can have one.</summary>
+        private Color? Colour
+        {
+            get { return _look == null || _look.Problem != null || (_item?.Kind == PowerArmour && !chkColour.Checked) ? null : _colour; }
+        }
+
+        private void chkColour_CheckedChanged(object sender, EventArgs e)
+        {
             ShowPictures();
             ShowState();
         }
@@ -342,7 +357,7 @@ namespace ModTether.Forms
                         FillParts();
                     }
                     LookPart part = Part;
-                    Color? colour = part != null && part.IsChosen ? _colour : null;
+                    Color? colour = part != null && part.IsChosen ? Colour : null;
                     if (part != null)
                     {
                         now = await Task.Run(() => _looks.Show(part, null, PictureSize));
@@ -393,8 +408,8 @@ namespace ModTether.Forms
             if (values == null)
                 return;
             EasyItem item = _item;
-            ItemLook look = _colour != null && _look != null && _look.Problem == null ? _look : null;
-            Color colour = _colour ?? Color.Empty;
+            ItemLook look = Colour != null && _look != null && _look.Problem == null ? _look : null;
+            Color colour = Colour ?? Color.Empty;
             _making = true;
             ShowState();
             string problem = null;
@@ -455,7 +470,7 @@ namespace ModTether.Forms
             return _making ? "Making it..."
                 : lblProblem.Text != "" ? "Something can't be used yet. The red words say what."
                 : _looking ? "Looking up its textures. The first time takes a few seconds."
-                : _look != null && _look.Problem == null && _colour == null ? "Give it a name, change any numbers you like, and pick a colour. The two pictures show it before and after. Then press Make it."
+                : _look != null && _look.Problem == null && Colour == null ? "Give it a name, change any numbers you like, and pick a colour if you want one. The two pictures show it before and after. Then press Make it."
                 : "Give it a name, change any numbers you like, and press Make it. It goes in your project, not in the game yet.";
         }
 
@@ -465,7 +480,7 @@ namespace ModTether.Forms
                 : control == txtExtra ? "this weapon doesn't have a second sort of damage."
                 : control == btnMake ? (lblProblem.Text != "" ? "something can't be used yet." : _looking ? "its textures are still being looked up." : "none of its textures have a tick, so there's nothing to give the colour to.")
                 : control == chkPart ? "you haven't picked a colour."
-                : control is Button ? (_looking ? "its textures are still being looked up." : "this one can't have a colour. The box below it says why.") : null;
+                : control is Button ? (_looking ? "its textures are still being looked up." : _look != null && _look.Problem == null ? "Change its colour doesn't have a tick." : "this one can't have a colour. The box below it says why.") : null;
         }
 
         // ---------------------------------------------------------------- looks

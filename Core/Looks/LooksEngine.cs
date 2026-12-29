@@ -14,6 +14,8 @@ namespace ModTether.Core.Looks
 
         // The wearer's own skin and hair. Some clothes show a bit of those.
         private const string Wearer = "actors/character/";
+        // Plain black and such, for holes and gaps. Lots of things use the same ones.
+        private const string Shared = "shared/";
 
         private readonly ILookSource _game;
         private readonly string _folder;
@@ -68,7 +70,7 @@ namespace ModTether.Core.Looks
         private void AddPart(ItemLook look, LookMaterial material)
         {
             string name = GameNames.Below(Materials, material.Name);
-            if (name.StartsWith(Wearer))
+            if (name.StartsWith(Wearer) || name.StartsWith(Shared))
                 return;
             byte[] data = _game.Read(Materials + "/" + name);
             if (data == null)
@@ -77,7 +79,7 @@ namespace ModTether.Core.Looks
             if (file.Texture == "")
                 return; // Such as the one that makes things look wet.
             string texture = GameNames.Below(Textures, file.Texture);
-            if (texture.StartsWith(Wearer))
+            if (texture.StartsWith(Wearer) || texture.StartsWith(Shared))
                 return;
             string strip = file.Strip == null ? null : GameNames.Below(Textures, file.Strip);
             float shade = strip == null ? 0 : material.Shade ?? file.Shade;

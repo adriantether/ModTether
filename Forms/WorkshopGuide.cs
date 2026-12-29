@@ -119,7 +119,7 @@ On the page Make your own version, pick a main colour. The two pictures show the
 - Some things have more than one texture, such as one for men and one for women, or a badge. Pick each from the list under the pictures, and take the tick off for one that should stay as it is.
 - For another colour later, make another one, and delete the first.
 - If you put a better material on it at a workbench, the game may use the colour of that.
-- Power armour, combat armour and weapons can't have a colour yet. Theirs come from the parts that are on them.
+- Weapons can't have a colour yet. Each part of one has its own textures.
 - With the high resolution pack, each texture is large, so a mod with a few of these can be 100 MB.
 
 # Three sorts of protection
@@ -139,6 +139,7 @@ What you type is for the plain piece. Perks, legendary effects and parts, such a
 
 # Power armour
 You can change each piece, and make your own. How much it can take before it breaks stays as it is for now.
+To give yours a colour, tick Change its colour first. Each piece is an item of its own, so for a whole suit in one colour, make each piece in that colour. A paint from a power armour station can change it again.
 
 # How do I get my own in the game?
 Make it at a chemistry station, under Utility. It takes a bit of cloth, leather and adhesive, or steel for power armour.

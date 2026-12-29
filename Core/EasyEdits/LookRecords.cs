@@ -7,7 +7,8 @@ namespace ModTether.Core.EasyEdits
     /// <summary>
     /// The records behind what a piece of armour looks like. The armour itself (ARMO) has the model that lies on the ground, and a list of
     /// ARMA records with the models for wearing it. Each model can have a list of materials to use in place of its own (MSWP). Some armour has
-    /// such a list in its templates (OBTS) too. The layouts are from the source code of FO4Edit.
+    /// such a list in its templates (OBTS) too. Those also say which parts are on it (OMOD), and a part can bring a list of materials, a model, or
+    /// both: all that you see of power armour is a part. The layouts are from the source code of FO4Edit.
     /// </summary>
     internal static class LookRecords
     {
@@ -15,7 +16,10 @@ namespace ModTether.Core.EasyEdits
 
         private const string Template = "OBTS";
         private const int PropertySize = 24, IncludeSize = 7;
-        private const int MaterialSwaps = 13; // Which property of armour it is.
+        private const int HowAt = 4, PropertyAt = 8, ValueAt = 12; // In a property.
+        private const byte MaterialSwaps = 13; // Which property of armour it is.
+        private const byte Instead = 0, TakeAway = 1; // What it does with the ones so far. 2 adds to them.
+        private const byte RecordNumber = 4, RecordNumberToo = 6;
 
         /// <summary>Each model, and the field with its list of materials.</summary>
         private static readonly string[][] GroundModels = { new[] { "MOD2", "MO2S" }, new[] { "MOD4", "MO4S" } };
@@ -109,14 +113,7 @@ namespace ModTether.Core.EasyEdits
             }
             if (record.Type == Worn)
                 return;
-            foreach (PluginField template in record.Fields.Where(f => f.Type == Template))
-            {
-                foreach (int at in SwapsAt(template.Data))
-                {
-                    template.Data = (byte[])template.Data.Clone();
-                    BitConverter.GetBytes(swap).CopyTo(template.Data, at);
-                }
-            }
+            ChangeTemplates(record, SwapsAt, id => swap);
         }
 
         /// <summary>Makes a piece of armour use other ARMA records.</summary>
@@ -131,37 +128,69 @@ namespace ModTether.Core.EasyEdits
 
         // ---------------------------------------------------------------- templates
 
-        /// <summary>The parts that a template puts on it from the start.</summary>
-        public static List<uint> PartsOf(PluginRecord armour)
-        {
-            var parts = new List<uint>();
-            foreach (byte[] data in armour.Fields.Where(f => f.Type == Template).Select(f => f.Data))
-            {
-                int at = Lists(data, out int includes, out _);
-                for (int i = 0; i < includes; i++)
-                    parts.Add(BitConverter.ToUInt32(data, at + i * IncludeSize));
-            }
-            return parts.Distinct().ToList();
-        }
-
-        /// <summary>The lists of materials in its templates. The one that it normally has comes first.</summary>
-        public static List<uint> TemplateSwaps(PluginRecord armour)
+        /// <summary>The template that something normally has when it's made, or null if it has none.</summary>
+        private static byte[] DefaultTemplate(PluginRecord armour)
         {
             const int isDefault = 14;
-            return armour.Fields.Where(f => f.Type == Template).Select(f => f.Data).OrderByDescending(d => d.Length > isDefault && d[isDefault] != 0)
-                .SelectMany(d => SwapsAt(d).Select(at => BitConverter.ToUInt32(d, at))).Distinct().ToList();
+            List<byte[]> templates = armour.Fields.Where(f => f.Type == Template).Select(f => f.Data).ToList();
+            return templates.Find(d => d.Length > isDefault && d[isDefault] != 0) ?? templates.FirstOrDefault();
+        }
+
+        /// <summary>The parts that are on it from the start.</summary>
+        public static List<uint> PartsOf(PluginRecord armour)
+        {
+            byte[] data = DefaultTemplate(armour);
+            return data == null ? new List<uint>() : PartsAt(data).Select(at => BitConverter.ToUInt32(data, at)).Distinct().ToList();
+        }
+
+        /// <summary>The list of materials in its normal template, or null.</summary>
+        public static uint? TemplateSwap(PluginRecord armour)
+        {
+            byte[] data = DefaultTemplate(armour);
+            return data == null ? null : SwapsAt(data).Select(at => (uint?)BitConverter.ToUInt32(data, at)).FirstOrDefault();
+        }
+
+        /// <summary>Puts other parts in place of its own, in every template.</summary>
+        public static void UseParts(PluginRecord armour, Dictionary<uint, uint> instead)
+        {
+            ChangeTemplates(armour, PartsAt, id => instead.TryGetValue(id, out uint now) ? now : id);
+        }
+
+        private static void ChangeTemplates(PluginRecord armour, Func<byte[], List<int>> places, Func<uint, uint> change)
+        {
+            foreach (PluginField template in armour.Fields.Where(f => f.Type == Template))
+                template.Data = ChangeAt(template.Data, places(template.Data), change);
+        }
+
+        private static byte[] ChangeAt(byte[] data, IEnumerable<int> places, Func<uint, uint> change)
+        {
+            data = (byte[])data.Clone();
+            foreach (int at in places)
+            {
+                uint id = BitConverter.ToUInt32(data, at);
+                BitConverter.GetBytes(id == 0 ? 0 : change(id)).CopyTo(data, at);
+            }
+            return data;
+        }
+
+        /// <summary>Where a template has the numbers of its parts.</summary>
+        private static List<int> PartsAt(byte[] data)
+        {
+            int at = Lists(data, out int includes, out _);
+            return Enumerable.Range(0, includes).Select(i => at + i * IncludeSize).ToList();
         }
 
         /// <summary>Where a template has the numbers of lists of materials.</summary>
         private static List<int> SwapsAt(byte[] data)
         {
             int at = Lists(data, out int includes, out int properties) + includes * IncludeSize;
-            return Properties(data, at, properties);
+            return Properties(data, at, properties).Where(p => BitConverter.ToUInt16(data, p + PropertyAt) == MaterialSwaps).Select(p => p + ValueAt).ToList();
         }
 
-        private static List<int> Properties(byte[] data, int at, int count)
+        /// <summary>Where each property starts.</summary>
+        private static IEnumerable<int> Properties(byte[] data, int at, int count)
         {
-            return Enumerable.Range(0, count).Select(i => at + i * PropertySize).Where(p => BitConverter.ToUInt16(data, p + 8) == MaterialSwaps).Select(p => p + 12).ToList();
+            return Enumerable.Range(0, count).Select(i => at + i * PropertySize);
         }
 
         /// <summary>Where the list of parts starts. That of the properties comes right after.</summary>
@@ -180,14 +209,120 @@ namespace ModTether.Core.EasyEdits
             return at;
         }
 
-        /// <summary>True if a part from a workbench changes the materials, such as paint.</summary>
+        // ---------------------------------------------------------------- parts (OMOD)
+
+        /// <summary>The places in a part's details.</summary>
+        private class PartPlaces
+        {
+            public readonly List<int> Numbers = new List<int>(); // Of other records, but for those of the properties.
+            public readonly List<int> Parts = new List<int>();
+            public readonly List<int> Properties = new List<int>();
+        }
+
+        private static PartPlaces PlacesIn(byte[] data)
+        {
+            const int attachAt = 16, slotsAt = 20;
+            var places = new PartPlaces();
+            bool Fits(long end) => end <= data.Length;
+            if (Fits(slotsAt + 4))
+            {
+                long parts = BitConverter.ToUInt32(data, 0), properties = BitConverter.ToUInt32(data, 4), slots = BitConverter.ToUInt32(data, slotsAt);
+                long at = slotsAt + 4 + slots * 4;
+                if (Fits(at + 4))
+                {
+                    long start = at + 4 + BitConverter.ToUInt32(data, (int)at) * 8L; // A list that nothing uses any more.
+                    if (start + parts * IncludeSize + properties * PropertySize == data.Length)
+                    {
+                        places.Numbers.Add(attachAt);
+                        places.Numbers.AddRange(Enumerable.Range(0, (int)slots).Select(i => slotsAt + 4 + i * 4));
+                        places.Parts.AddRange(Enumerable.Range(0, (int)parts).Select(i => (int)start + i * IncludeSize));
+                        places.Properties.AddRange(Properties(data, (int)start + (int)parts * IncludeSize, (int)properties));
+                        return places;
+                    }
+                }
+            }
+            throw new EasyEditsException("One of the parts on this one can't be read, so it can't be given a colour.");
+        }
+
+        private static PluginField Details(PluginRecord part)
+        {
+            return part.Find("DATA") ?? throw new EasyEditsException("One of the parts on this one is damaged.");
+        }
+
+        /// <summary>The model that a part adds, or null.</summary>
+        public static string ModelOf(PluginRecord part)
+        {
+            PluginField model = part.Find("MODL");
+            return model == null ? null : PluginText.Decode(model.Data);
+        }
+
+        /// <summary>The parts that a random one is picked from. Empty for a part of its own.</summary>
+        public static List<uint> PickedFrom(PluginRecord part)
+        {
+            byte[] data = Details(part).Data;
+            return PlacesIn(data).Parts.Select(at => BitConverter.ToUInt32(data, at)).ToList();
+        }
+
+        /// <summary>Does what a part does with lists of materials: it puts one in place of those so far, takes one away, or adds one.</summary>
+        public static void Apply(PluginRecord part, List<uint> swaps)
+        {
+            byte[] data = Details(part).Data;
+            foreach (int at in SwapsIn(data))
+            {
+                uint swap = BitConverter.ToUInt32(data, at + ValueAt);
+                if (data[at + HowAt] == Instead)
+                    swaps.Clear();
+                swaps.Remove(swap);
+                if (data[at + HowAt] != TakeAway)
+                    swaps.Add(swap);
+            }
+        }
+
+        private static IEnumerable<int> SwapsIn(byte[] part)
+        {
+            return PlacesIn(part).Properties.Where(p => BitConverter.ToUInt16(part, p + PropertyAt) == MaterialSwaps);
+        }
+
+        /// <summary>True if it brings a list of materials with it, such as paint.</summary>
         public static bool IsPaint(PluginRecord part)
         {
-            byte[] data = part.Find("DATA")?.Data;
-            if (data == null || data.Length < 8)
-                return false;
-            long count = BitConverter.ToUInt32(data, 4); // They're the last thing in there.
-            return count * PropertySize <= data.Length - 8 && Properties(data, data.Length - (int)count * PropertySize, (int)count).Count > 0;
+            byte[] data = Details(part).Data;
+            return SwapsIn(data).Any(p => data[p + HowAt] != TakeAway);
+        }
+
+        /// <summary>
+        /// Makes a part bring this list of materials, in place of any that it brings already. One without is given it the way that the body of a
+        /// T-51 has it.
+        /// </summary>
+        public static void Paint(PluginRecord part, uint swap)
+        {
+            PluginField details = Details(part);
+            byte[] data = details.Data;
+            if (IsPaint(part))
+            {
+                details.Data = ChangeAt(data, SwapsIn(data).Where(p => data[p + HowAt] != TakeAway).Select(p => p + ValueAt), id => swap);
+                return;
+            }
+            var property = new byte[PropertySize]; // They're the last thing in there.
+            property[0] = RecordNumber;
+            property[HowAt] = Instead;
+            property[PropertyAt] = MaterialSwaps;
+            BitConverter.GetBytes(swap).CopyTo(property, ValueAt);
+            property[ValueAt + 4] = 1;
+            data = data.Concat(property).ToArray();
+            BitConverter.GetBytes(BitConverter.ToUInt32(data, 4) + 1).CopyTo(data, 4);
+            details.Data = data;
+        }
+
+        private static void RenumberPart(PluginRecord part, Func<uint, uint> change)
+        {
+            PluginField details = Details(part);
+            PartPlaces places = PlacesIn(details.Data);
+            byte[] old = details.Data;
+            // Of the kinds of value that a property can have, these two are the number of a record.
+            details.Data = ChangeAt(old, places.Numbers.Concat(places.Parts).Concat(places.Properties.Where(p => old[p] == RecordNumber || old[p] == RecordNumberToo).Select(p => p + ValueAt)), change);
+            foreach (PluginField field in part.Fields.Where(f => f.Type == "MNAM" || f.Type == "FNAM" || f.Type == "LNAM" || f.Type == "MODS"))
+                field.Data = ChangeAt(field.Data, Enumerable.Range(0, field.Data.Length / 4).Select(i => i * 4), change);
         }
 
         // ---------------------------------------------------------------- moving to another plugin
@@ -195,27 +330,32 @@ namespace ModTether.Core.EasyEdits
         /// <summary>Changes every number of another record in this one.</summary>
         public static void Renumber(PluginRecord record, Func<uint, uint> change)
         {
+            if (record.Type == Part)
+            {
+                RenumberPart(record, change);
+                return;
+            }
             foreach (PluginField field in record.Type == Worn ? record.Fields.Where(f => Numbers.Contains(f.Type) && f.Data.Length == 4)
                 : Own(record).Where(f => (f.Type == "MODL" || GroundModels.Any(m => m[1] == f.Type)) && f.Data.Length == 4))
                 field.Data = Number(field) == 0 ? field.Data : BitConverter.GetBytes(change(Number(field)));
             if (record.Type == Worn)
                 return;
-            foreach (PluginField template in record.Fields.Where(f => f.Type == Template))
-            {
-                foreach (int at in SwapsAt(template.Data))
-                {
-                    template.Data = (byte[])template.Data.Clone();
-                    BitConverter.GetBytes(change(BitConverter.ToUInt32(template.Data, at))).CopyTo(template.Data, at);
-                }
-            }
+            ChangeTemplates(record, d => SwapsAt(d).Concat(PartsAt(d)).ToList(), change);
         }
 
         /// <summary>The numbers of the records that were made just for this armour's looks.</summary>
         public static HashSet<uint> MadeFor(PluginFile mine, PluginRecord armour)
         {
-            var worn = new HashSet<uint>(WornBy(armour));
-            IEnumerable<PluginRecord> records = mine.Records(Worn).Where(r => worn.Contains(r.Id)).Concat(new[] { armour });
-            return new HashSet<uint>(records.SelectMany(Models).Where(m => m.Value != null).Select(m => m.Value.Value).Concat(worn).Concat(TemplateSwaps(armour)).Where(mine.IsNew));
+            var used = new HashSet<uint>(WornBy(armour).Concat(PartsOf(armour)));
+            var swaps = new List<uint?> { TemplateSwap(armour) };
+            swaps.AddRange(mine.Records(Worn).Where(r => used.Contains(r.Id)).Concat(new[] { armour }).SelectMany(Models).Select(m => m.Value));
+            foreach (PluginRecord part in mine.Records(Part).Where(r => used.Contains(r.Id)))
+            {
+                var brings = new List<uint>();
+                Apply(part, brings);
+                swaps.AddRange(brings.Select(s => (uint?)s));
+            }
+            return new HashSet<uint>(swaps.Where(s => s != null).Select(s => s.Value).Concat(used).Where(mine.IsNew));
         }
     }
 }
