@@ -40,14 +40,14 @@ namespace ModTether.Core.Looks
             var look = new ItemLook();
             foreach (LookModel model in models)
             {
-                byte[] file = _game.Read(Meshes + "/" + GameNames.Below(Meshes, model.Name));
-                if (file == null)
+                model.Files = new[] { model.Name }.Concat(model.Attached).Select(n => FindFile(GameNames.Below(Meshes, n), model.IsCloseUp)).Where(f => f != null).ToList();
+                if (model.Files.Count == 0 || (model.IsCloseUp && !model.Files.Any(IsClose)))
                     continue; // Some of the game's own items name models that were never finished.
                 look.Models.Add(model);
                 var swaps = new Dictionary<string, LookMaterial>();
                 foreach (KeyValuePair<string, LookMaterial> swap in model.Swaps)
                     swaps[GameNames.Below(Materials, swap.Key)] = swap.Value;
-                foreach (string name in new ModelReader(file).Materials.Select(m => GameNames.Below(Materials, m)))
+                foreach (string name in model.Files.SelectMany(f => OpenModel(f).Materials).Select(m => GameNames.Below(Materials, m)))
                 {
                     if (!look.Materials.ContainsKey(name))
                         look.Materials[name] = swaps.TryGetValue(name, out LookMaterial swap) ? swap : new LookMaterial { Name = name };
@@ -71,6 +71,24 @@ namespace ModTether.Core.Looks
             if (isMissing && look.Problem == null)
                 look.Parts[0].Colour = PartColour.Main; // The badge is all there is.
             return look;
+        }
+
+        /// <summary>The name of a model that is there, or null.</summary>
+        private string FindFile(string name, bool isCloseUp)
+        {
+            const string close = "_1.nif", ending = ".nif";
+            string closer = name.EndsWith(close) || !name.EndsWith(ending) ? null : name.Substring(0, name.Length - ending.Length) + close;
+            return isCloseUp && closer != null && _game.Read(Meshes + "/" + closer) != null ? closer : _game.Read(Meshes + "/" + name) != null ? name : null;
+        }
+
+        private static bool IsClose(string file)
+        {
+            return file.EndsWith("_1.nif");
+        }
+
+        private ModelReader OpenModel(string file)
+        {
+            return new ModelReader(_game.Read(Meshes + "/" + file));
         }
 
         private void AddPart(ItemLook look, LookMaterial material)
@@ -180,7 +198,12 @@ namespace ModTether.Core.Looks
         private LookScene BuildScene(ItemLook look, LookModel model)
         {
             var scene = new LookScene();
-            foreach (ModelShape shape in new ModelReader(_game.Read(Meshes + "/" + GameNames.Below(Meshes, model.Name))).ReadShapes())
+            List<ModelReader> readers = model.Files.Select(OpenModel).ToList();
+            List<Pose> poses = PartFitter.Fit(model.Files, readers, out Dictionary<string, Pose> places);
+            // Its front is where it points, and that goes to the right.
+            var side = new Pose { Turn = model.IsSideOn ? new float[] { 0, -1, 0, 1, 0, 0, 0, 0, 1 } : new Pose().Turn };
+            places = places.ToDictionary(p => p.Key, p => p.Value.Under(side), StringComparer.OrdinalIgnoreCase);
+            foreach (ModelShape shape in readers.SelectMany((r, i) => r.ReadShapes(poses[i].Under(side), places)))
             {
                 string material = GameNames.Below(Materials, shape.Material);
                 LookPart part = !look.Materials.TryGetValue(material, out LookMaterial now) ? null

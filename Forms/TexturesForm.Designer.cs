@@ -69,6 +69,7 @@ namespace ModTether.Forms
             this.lblLook = new System.Windows.Forms.Label();
             this.btnDone = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
+            this.lblOff = new System.Windows.Forms.Label();
             this.lblHelp = new System.Windows.Forms.Label();
             this.pnlHeader.SuspendLayout();
             this.pnlColours.SuspendLayout();
@@ -483,6 +484,17 @@ namespace ModTether.Forms
             this.toolTip.SetToolTip(this.btnCancel, "Goes back, and forgets what you changed here.");
             this.btnCancel.Name = "btnCancel";
             // 
+            // lblOff
+            // 
+            this.lblOff.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lblOff.Size = new System.Drawing.Size(520, 42);
+            this.lblOff.TabIndex = 89;
+            this.lblOff.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            this.lblOff.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblOff.AutoEllipsis = true;
+            this.lblOff.UseMnemonic = false;
+            this.lblOff.Name = "lblOff";
+            // 
             // lblHelp
             // 
             this.lblHelp.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -500,7 +512,7 @@ namespace ModTether.Forms
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AcceptButton = this.btnDone;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(520, 676);
+            this.ClientSize = new System.Drawing.Size(520, 718);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
@@ -522,6 +534,7 @@ namespace ModTether.Forms
             this.Controls.Add(this.lblLook);
             this.Controls.Add(this.btnDone);
             this.Controls.Add(this.btnCancel);
+            this.Controls.Add(this.lblOff);
             this.Controls.Add(this.lblHelp);
             this.Name = "TexturesForm";
             this.pnlHeader.ResumeLayout(false);
@@ -576,6 +589,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.Label lblLook;
         private System.Windows.Forms.Button btnDone;
         private System.Windows.Forms.Button btnCancel;
+        private System.Windows.Forms.Label lblOff;
         private System.Windows.Forms.Label lblHelp;
     }
 }

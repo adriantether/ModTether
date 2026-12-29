@@ -35,7 +35,7 @@ namespace ModTether.Forms
             AppFonts.ApplyTo(this);
             lblTitle.Text = project.Details.Name;
             lblAbout.Text = "What's in your mod, and the files you're working with";
-            _help = new HelpLine(this, lblHelp, toolTip, WhatNext, WhyOff);
+            _help = new HelpLine(this, lblHelp, toolTip, WhatNext, WhyOff, lblOff);
             ApplyTheme();
             ShowFile();
         }
@@ -183,10 +183,10 @@ namespace ModTether.Forms
                 return "ModTether is still busy.";
             int count = Selected.Count;
             if (button == btnOpen)
-                return count == 0 ? "no file is selected. Click one first." : count > 1 ? "more than one file is selected." : "there's nothing to open this one with. The text above the buttons says more.";
+                return count == 0 ? "no file is selected. Click one first." : count > 1 ? "more than one file is selected. Click just one." : "there's nothing to open this one with yet. The text above the buttons says more.";
             if (button == btnTakeOut)
-                return count == 0 ? "no file is selected. Click one first." : "the selected file isn't in an archive, or you have a copy of it already.";
-            return button == btnShow ? "more than one file is selected." : null;
+                return count == 0 ? "no file is selected. Click one first." : "this file isn't inside an archive, or you have a copy of it already.";
+            return button == btnShow ? "more than one file is selected. Click just one." : null;
         }
 
         private void btnGuide_Click(object sender, EventArgs e)

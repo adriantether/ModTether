@@ -20,28 +20,38 @@ namespace ModTether.Forms
         private readonly PieceCanvas _canvas;
         private readonly HelpLine _help;
         private readonly Dictionary<LookPart, Dictionary<int, Color?>> _before;
+        private readonly bool _isWeapon;
         private bool _opening = true;
 
         /// <param name="colours">Those for all that isn't painted by itself.</param>
         /// <param name="view">Which of its models to begin with.</param>
         /// <param name="brush">The colour to begin with.</param>
-        internal PiecesForm(ILooks looks, ItemLook look, LookColours colours, int view, Color? brush, string item, string picture, Theme theme)
+        /// <param name="isWeapon">True for something that has a left and a right side to look at, rather than a front and a back.</param>
+        internal PiecesForm(ILooks looks, ItemLook look, LookColours colours, int view, Color? brush, string item, bool isWeapon, string picture, Theme theme)
         {
             _looks = looks;
             _look = look;
             _start = view;
+            _isWeapon = isWeapon;
             _theme = theme;
             _picture = picture;
             _before = PieceCanvas.Keep(look);
             InitializeComponent();
             AppFonts.ApplyTo(this);
+            if (isWeapon)
+            {
+                btnFront.Text = "Left";
+                btnBehind.Text = "Right";
+                toolTip.SetToolTip(btnFront, "Turns it to show its left side.");
+                toolTip.SetToolTip(btnBehind, "Turns it to show its right side.");
+            }
             lblAbout.Text = "Turn " + item + " around, and click what you want to paint";
             lblHow.Text = "Hold the mouse button down and move to turn it. The wheel zooms." + Environment.NewLine + Environment.NewLine
                 + "If two pieces light up together, they always have the same colour.";
             _row = new ColourRow(pnlColours, btnRed, ShowState);
             _row.Choose(brush);
             _canvas = new PieceCanvas(picView, null, looks, _row, () => colours, ShowState) { CanPaint = true };
-            _help = new HelpLine(this, lblHelp, toolTip, WhatNext, c => c == btnUndo || c == btnClear ? "you haven't painted a piece here yet." : null);
+            _help = new HelpLine(this, lblHelp, toolTip, WhatNext, c => c == btnUndo || c == btnClear ? "you haven't painted a piece here yet." : null, lblOff);
             ApplyTheme();
             ShowState();
         }
@@ -82,12 +92,12 @@ namespace ModTether.Forms
 
         private void btnFront_Click(object sender, EventArgs e)
         {
-            _canvas.Turn(0);
+            _canvas.Turn(_isWeapon ? 180 : 0);
         }
 
         private void btnBehind_Click(object sender, EventArgs e)
         {
-            _canvas.Turn(180);
+            _canvas.Turn(_isWeapon ? 0 : 180);
         }
 
         private void chkPatch_CheckedChanged(object sender, EventArgs e)

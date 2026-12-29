@@ -60,6 +60,12 @@ namespace ModTether.Core.EasyEdits
         public string Name { get; set; }
         /// <summary>What it's for, such as On a man. Null for one that isn't worth showing.</summary>
         public string Use { get; set; }
+        /// <summary>Other models that fit onto this one, such as the barrel and the grip of a gun.</summary>
+        public IReadOnlyList<string> Attached { get; set; } = new string[0];
+        /// <summary>True for how you see it yourself while you hold it. Many models have a finer one for that, with _1 after its name.</summary>
+        public bool IsCloseUp { get; set; }
+        /// <summary>True for something that's best looked at from the side, such as a gun.</summary>
+        public bool IsSideOn { get; set; }
         /// <summary>The materials that the item has in place of the model's own.</summary>
         public Dictionary<string, ItemMaterial> Materials { get; set; }
     }

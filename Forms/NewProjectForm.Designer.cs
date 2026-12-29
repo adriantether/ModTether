@@ -48,6 +48,7 @@ namespace ModTether.Forms
             this.lblProblem = new System.Windows.Forms.Label();
             this.btnSave = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
+            this.lblOff = new System.Windows.Forms.Label();
             this.lblHelp = new System.Windows.Forms.Label();
             this.pnlHeader.SuspendLayout();
             this.SuspendLayout();
@@ -233,6 +234,17 @@ namespace ModTether.Forms
             this.btnCancel.UseVisualStyleBackColor = true;
             this.btnCancel.Name = "btnCancel";
             // 
+            // lblOff
+            // 
+            this.lblOff.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lblOff.Size = new System.Drawing.Size(520, 42);
+            this.lblOff.TabIndex = 89;
+            this.lblOff.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            this.lblOff.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblOff.AutoEllipsis = true;
+            this.lblOff.UseMnemonic = false;
+            this.lblOff.Name = "lblOff";
+            // 
             // lblHelp
             // 
             this.lblHelp.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -250,11 +262,11 @@ namespace ModTether.Forms
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AcceptButton = this.btnSave;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(520, 524);
+            this.ClientSize = new System.Drawing.Size(520, 566);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.MaximizeBox = false;
             this.MinimizeBox = false;
-            this.MinimumSize = new System.Drawing.Size(480, 544);
+            this.MinimumSize = new System.Drawing.Size(480, 586);
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "New project";
@@ -274,6 +286,7 @@ namespace ModTether.Forms
             this.Controls.Add(this.lblProblem);
             this.Controls.Add(this.btnSave);
             this.Controls.Add(this.btnCancel);
+            this.Controls.Add(this.lblOff);
             this.Controls.Add(this.lblHelp);
             this.Name = "NewProjectForm";
             this.pnlHeader.ResumeLayout(false);
@@ -287,6 +300,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.ToolTip toolTip;
         private System.Windows.Forms.Panel pnlHeader;
         private System.Windows.Forms.Label lblTitle;
+        private System.Windows.Forms.Label lblOff;
         private System.Windows.Forms.Label lblHelp;
         private System.Windows.Forms.Label lblAbout;
         private System.Windows.Forms.RadioButton radEmpty;

@@ -79,7 +79,16 @@ A weapon you only changed goes back to normal. One you made disappears, from you
 In a small plugin in your project. The game's own files and other people's mods are only read, and never changed. Take your project out, and the weapon is as it was.
 
 # Can my own weapon look different?
-Not yet. It uses the same model and textures as the one it was copied from, so changing those changes both. Armour and clothing can have a colour of their own.
+Yes. On the page Make your own version it's there in 3D, put together from its parts, with the original beside it. The original keeps its own colours.
+- Pick a colour, and click a piece, such as the grip, the barrel or a screw. Each can have its own. Or press Paint all of it first, and click the pieces that should be different after that.
+- Hold the mouse button down and move to turn it. The wheel zooms. For the small pieces, press Paint it bigger.
+- Is something only painted on, such as a label, and not a piece of its own? Tick Just this patch, and click its middle.
+- The list under the original has the gun as you see it yourself while you hold it, and as others see it. Most of the time those share their textures.
+It works the same as for armour. The page Changing armour and clothes has more about painting.
+
+# What if I put other parts on my painted gun?
+You see the gun with the parts that it has when it's new. Your paint is on the gun itself, so it stays on when you fit a scope or another barrel at a workbench. A new part that has textures of its own comes in its normal colours.
+If a workbench has paint or another material for that weapon, such as for a baseball bat, using that takes yours off.
 
 # Finding a weapon
 The game's names are short. The 10mm pistol is just 10mm, laser guns are just Laser, and pipe guns are just Pipe. The game adds the rest from the parts that are on the gun.
@@ -128,7 +137,6 @@ On the page Make your own version, yours is there in 3D, with the original besid
 - The game cuts its models up in its own way, so what looks like one piece can be several, or the other way round.
 - For another colour later, make another one, and delete the first.
 - If you put a better material on it at a workbench, the game may use the colour of that.
-- Weapons can't have a colour yet. Each part of one has its own textures.
 - With the high resolution pack, each texture is large, so a mod with a few of these can be 100 MB.
 
 # 2D options

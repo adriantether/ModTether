@@ -26,8 +26,16 @@ namespace ModTether.Core.Looks
         public string Name { get; set; }
         /// <summary>What it's for, to choose it by. Null for one that isn't worth showing, such as what you see of your own arms.</summary>
         public string Use { get; set; }
+        /// <summary>Other models that fit onto this one, such as the barrel and the grip of a gun.</summary>
+        public IReadOnlyList<string> Attached { get; set; } = new string[0];
+        /// <summary>True to use the finer version of each model, that has _1 after its name, if there is one. It's left out if there are none.</summary>
+        public bool IsCloseUp { get; set; }
+        /// <summary>True for something that's best looked at from the side, such as a gun. Its front is then its side.</summary>
+        public bool IsSideOn { get; set; }
         /// <summary>The materials that this item already uses in place of the model's own.</summary>
         public Dictionary<string, LookMaterial> Swaps { get; set; } = new Dictionary<string, LookMaterial>(StringComparer.OrdinalIgnoreCase);
+
+        internal List<string> Files; // The names of all of them, once it's known which there are.
     }
 
     /// <summary>Which of the two colours a texture gets.</summary>

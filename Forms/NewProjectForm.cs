@@ -142,7 +142,7 @@ namespace ModTether.Forms
         {
             _theme.Apply(this);
             _theme.Apply(toolTip);
-            _help = _help ?? new HelpLine(this, lblHelp, toolTip, () => "A project is a folder for your mod while you're making it. Nothing goes in the game until you say so.", c => c == radCopy ? "you have no mods to copy yet." : c == cboMods ? "you're starting from nothing." : null);
+            _help = _help ?? new HelpLine(this, lblHelp, toolTip, () => "A project is a folder for your mod while you're making it. Nothing goes in the game until you say so.", c => c == radCopy ? "there are no mods in ModTether to copy yet. Install one first, or start from nothing." : c == cboMods ? "you're starting from nothing." : null, lblOff);
             _help.Show();
             _help.UseTheme(_theme);
             Blueprint.ApplyTo(pnlHeader, lblTitle, lblAbout);

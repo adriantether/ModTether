@@ -47,7 +47,7 @@ namespace ModTether.Forms
             cboPart.Visible = look.Parts.Count > 1;
             cboPart.SelectedIndex = Math.Max(0, look.Parts.FindIndex(p => p.Colour == (look.Parts.Any(o => o.CanSplit) ? PartColour.Both : PartColour.Main)));
             _filling = false;
-            _help = new HelpLine(this, lblHelp, toolTip, () => "Pick the colours, look at the picture on the right, and press Done.", WhyOff);
+            _help = new HelpLine(this, lblHelp, toolTip, () => "Pick the colours, look at the picture on the right, and press Done.", WhyOff, lblOff);
             ApplyTheme();
             FillUses();
             ShowAll();

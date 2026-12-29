@@ -52,6 +52,7 @@ namespace ModTether.Forms
             this.lblStatus = new System.Windows.Forms.Label();
             this.pnlBottom = new System.Windows.Forms.Panel();
             this.btnGuide = new System.Windows.Forms.Button();
+            this.lblOff = new System.Windows.Forms.Label();
             this.lblHelp = new System.Windows.Forms.Label();
             this.pnlHeader.SuspendLayout();
             this.pnlTop.SuspendLayout();
@@ -289,6 +290,17 @@ namespace ModTether.Forms
             this.toolTip.SetToolTip(this.btnGuide, "Explains this in plain words: the steps, which file to change, and what to try if you can't see your change.");
             this.btnGuide.Name = "btnGuide";
             // 
+            // lblOff
+            // 
+            this.lblOff.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lblOff.Size = new System.Drawing.Size(860, 42);
+            this.lblOff.TabIndex = 89;
+            this.lblOff.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            this.lblOff.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblOff.AutoEllipsis = true;
+            this.lblOff.UseMnemonic = false;
+            this.lblOff.Name = "lblOff";
+            // 
             // lblHelp
             // 
             this.lblHelp.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -315,6 +327,7 @@ namespace ModTether.Forms
             this.Controls.Add(this.listFiles);
             this.Controls.Add(this.lblEmpty);
             this.Controls.Add(this.lblFile);
+            this.Controls.Add(this.lblOff);
             this.Controls.Add(this.lblHelp);
             this.Controls.Add(this.pnlBottom);
             this.Controls.Add(this.pnlTop);
@@ -336,6 +349,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.Panel pnlHeader;
         private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.Button btnGuide;
+        private System.Windows.Forms.Label lblOff;
         private System.Windows.Forms.Label lblHelp;
         private System.Windows.Forms.Label lblAbout;
         private System.Windows.Forms.FlowLayoutPanel pnlTop;

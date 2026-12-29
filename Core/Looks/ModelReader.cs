@@ -26,7 +26,7 @@ namespace ModTether.Core.Looks
     /// </summary>
     internal class ModelReader
     {
-        private const string Start = "Gamebryo File Format";
+        private const string Start = "Gamebryo File Format", FrontSight = "CFrontSight";
         private const uint Fallout4 = 130; // The earliest that its models have.
         private const int LinkSize = 4, PlaceSize = 56; // Of a block's place, after its name and its extras.
         private const int HasFacing = 0x8, HasFullNumbers = 0x400; // What a point can have.
@@ -34,39 +34,13 @@ namespace ModTether.Core.Looks
         private readonly byte[] _data;
         private readonly List<string> _texts = new List<string>();
         private readonly List<Block> _blocks = new List<Block>();
+        private readonly Dictionary<string, Pose> _nodes = new Dictionary<string, Pose>(); // Where each named point is, once it's been walked.
 
         private class Block
         {
             public string Type;
             public int At;
             public int Size;
-        }
-
-        /// <summary>Where a block is, how it's turned, and how large it is, next to the one it hangs from.</summary>
-        private class Pose
-        {
-            public float[] Turn = { 1, 0, 0, 0, 1, 0, 0, 0, 1 };
-            public float[] Move = new float[3];
-            public float Scale = 1;
-
-            public Pose Under(Pose parent)
-            {
-                var pose = new Pose { Scale = Scale * parent.Scale, Move = parent.Apply(Move), Turn = new float[9] };
-                for (int i = 0; i < 9; i++)
-                    pose.Turn[i] = Enumerable.Range(0, 3).Sum(k => parent.Turn[i / 3 * 3 + k] * Turn[k * 3 + i % 3]);
-                return pose;
-            }
-
-            public float[] Rotate(float[] place)
-            {
-                return Enumerable.Range(0, 3).Select(i => Turn[i * 3] * place[0] + Turn[i * 3 + 1] * place[1] + Turn[i * 3 + 2] * place[2]).ToArray();
-            }
-
-            public float[] Apply(float[] place)
-            {
-                float[] turned = Rotate(place);
-                return Enumerable.Range(0, 3).Select(i => turned[i] * Scale + Move[i]).ToArray();
-            }
         }
 
         public ModelReader(byte[] data)
@@ -157,15 +131,65 @@ namespace ModTether.Core.Looks
 
         // ---------------------------------------------------------------- its shape
 
-        public List<ModelShape> ReadShapes()
+        /// <param name="pose">Where to put it.</param>
+        /// <param name="places">The places on all the models that go together, for a bit of this one that goes on another.</param>
+        public List<ModelShape> ReadShapes(Pose pose, Dictionary<string, Pose> places)
         {
             return Guard(() =>
             {
                 var shapes = new List<ModelShape>();
                 var done = new HashSet<int>();
                 for (int i = 0; i < _blocks.Count; i++)
-                    Walk(i, new Pose(), shapes, done);
+                    Walk(i, pose, shapes, done, places);
                 return shapes;
+            });
+        }
+
+        /// <summary>The places where other models fit onto this one, by name.</summary>
+        /// <param name="pose">Where this one is itself.</param>
+        public Dictionary<string, Pose> ReadPlaces(Pose pose)
+        {
+            return Guard(() =>
+            {
+                var places = new Dictionary<string, Pose>(StringComparer.OrdinalIgnoreCase);
+                Block block = _blocks.Find(b => b.Type == "BSConnectPoint::Parents");
+                if (block == null)
+                    return places;
+                var done = new HashSet<int>();
+                for (int i = 0; i < _blocks.Count; i++)
+                    Walk(i, pose, null, done);
+                using (var reader = new BinaryReader(new MemoryStream(_data)))
+                {
+                    reader.BaseStream.Position = block.At + 4; // After its name.
+                    uint count = reader.ReadUInt32();
+                    for (uint i = 0; i < count; i++)
+                    {
+                        string node = ReadText(reader), name = ReadText(reader);
+                        float[] n = Enumerable.Range(0, 8).Select(k => reader.ReadSingle()).ToArray();
+                        places[name] = new Pose { Turn = Pose.TurnFrom(n[0], n[1], n[2], n[3]), Move = new[] { n[4], n[5], n[6] }, Scale = n[7] }.Under(_nodes.TryGetValue(node, out Pose under) ? under : pose);
+                    }
+                }
+                return places;
+            });
+        }
+
+        /// <summary>The names of the places on another model that this one goes in.</summary>
+        public List<string> ReadFits()
+        {
+            return Guard(() =>
+            {
+                var fits = new List<string>();
+                Block block = _blocks.Find(b => b.Type == "BSConnectPoint::Children");
+                if (block == null)
+                    return fits;
+                using (var reader = new BinaryReader(new MemoryStream(_data)))
+                {
+                    reader.BaseStream.Position = block.At + 5; // After its name, and whether it moves along.
+                    uint count = reader.ReadUInt32();
+                    for (uint i = 0; i < count; i++)
+                        fits.Add(ReadText(reader));
+                }
+                return fits;
             });
         }
 
@@ -185,7 +209,8 @@ namespace ModTether.Core.Looks
         }
 
         /// <summary>A block and those that hang from it. The first in the file is the one that all the others hang from.</summary>
-        private void Walk(int index, Pose parent, List<ModelShape> shapes, HashSet<int> done)
+        /// <param name="shapes">Where to put its shapes, or null for only finding out where everything is.</param>
+        private void Walk(int index, Pose parent, List<ModelShape> shapes, HashSet<int> done, Dictionary<string, Pose> places = null)
         {
             if (index < 0 || index >= _blocks.Count || !done.Add(index))
                 return;
@@ -207,11 +232,21 @@ namespace ModTether.Core.Looks
             at += PlaceSize;
             if (isNode)
             {
+                int name = Whole(block.At);
+                if (name >= 0 && name < _texts.Count)
+                {
+                    // Iron sights are one model, but the front one goes on the end of the barrel. Without a place for it, there's no telling where that is.
+                    if (places != null && _texts[name] == FrontSight && !places.TryGetValue("P-FrontSight", out pose))
+                        return;
+                    _nodes[_texts[name]] = pose;
+                }
                 int children = Whole(at);
                 for (int i = 0; i < children; i++)
-                    Walk(Whole(at + 4 + i * LinkSize), pose, shapes, done);
+                    Walk(Whole(at + 4 + i * LinkSize), pose, shapes, done, places);
                 return;
             }
+            if (shapes == null)
+                return;
             ModelShape shape = ReadShape(at + 16, pose); // After how far it reaches.
             if (shape != null)
                 shapes.Add(shape);

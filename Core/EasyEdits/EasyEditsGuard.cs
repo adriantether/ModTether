@@ -28,11 +28,6 @@ namespace ModTether.Core.EasyEdits
             return Run(() => _edits.RecipeCost(item));
         }
 
-        public string WhyNoColour(EasyItem item)
-        {
-            return Run(() => _edits.WhyNoColour(item));
-        }
-
         public List<ItemModel> FindModels(EasyItem item)
         {
             return Run(() => _edits.FindModels(item));

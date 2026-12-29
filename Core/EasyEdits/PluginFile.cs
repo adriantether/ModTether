@@ -36,6 +36,12 @@ namespace ModTether.Core.EasyEdits
         {
             return Fields.FirstOrDefault(f => f.Type == type);
         }
+
+        /// <summary>The fields are new, but what's in them is shared until one of them is given something else.</summary>
+        public PluginRecord Copy()
+        {
+            return new PluginRecord { Type = Type, Flags = Flags, Id = Id, Version = Version, Fields = Fields.Select(f => new PluginField(f.Type, f.Data)).ToList() };
+        }
     }
 
     /// <summary>Everything of one type. Types that nobody asked for are kept exactly as they were, and not looked into.</summary>
@@ -78,6 +84,15 @@ namespace ModTether.Core.EasyEdits
         public PluginGroup Group(string type)
         {
             return Groups.FirstOrDefault(g => g.Type == type);
+        }
+
+        /// <summary>The group for a type of thing. It's added if there's none yet.</summary>
+        public PluginGroup GroupFor(string type)
+        {
+            PluginGroup group = Group(type);
+            if (group == null)
+                Groups.Add(group = NewGroup(type));
+            return group;
         }
 
         /// <summary>All the records of a type that Read looked into. The game's own plugin has more than one group of weapons.</summary>

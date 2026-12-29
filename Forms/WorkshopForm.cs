@@ -30,7 +30,7 @@ namespace ModTether.Forms
             _host = host;
             InitializeComponent();
             AppFonts.ApplyTo(this);
-            _help = new HelpLine(this, lblHelp, toolTip, WhatNext, WhyOff);
+            _help = new HelpLine(this, lblHelp, toolTip, WhatNext, WhyOff, lblOff);
         }
 
         /// <summary>Looks at the tools and projects afresh. Called each time the page is opened.</summary>
@@ -278,17 +278,19 @@ namespace ModTether.Forms
                 : "Next: press Look inside or Easy edits to change some more, or Put in the game to try them. When you're happy with it, press Pack it up.";
         }
 
+        private const string NotHere = "ModTether can't find this tool on your PC. Press Get it if you don't have it, or I have it here if you do.";
+
         private string WhyOff(Control button)
         {
             if (button == btnTakeOut && Project != null)
-                return "this project isn't in the game.";
+                return "this project isn't in the game yet. Put in the game does that.";
             if (button == btnOpenTool && Tool != null)
-                return Tool.IsAddOn ? "this one works inside another program." : "it isn't on this PC yet, as far as ModTether can see.";
+                return Tool.IsAddOn ? "this one works inside another program." : NotHere;
             if (button == btnShow && Tool != null)
-                return "it wasn't found on this PC.";
+                return NotHere;
             if (button == btnSearch)
                 return "it's searching now.";
-            return button.Parent == pnlTools ? "nothing is selected in the list." : "there's no project selected. Make one first, or click one in the list.";
+            return button.Parent == pnlTools ? "nothing is selected in the list. Click a tool first." : "there's no project selected. Make one first, or click one in the list.";
         }
 
         private void btnGuide_Click(object sender, EventArgs e)

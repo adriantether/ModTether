@@ -31,7 +31,7 @@ namespace ModTether.Forms
             _boxes = new ItemBoxes(edits) { Name = txtName, Damage = txtDamage, Extra = txtExtra, Radiation = txtRadiation, Value = txtValue, Weight = txtWeight, DamageLabel = lblDamage, ExtraLabel = lblExtra };
             AppFonts.ApplyTo(this);
             lblAbout.Text = "Change weapons, armour and clothing, or make your own, in " + project;
-            _help = new HelpLine(this, lblHelp, toolTip, WhatNext, WhyOff);
+            _help = new HelpLine(this, lblHelp, toolTip, WhatNext, WhyOff, lblOff);
             ApplyTheme();
             _filling = true;
             cboType.SelectedIndex = 0;
@@ -457,11 +457,11 @@ namespace ModTether.Forms
         private string WhyOff(Control control)
         {
             return _working ? "ModTether is still reading."
-                : control == btnMake ? (_items.Count == 0 ? "there's nothing to make one from." : "something in the boxes can't be used yet.")
+                : control == btnMake ? (_items.Count == 0 ? "there's nothing to make one from." : "something in the boxes can't be used yet. The red words say what.")
                 : _item == null ? "nothing is selected. Click one in the list first."
                 : control == txtExtra ? "this weapon doesn't have a second sort of damage."
-                : control == btnSave ? (lblProblem.Text != "" ? "something in the boxes can't be used yet." : "you haven't changed anything since the last time.")
-                : control == btnUndo ? "you haven't changed this one." : null;
+                : control == btnSave ? (lblProblem.Text != "" ? "something in the boxes can't be used yet. The red words say what." : "you haven't changed anything in the boxes yet.")
+                : control == btnUndo ? "this one hasn't been changed." : null;
         }
 
         // ---------------------------------------------------------------- looks

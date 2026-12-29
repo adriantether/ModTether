@@ -75,6 +75,7 @@ namespace ModTether.Forms
             this.pnlBottom = new System.Windows.Forms.Panel();
             this.lblStatus = new System.Windows.Forms.Label();
             this.btnClose = new System.Windows.Forms.Button();
+            this.lblOff = new System.Windows.Forms.Label();
             this.lblHelp = new System.Windows.Forms.Label();
             this.pnlHeader.SuspendLayout();
             this.pnlTop.SuspendLayout();
@@ -517,7 +518,7 @@ namespace ModTether.Forms
             this.btnMake.Text = "Make my own version...";
             this.btnMake.UseVisualStyleBackColor = true;
             this.btnMake.Click += new System.EventHandler(this.btnMake_Click);
-            this.toolTip.SetToolTip(this.btnMake, "Opens a page to make a new one of your own, with your name and numbers. Armour and clothing you can paint piece by piece, in 3D. The one it starts from stays as it is, so enemies don't get yours.");
+            this.toolTip.SetToolTip(this.btnMake, "Opens a page to make a new one of your own, with your name and numbers. You can paint it piece by piece, in 3D. The one it starts from stays as it is, so enemies don't get yours.");
             this.btnMake.Name = "btnMake";
             // 
             // lblNote
@@ -561,6 +562,17 @@ namespace ModTether.Forms
             this.btnClose.UseVisualStyleBackColor = true;
             this.btnClose.Name = "btnClose";
             // 
+            // lblOff
+            // 
+            this.lblOff.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lblOff.Size = new System.Drawing.Size(1160, 42);
+            this.lblOff.TabIndex = 89;
+            this.lblOff.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            this.lblOff.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblOff.AutoEllipsis = true;
+            this.lblOff.UseMnemonic = false;
+            this.lblOff.Name = "lblOff";
+            // 
             // lblHelp
             // 
             this.lblHelp.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -586,6 +598,7 @@ namespace ModTether.Forms
             this.Text = "Workshop";
             this.Controls.Add(this.listItems);
             this.Controls.Add(this.pnlEdit);
+            this.Controls.Add(this.lblOff);
             this.Controls.Add(this.lblHelp);
             this.Controls.Add(this.pnlBottom);
             this.Controls.Add(this.pnlTop);
@@ -651,6 +664,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.Panel pnlBottom;
         private System.Windows.Forms.Label lblStatus;
         private System.Windows.Forms.Button btnClose;
+        private System.Windows.Forms.Label lblOff;
         private System.Windows.Forms.Label lblHelp;
     }
 }

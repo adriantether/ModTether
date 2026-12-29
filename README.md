@@ -296,17 +296,22 @@ Double-click a project, or press **Look inside**.
 
 To take this part out of ModTether, delete `GameLibrary.cs` and `GameFilesForm`, its two methods in `IWorkshop`, `WorkshopGuard` and `WorkshopEngine`, its entries in `ModTether.csproj`, and `btnFromGame` in `ProjectFilesForm`.
 
+### What's greyed out, and why
+
+- Every page for making mods has a line above the help at the bottom that says which buttons are greyed out, and what to do about it. The words are in each page's `WhyOff`, and `HelpLine.cs` shows them.
+
 ### Easy edits: changing weapons and armour, and making your own
 
 - **Easy edits** changes a weapon's name, damage, value and weight in plain boxes. You don't need FO4Edit for it.
 - For armour and clothing it changes the name, value and weight, and the protection against damage, energy and radiation. Something without energy or radiation protection can be given it. How much power armour can take before it breaks stays as it is.
 - **Make my own version** adds a new weapon or piece of armour that is a copy of one in the game, with your own name, numbers and colour. It's all on one page: the type, what to start from, the name, the numbers and the colour. The original stays as it is, so enemies don't get yours. It takes the same ammo and parts.
-- **Paint it piece by piece, in 3D.** Yours is on the page in 3D, with the original beside it. Turn it around, pick a colour, and click a piece, such as a tank, a hose or a boot. Each can have a colour of its own, or press **Paint all of it**. The folds, scratches and dirt stay.
+- **Paint it piece by piece, in 3D.** Yours is on the page in 3D, with the original beside it. Turn it around, pick a colour, and click a piece, such as a grip, a hose or a boot. Each can have a colour of its own, or press **Paint all of it**. The folds, scratches and dirt stay.
 - **Just this patch** is for what is only painted on, such as a pocket, and isn't a piece of the model. It paints the spot of the same colour that you click.
 - **2D options** shows the flat textures, with a main colour and a second one for belts, trim and other smaller bits. ModTether finds those by their colour on the original. On bare metal, such as power armour, the only other colour is rust, so there it comes out in blotches.
 - Trim that shines gold or bronze by itself, as on a vault suit, gets a plain shine if you paint it, or the gold would show through.
 - It asks before you lose any painting.
-- For power armour, tick **Change its colour** first. Weapons can't have one yet, as each part of a weapon has its own textures.
+- For power armour, tick **Change its colour** first.
+- **Weapons work the same.** You see one put together from the parts it has when it's new. The paint is a part of its own, in the slot that the game has for weapon paint, so it stays on when you fit another barrel or scope. Parts with textures of their own come in their normal colours.
 - The recoloured textures are copies in the project, in `textures\ModTether` and `materials\ModTether`. Deleting your version deletes those too. They're as large as the game's own, so with the high resolution pack each can be 10 to 20 MB.
 - To get your own in the game, make it at a chemistry station, under Utility, or use the console. It's only there while the mod is: take the mod out, and it disappears from saved games.
 - The changes go in a small plugin in the project, with only the weapons you changed in it. The game's files and other people's mods are only read, never changed.
@@ -347,6 +352,7 @@ Everything is in `Core/Looks`, and uses nothing else from the app. The rest of t
 | Telling a texture's two colours apart | `ColourSplit.cs` |
 | Following the trail from a model to its textures, and what's left alone | `LooksEngine.cs` |
 | Which bits of a model are one piece | `PieceMap.cs` |
+| Putting something together that comes in several models, such as a gun | `PartFitter.cs`, with `Pose.cs` |
 | Drawing it in 3D | `LookScene.cs`. It's a simple picture with one light, made without a graphics card |
 | Turning it with the mouse, and painting by clicking | `PieceCanvas.cs`, in `Forms`. Both the page and the large window, `PiecesForm`, use it |
 | The 2D options | `TexturesForm`, in `Forms` |
@@ -363,7 +369,9 @@ Everything is in `Core/EasyEdits`, and uses nothing else from the app. The rest 
 | Which editor is used | `EasyEditsFactory.cs`: return your own `IEasyEdits` |
 | What can be changed about an item, and where that is in a plugin | `WeaponRecord.cs` and `ArmorRecord.cs`, with what they share in `ItemRecord.cs`. For another type of item, make another one like them |
 | Where you make your own | `RecipeRecord.cs`. What it costs is in the item's own class |
-| How a piece of armour points to its models, parts and materials | `LookRecords.cs` |
+| How armour gets its looks: its models, parts and materials | `Core/ArmourLooks`, from `ArmourLooksFactory` |
+| How a weapon does | `Core/WeaponLooks`, from `WeaponLooksFactory` |
+| Reading what those two have in common: templates, parts and lists of materials | `Core/ItemLooks`. Armour and weapons only meet there, behind `IItemLooks`. For another type of item, make another one of those, and add it to the list in `EasyEditsEngine.cs` |
 | The drawings in the header of Make your own version | `BlueprintPictures.cs`, in `Forms` |
 | Finding the version that counts, and keeping the user's plugin | `EasyEditsEngine.cs` |
 | Reading and writing plugins | `PluginFile.cs`. The layout is from the source code of FO4Edit |

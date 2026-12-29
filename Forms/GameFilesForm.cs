@@ -30,7 +30,7 @@ namespace ModTether.Forms
             InitializeComponent();
             AppFonts.ApplyTo(this);
             lblAbout.Text = "Copied into " + project.Details.Name;
-            _help = new HelpLine(this, lblHelp, toolTip, WhatNext, button => _working ? "ModTether is still busy." : button == btnCopy ? "no file is selected. Click one first." : null);
+            _help = new HelpLine(this, lblHelp, toolTip, WhatNext, button => _working ? "ModTether is still busy." : button == btnCopy ? "no file is selected. Click one first." : null, lblOff);
             ApplyTheme();
             ShowState();
         }

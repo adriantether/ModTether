@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using ModTether.Core.ArmourLooks;
+using ModTether.Core.ItemLooks;
+using ModTether.Core.WeaponLooks;
 
 namespace ModTether.Core.EasyEdits
 {
@@ -16,8 +19,9 @@ namespace ModTether.Core.EasyEdits
         private const string Game = "Fallout4.esm";
         private static readonly ItemRecord[] Kinds = { new WeaponRecord(), new ArmorRecord() };
         private static readonly string[] Types = Kinds.Select(k => k.Type).Concat(new[] { ItemRecord.DamageTypes }).ToArray();
-        private static readonly string[] OwnTypes = Kinds.Select(k => k.Type).Concat(new[] { RecipeRecord.Type, LookRecords.Worn, LookRecords.Swap, LookRecords.Part }).ToArray();
-        private static readonly string[] LookTypes = { LookRecords.Worn, LookRecords.Swap, LookRecords.Part };
+        private static readonly IItemLooks[] Looks = { WeaponLooksFactory.Create(), ArmourLooksFactory.Create() };
+        private static readonly string[] LookTypes = Looks.SelectMany(l => l.UsedTypes).Distinct().ToArray();
+        private static readonly string[] OwnTypes = Kinds.Select(k => k.Type).Concat(new[] { RecipeRecord.Type }).Concat(LookTypes).ToArray();
         // The names that new items get: the project, a number, and the name of what it was copied from.
         private static readonly Regex OwnName = new Regex("^[A-Za-z0-9]+_[0-9A-F]{3}_(.+)$");
 
@@ -240,7 +244,7 @@ namespace ModTether.Core.EasyEdits
             if (record == null)
             {
                 record = CopyFromGame(mine, item.Key);
-                GroupOf(mine, record.Type).Records.Add(record);
+                mine.GroupFor(record.Type).Records.Add(record);
             }
             KindOf(record).Change(record, values, _game.Language);
             Write(mine, path ?? NewPath(), item.Key, values);
@@ -263,7 +267,7 @@ namespace ModTether.Core.EasyEdits
             string own = Path.GetFileName(path) ?? "";
             // One from another of the user's own starts from the game's again, so that neither needs the other.
             string from = original.IsOwn ? KeyOfOriginal(original) : original.Key;
-            PluginRecord record = from != null ? CopyFromGame(mine, from) : Copy(ItemsIn(mine).FirstOrDefault(r => KeyOf(mine, own, r.Id) == original.Key));
+            PluginRecord record = from != null ? CopyFromGame(mine, from) : ItemsIn(mine).FirstOrDefault(r => KeyOf(mine, own, r.Id) == original.Key)?.Copy();
             int game = mine.Masters.FindIndex(m => m.Equals(Game, StringComparison.OrdinalIgnoreCase));
             if (record == null || game < 0)
                 throw new EasyEditsException("That one can't be copied.");
@@ -274,8 +278,8 @@ namespace ModTether.Core.EasyEdits
             string inside = (stem == "" ? "ModTether" : stem) + "_" + (record.Id & 0xFFF).ToString("X3") + "_" + (original.IsOwn && name.Success ? name.Groups[1].Value : original.InsideName);
             ItemRecord.SetInsideName(record, inside);
             KindOf(record).Change(record, values, _game.Language);
-            GroupOf(mine, record.Type).Records.Add(record);
-            GroupOf(mine, RecipeRecord.Type).Records.Add(RecipeRecord.New(mine.TakeNewId(), game, record.Id, "co_" + inside, KindOf(record).CostOf(original.Kind).Parts));
+            mine.GroupFor(record.Type).Records.Add(record);
+            mine.GroupFor(RecipeRecord.Type).Records.Add(RecipeRecord.New(mine.TakeNewId(), game, record.Id, "co_" + inside, KindOf(record).CostOf(original.Kind).Parts));
 
             path = path ?? NewPath();
             string key = KeyOf(mine, Path.GetFileName(path), record.Id);
@@ -299,14 +303,6 @@ namespace ModTether.Core.EasyEdits
             };
         }
 
-        private static PluginGroup GroupOf(PluginFile file, string type)
-        {
-            PluginGroup group = file.Group(type);
-            if (group == null)
-                file.Groups.Add(group = PluginFile.NewGroup(type));
-            return group;
-        }
-
         /// <summary>A copy of an item as the game uses it now, that can go in the user's plugin.</summary>
         private PluginRecord CopyFromGame(PluginFile mine, string key)
         {
@@ -314,7 +310,7 @@ namespace ModTether.Core.EasyEdits
                 throw new EasyEditsException("That one isn't in the game any more.");
             // With the same masters in the same order, every number in the copy still means the same.
             AddMasters(mine, source.File.Masters.Concat(new[] { source.Plugin }).ToList());
-            return Copy(source.Record);
+            return source.Record.Copy();
         }
 
         /// <summary>For one that the user made: what it was copied from, or null if that's not known.</summary>
@@ -323,11 +319,6 @@ namespace ModTether.Core.EasyEdits
             Match name = OwnName.Match(own.InsideName);
             return !name.Success ? null : _sources.Where(s => KindOf(s.Value.Record).ItemType == own.Type && ItemRecord.InsideName(s.Value.Record).Equals(name.Groups[1].Value, StringComparison.OrdinalIgnoreCase))
                 .Select(s => s.Key).FirstOrDefault();
-        }
-
-        private static PluginRecord Copy(PluginRecord record)
-        {
-            return record == null ? null : new PluginRecord { Type = record.Type, Flags = record.Flags, Id = record.Id, Version = record.Version, Fields = record.Fields.Select(f => new PluginField(f.Type, f.Data)).ToList() };
         }
 
         private static void AddMasters(PluginFile mine, List<string> needed)
@@ -343,15 +334,20 @@ namespace ModTether.Core.EasyEdits
             // Numbers of new things start with how many masters there are, so those move along. That's only safe for the ones made here.
             List<PluginRecord> items = ItemsIn(mine).Where(r => mine.IsNew(r.Id)).ToList();
             List<PluginRecord> recipes = mine.Records(RecipeRecord.Type).Where(r => mine.IsNew(r.Id)).ToList();
-            List<PluginRecord> looks = mine.Records(LookRecords.Worn).Concat(mine.Records(LookRecords.Swap)).Concat(mine.Records(LookRecords.Part)).ToList();
-            var made = new HashSet<uint>(items.Where(i => i.Type == ArmorRecord.TypeName).SelectMany(i => LookRecords.MadeFor(mine, i)));
-            if (mine.Groups.Any(g => g.Records == null) || looks.Any(l => !made.Contains(l.Id)) || !items.All(i => OwnName.IsMatch(ItemRecord.InsideName(i))) || !recipes.All(r => items.Any(i => i.Id == RecipeRecord.Makes(r))))
+            List<PluginRecord> looks = LookTypes.SelectMany(mine.Records).ToList();
+            var made = new Dictionary<uint, IItemLooks>(); // Each with the one that knows how it's put together.
+            foreach (PluginRecord item in items)
+            {
+                foreach (uint id in LooksOf(item).MadeFor(mine, item))
+                    made[id] = LooksOf(item);
+            }
+            if (mine.Groups.Any(g => g.Records == null) || looks.Any(l => !made.ContainsKey(l.Id)) || !items.All(i => OwnName.IsMatch(ItemRecord.InsideName(i))) || !recipes.All(r => items.Any(i => i.Id == RecipeRecord.Makes(r))))
                 throw new EasyEditsException("Something new was added to this plugin with another tool, so things from " + PluginNames.Describe(needed.Last()) + " can't be added to it here. Make another project for those.");
             uint first = (uint)needed.Count << 24;
             foreach (PluginRecord recipe in recipes)
                 RecipeRecord.SetMakes(recipe, first | (RecipeRecord.Makes(recipe) & 0xFFFFFF));
-            foreach (PluginRecord record in items.Where(i => i.Type == ArmorRecord.TypeName).Concat(looks.Where(l => l.Type != LookRecords.Swap)))
-                LookRecords.Renumber(record, id => made.Contains(id) ? first | (id & 0xFFFFFF) : id);
+            foreach (PluginRecord record in items.Concat(looks))
+                (made.TryGetValue(record.Id, out IItemLooks kind) ? kind : LooksOf(record)).Renumber(record, id => made.ContainsKey(id) ? first | (id & 0xFFFFFF) : id);
             foreach (PluginRecord record in items.Concat(recipes).Concat(looks))
                 record.Id = first | (record.Id & 0xFFFFFF);
             mine.Masters = needed;
@@ -363,8 +359,8 @@ namespace ModTether.Core.EasyEdits
             PluginFile mine = ReadOwn();
             if (mine != null)
             {
-                PluginRecord gone = ItemsIn(mine).FirstOrDefault(r => r.Type == ArmorRecord.TypeName && KeyOf(mine, Path.GetFileName(path), r.Id) == item.Key);
-                HashSet<uint> looks = item.IsOwn && gone != null ? LookRecords.MadeFor(mine, gone) : new HashSet<uint>();
+                PluginRecord gone = ItemsIn(mine).FirstOrDefault(r => KeyOf(mine, Path.GetFileName(path), r.Id) == item.Key);
+                HashSet<uint> looks = item.IsOwn && gone != null ? LooksOf(gone).MadeFor(mine, gone) : new HashSet<uint>();
                 foreach (PluginGroup group in mine.Groups.Where(g => g.Records != null).ToList())
                 {
                     // For one that the user made, its recipe and its looks go as well.
@@ -384,184 +380,37 @@ namespace ModTether.Core.EasyEdits
 
         // ---------------------------------------------------------------- looks
 
-        public string WhyNoColour(EasyItem item)
+        private static IItemLooks LooksOf(PluginRecord item)
         {
-            return item.Type != ItemType.Armour ? "A weapon is put together from parts, such as the barrel and the grip, and each has textures of its own. ModTether can't recolour those yet." : null;
+            return Looks.First(l => l.Type == item.Type);
         }
 
         public List<ItemModel> FindModels(EasyItem item)
         {
-            string problem = WhyNoColour(item);
-            if (problem != null)
-                throw new EasyEditsException(problem);
             string key = item.IsOwn ? KeyOfOriginal(item) : item.Key;
             if (key == null || !_sources.TryGetValue(key, out Source source))
                 throw new EasyEditsException("What this one was copied from isn't in the game any more.");
-            var found = new LookFinder(this, source);
-            List<PluginRecord> parts = found.Parts();
-            if (parts.SelectMany(LookRecords.PickedFrom).Select(id => found.Find(LookRecords.Part, id)).Any(p => p != null && LookRecords.IsPaint(p.Record)))
-                throw new EasyEditsException("The game picks a random paint for this one each time, so there's no one look to change.");
-            // What the parts and the template bring goes over anything that the models have.
-            var swaps = new List<uint>();
-            foreach (PluginRecord part in parts)
-                LookRecords.Apply(part, swaps);
-            uint? template = LookRecords.TemplateSwap(source.Record);
-            Dictionary<string, ItemMaterial> over = found.Materials(template == null ? swaps : swaps.Concat(new[] { template.Value }));
-            var models = new List<ItemModel>();
-            foreach (Found record in new[] { new Found { Record = source.Record, File = source.File, Plugin = source.Plugin } }.Concat(LookRecords.WornBy(source.Record).Select(id => found.Find(LookRecords.Worn, id))).Where(r => r != null))
-            {
-                foreach (LookRecords.RecordModel model in LookRecords.Models(record.Record))
-                {
-                    Dictionary<string, ItemMaterial> materials = model.Swap == null ? new Dictionary<string, ItemMaterial>(StringComparer.OrdinalIgnoreCase)
-                        : found.Materials(new[] { found.Here(record, model.Swap.Value) });
-                    foreach (KeyValuePair<string, ItemMaterial> material in over)
-                        materials[material.Key] = material.Value;
-                    models.Add(new ItemModel { Name = model.Name, Use = model.Use, Materials = materials });
-                }
-            }
-            models.AddRange(parts.Select(LookRecords.ModelOf).Where(m => m != null).Select(m => new ItemModel { Name = m, Use = Whole, Materials = new Dictionary<string, ItemMaterial>(over, StringComparer.OrdinalIgnoreCase) }));
-            // Show the best there is: a part, or else what it looks like when it's worn. On the ground is only for something that has nothing else.
-            string ground = models.Where(m => m.Use != null).Select(m => m.Use).FirstOrDefault(u => u.StartsWith("On the"));
-            foreach (ItemModel model in models.Where(m => m.Use != null && m.Use != Whole && (models.Any(o => o.Use == Whole) || (m.Use == ground && models.Any(o => o.Use != null && o.Use != ground)))).ToList())
-                model.Use = null;
-            return models;
+            return LooksOf(source.Record).FindModels(PluginsOf(source));
         }
-
-        private const string Whole = "The piece itself";
 
         public void SetMaterials(EasyItem own, Dictionary<string, ItemMaterial> materials)
         {
             string path = FindOwn();
             PluginFile mine = ReadOwn();
-            PluginRecord record = mine == null || !own.IsOwn ? null : mine.Records(ArmorRecord.TypeName).FirstOrDefault(r => mine.IsNew(r.Id) && KeyOf(mine, Path.GetFileName(path), r.Id) == own.Key);
+            PluginRecord record = mine == null || !own.IsOwn ? null : ItemsIn(mine).FirstOrDefault(r => mine.IsNew(r.Id) && KeyOf(mine, Path.GetFileName(path), r.Id) == own.Key);
             string key = KeyOfOriginal(own);
             if (record == null || key == null || !_sources.TryGetValue(key, out Source source))
                 throw new EasyEditsException("This one can't be given another colour.");
-            if (LookRecords.MadeFor(mine, record).Count > 0)
+            IItemLooks looks = LooksOf(record);
+            if (looks.MadeFor(mine, record).Count > 0)
                 throw new EasyEditsException("This one has a colour of its own already.");
-            var found = new LookFinder(this, source);
-            uint swap = mine.TakeNewId();
-            GroupOf(mine, LookRecords.Swap).Records.Add(LookRecords.NewSwap(swap, own.InsideName + "_Colour", materials));
-            var instead = new Dictionary<uint, uint>();
-            foreach (uint id in LookRecords.WornBy(source.Record))
-            {
-                Found worn = found.Find(LookRecords.Worn, id);
-                if (worn == null)
-                    continue;
-                PluginRecord copy = Copy(worn.Record);
-                LookRecords.Renumber(copy, n => found.Here(worn, n));
-                LookRecords.UseSwap(copy, swap);
-                copy.Id = instead[id] = mine.TakeNewId();
-                ItemRecord.SetInsideName(copy, own.InsideName + "_Worn" + instead.Count);
-                GroupOf(mine, LookRecords.Worn).Records.Add(copy);
-            }
-            LookRecords.UseWorn(record, instead);
-            LookRecords.UseSwap(record, swap);
-            LookRecords.UseParts(record, CopyParts(mine, found, own.InsideName, swap));
+            looks.SetMaterials(PluginsOf(source), new OwnItem(mine) { Record = record, InsideName = own.InsideName, Name = own.Now.Name, Language = _game.Language }, materials);
             Write(mine, path, own.Key, own.Now);
         }
 
-        /// <summary>
-        /// What a part brings goes over what the armour itself has, so the ones with paint need a copy with the user's instead. If there's no paint, but
-        /// there is a part with a model, as on most power armour, that gets it.
-        /// </summary>
-        /// <returns>The number of each copy, by that of the part it's for.</returns>
-        private Dictionary<uint, uint> CopyParts(PluginFile mine, LookFinder found, string insideName, uint swap)
+        private ItemPlugins PluginsOf(Source item)
         {
-            var instead = new Dictionary<uint, uint>();
-            List<PluginRecord> parts = found.Parts();
-            List<PluginRecord> painted = parts.Where(LookRecords.IsPaint).ToList();
-            foreach (PluginRecord part in painted.Count > 0 ? painted : parts.Where(p => LookRecords.ModelOf(p) != null).Take(1))
-            {
-                PluginRecord copy = Copy(part);
-                LookRecords.Paint(copy, swap);
-                copy.Id = instead[part.Id] = mine.TakeNewId();
-                ItemRecord.SetInsideName(copy, insideName + "_Part" + instead.Count);
-                GroupOf(mine, LookRecords.Part).Records.Add(copy);
-            }
-            return instead;
-        }
-
-        /// <summary>A record, and the plugin that it's in.</summary>
-        private class Found
-        {
-            public string Plugin;
-            public PluginFile File;
-            public PluginRecord Record;
-        }
-
-        /// <summary>
-        /// Looks up the records that an item uses, by the numbers it has for them. It only looks in the plugins that the item's own one builds on, as
-        /// those are the ones that the user's plugin will have.
-        /// </summary>
-        private class LookFinder
-        {
-            private readonly EasyEditsEngine _engine;
-            private readonly Source _item;
-            private readonly List<string> _plugins;
-
-            public LookFinder(EasyEditsEngine engine, Source item)
-            {
-                _engine = engine;
-                _item = item;
-                _plugins = item.File.Masters.Concat(new[] { item.Plugin }).ToList();
-            }
-
-            public Found Find(string type, uint id)
-            {
-                string key = KeyOf(_item.File, _item.Plugin, id);
-                foreach (string plugin in Enumerable.Reverse(_plugins))
-                {
-                    PluginFile file = _engine.LookFile(plugin);
-                    PluginRecord record = file.Records(type).FirstOrDefault(r => (r.Id & 0xFFFFFF) == (id & 0xFFFFFF) && KeyOf(file, plugin, r.Id) == key);
-                    if (record != null)
-                        return new Found { Plugin = plugin, File = file, Record = record };
-                }
-                return null;
-            }
-
-            /// <summary>
-            /// The parts that are on it from the start. They're copies, with the numbers and texts that the user's plugin needs.
-            /// </summary>
-            public List<PluginRecord> Parts()
-            {
-                var parts = new List<PluginRecord>();
-                foreach (uint id in LookRecords.PartsOf(_item.Record))
-                {
-                    Found part = Find(LookRecords.Part, id);
-                    if (part == null)
-                        continue;
-                    PluginRecord copy = Copy(part.Record);
-                    LookRecords.Renumber(copy, n => Here(part, n));
-                    if (part.File.IsLocalized)
-                        ItemRecord.PutTextsIn(copy, _engine.TextsOf(part.Plugin));
-                    copy.Id = id;
-                    parts.Add(copy);
-                }
-                return parts;
-            }
-
-            /// <summary>The number that the item's plugin has for something, from the one that another plugin has.</summary>
-            public uint Here(Found from, uint id)
-            {
-                int master = (int)(id >> 24);
-                string plugin = master < from.File.Masters.Count ? from.File.Masters[master] : from.Plugin;
-                int here = _plugins.FindIndex(p => p.Equals(plugin, StringComparison.OrdinalIgnoreCase));
-                if (here < 0)
-                    throw new EasyEditsException("Its looks come from " + PluginNames.Describe(plugin) + ", which this one doesn't build on, so it can't be given a colour.");
-                return (uint)here << 24 | (id & 0xFFFFFF);
-            }
-
-            public Dictionary<string, ItemMaterial> Materials(IEnumerable<uint> swaps)
-            {
-                var materials = new Dictionary<string, ItemMaterial>(StringComparer.OrdinalIgnoreCase);
-                foreach (Found swap in swaps.Select(id => Find(LookRecords.Swap, id)).Where(s => s != null))
-                {
-                    foreach (KeyValuePair<string, ItemMaterial> material in LookRecords.ReadSwap(swap.Record))
-                        materials[material.Key] = material.Value;
-                }
-                return materials;
-            }
+            return new ItemPlugins(new FoundRecord { Plugin = item.Plugin, File = item.File, Record = item.Record }, LookFile, TextsOf);
         }
 
         private readonly Dictionary<string, TextTable> _texts = new Dictionary<string, TextTable>(StringComparer.OrdinalIgnoreCase);

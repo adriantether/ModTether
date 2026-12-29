@@ -137,6 +137,11 @@ namespace ModTether.Forms
                 ShowItem(null);
         }
 
+        private bool IsWeapon
+        {
+            get { return _item?.Type == ItemType.Weapon; }
+        }
+
         private bool IsPainted
         {
             get { return _look != null && _look.Problem == null && Colours != null && _look.Parts.Any(Colours.Changes); }
@@ -186,7 +191,11 @@ namespace ModTether.Forms
                 + Lines + "To get one in the game, go to a chemistry station and look under Utility. It takes " + _edits.RecipeCost(_item) + "."
                 + Lines + "It's only there while your mod is. Take the mod out, and yours disappears from your saved games.";
             _look = null;
-            _lookProblem = _item == null ? null : _edits.WhyNoColour(_item);
+            _lookProblem = null;
+            btnFront.Text = IsWeapon ? "Left" : "Front";
+            btnBehind.Text = IsWeapon ? "Right" : "Back";
+            toolTip.SetToolTip(btnFront, IsWeapon ? "Turns it to show its left side." : "Turns it to the front.");
+            toolTip.SetToolTip(btnBehind, IsWeapon ? "Turns it to show its right side." : "Turns it to the back.");
             _all = new LookColours();
             _view = 0;
             _canvas.Show(null, null);
@@ -252,7 +261,7 @@ namespace ModTether.Forms
             chkPatch.Enabled = canColour;
             cboView.Visible = noColour == null && cboView.Items.Count > 1;
             lblNoColour.Text = noColour == null ? "" : "You can't change the colour of this one" + Lines + "Why: " + noColour
-                + Lines + "What you can do: change its name and all the numbers on the left. Yours will look the same as the original. Most armour and clothing can have a colour: pick one of those under Type.";
+                + Lines + "What you can do: change its name and all the numbers on the left. Yours will look the same as the original. Almost everything else can have a colour: pick another one under Start from.";
             int pieces = hasLook ? _look.Parts.Sum(p => p.Pieces.Count) : 0;
             lblLook.Text = noColour != null ? ""
                 : _look == null || _looking ? "Getting it ready..."
@@ -260,7 +269,8 @@ namespace ModTether.Forms
                 : isAsked && !chkColour.Checked ? "Tick Change its colour above to paint your power armour. Without it, yours looks the same as the original."
                 : _canvas.WasSame ? "That piece is " + _brush.Words + " already, so there's nothing to change. Pick another colour first."
                 : (pieces > 0 ? pieces + (pieces == 1 ? " piece" : " pieces") + " painted. " : "Turn it around by holding the mouse button down and moving. ")
-                    + "To paint something small that isn't a piece of its own, such as a pocket, tick Just this patch and click its middle. A better material from a workbench" + (isAsked ? ", or a paint from a power armour station," : "") + " can change the colours again.";
+                    + "To paint something small that isn't a piece of its own, such as a " + (IsWeapon ? "label" : "pocket") + ", tick Just this patch and click its middle. "
+                    + (IsWeapon ? "Parts that you fit later at a workbench may have their own colours." : "A better material from a workbench" + (isAsked ? ", or a paint from a power armour station," : "") + " can change the colours again.");
             btnMake.Enabled = isGood && !_looking && !_making;
             btnCancel.Enabled = !_making;
             _help.Show();
@@ -338,18 +348,18 @@ namespace ModTether.Forms
 
         private void btnFront_Click(object sender, EventArgs e)
         {
-            _canvas.Turn(0);
+            _canvas.Turn(IsWeapon ? 180 : 0);
         }
 
         private void btnBehind_Click(object sender, EventArgs e)
         {
-            _canvas.Turn(180);
+            _canvas.Turn(IsWeapon ? 0 : 180);
         }
 
         private void btnPieces_Click(object sender, EventArgs e)
         {
             Remember();
-            using (var form = new PiecesForm(_looks, _look, _all, _view, _brush.Colour, _item.Now.Name, _picture, _theme))
+            using (var form = new PiecesForm(_looks, _look, _all, _view, _brush.Colour, _item.Now.Name, IsWeapon, _picture, _theme))
             {
                 if (form.ShowDialog(this) != DialogResult.OK)
                     _canvas.Forget();
@@ -473,7 +483,7 @@ namespace ModTether.Forms
 
         private static LookModel ForLooks(ItemModel model)
         {
-            return new LookModel { Name = model.Name, Use = model.Use, Swaps = model.Materials.ToDictionary(m => m.Key, m => new LookMaterial { Name = m.Value.Name, Shade = m.Value.Shade }, StringComparer.OrdinalIgnoreCase) };
+            return new LookModel { Name = model.Name, Use = model.Use, Attached = model.Attached, IsCloseUp = model.IsCloseUp, IsSideOn = model.IsSideOn, Swaps = model.Materials.ToDictionary(m => m.Key, m => new LookMaterial { Name = m.Value.Name, Shade = m.Value.Shade }, StringComparer.OrdinalIgnoreCase) };
         }
 
         // ---------------------------------------------------------------- making it
@@ -556,10 +566,10 @@ namespace ModTether.Forms
         {
             return _making ? "yours is being made."
                 : control == txtExtra ? "this weapon doesn't have a second sort of damage."
-                : control == btnMake ? (lblProblem.Text != "" ? "something can't be used yet." : "its textures are still being looked up.")
-                : _lookProblem != null || _look?.Problem != null ? "this one can't have a colour. The box below says why."
+                : control == btnMake ? (lblProblem.Text != "" ? "something can't be used yet. The red words say what." : "its textures are still being looked up.")
+                : _lookProblem != null || _look?.Problem != null ? "this one can't have a colour. The box on the right says why."
                 : _looking ? "it's still being looked up."
-                : chkColour.Visible && !chkColour.Checked ? "Change its colour doesn't have a tick."
+                : chkColour.Visible && !chkColour.Checked ? "Change its colour isn't ticked."
                 : control == btnUndo || control == btnClear ? "you haven't painted anything yet." : control == btnPieces ? "it has no model that can be shown." : null;
         }
 
@@ -577,7 +587,7 @@ namespace ModTether.Forms
         {
             _theme.Apply(this);
             _theme.Apply(toolTip);
-            _help = _help ?? new HelpLine(this, lblHelp, toolTip, WhatNext, WhyOff);
+            _help = _help ?? new HelpLine(this, lblHelp, toolTip, WhatNext, WhyOff, lblOff);
             _help.UseTheme(_theme);
             Blueprint.ApplyTo(pnlHeader, lblTitle, lblAbout);
             lblProblem.ForeColor = _theme.Missing;

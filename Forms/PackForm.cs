@@ -65,6 +65,7 @@ namespace ModTether.Forms
             lblFile.Text = GetVersion() == "" ? "Please type a version, such as 1.0."
                 : "Makes " + file + " in your mod folder." + (isThere ? Environment.NewLine + "There's one with that name already, and this replaces it." : "");
             lblFile.ForeColor = isThere || GetVersion() == "" ? _theme.Missing : _theme.Text;
+            _help?.Show(); // Null while the page is still being made.
         }
 
         private void txtVersion_TextChanged(object sender, EventArgs e)
@@ -91,7 +92,7 @@ namespace ModTether.Forms
         {
             _theme.Apply(this);
             _theme.Apply(toolTip);
-            _help = _help ?? new HelpLine(this, lblHelp, toolTip, () => "This makes one file from your project. The project and the game stay as they are.", c => c == btnPack ? "there's no version yet." : null);
+            _help = _help ?? new HelpLine(this, lblHelp, toolTip, () => "This makes one file from your project. The project and the game stay as they are.", c => c == btnPack ? "it needs a version. Type one, such as 1.0." : null, lblOff);
             _help.Show();
             _help.UseTheme(_theme);
             Blueprint.ApplyTo(pnlHeader, lblTitle, lblAbout);

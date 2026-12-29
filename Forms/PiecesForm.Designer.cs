@@ -59,6 +59,7 @@ namespace ModTether.Forms
             this.btnClear = new System.Windows.Forms.Button();
             this.btnDone = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
+            this.lblOff = new System.Windows.Forms.Label();
             this.lblHelp = new System.Windows.Forms.Label();
             this.pnlHeader.SuspendLayout();
             this.pnlColours.SuspendLayout();
@@ -320,7 +321,7 @@ namespace ModTether.Forms
             this.chkPatch.Size = new System.Drawing.Size(250, 24);
             this.chkPatch.UseVisualStyleBackColor = true;
             this.chkPatch.CheckedChanged += new System.EventHandler(this.chkPatch_CheckedChanged);
-            this.toolTip.SetToolTip(this.chkPatch, "Paints only the bit you click, and what has the same colour around it. That's for a pocket or a badge that's painted on, and isn't a piece of its own.");
+            this.toolTip.SetToolTip(this.chkPatch, "Paints only the bit you click, and what has the same colour around it. That's for a pocket, a badge or a label that's painted on, and isn't a piece of its own.");
             this.chkPatch.Name = "chkPatch";
             // 
             // lblHow
@@ -380,6 +381,17 @@ namespace ModTether.Forms
             this.toolTip.SetToolTip(this.btnCancel, "Goes back, and forgets what you painted here.");
             this.btnCancel.Name = "btnCancel";
             // 
+            // lblOff
+            // 
+            this.lblOff.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lblOff.Size = new System.Drawing.Size(880, 26);
+            this.lblOff.TabIndex = 89;
+            this.lblOff.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            this.lblOff.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblOff.AutoEllipsis = true;
+            this.lblOff.UseMnemonic = false;
+            this.lblOff.Name = "lblOff";
+            // 
             // lblHelp
             // 
             this.lblHelp.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -396,11 +408,11 @@ namespace ModTether.Forms
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(880, 634);
+            this.ClientSize = new System.Drawing.Size(880, 660);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.MaximizeBox = true;
             this.MinimizeBox = false;
-            this.MinimumSize = new System.Drawing.Size(780, 660);
+            this.MinimumSize = new System.Drawing.Size(780, 686);
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Workshop";
@@ -419,6 +431,7 @@ namespace ModTether.Forms
             this.Controls.Add(this.btnClear);
             this.Controls.Add(this.btnDone);
             this.Controls.Add(this.btnCancel);
+            this.Controls.Add(this.lblOff);
             this.Controls.Add(this.lblHelp);
             this.Name = "PiecesForm";
             this.pnlHeader.ResumeLayout(false);
@@ -461,6 +474,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.Button btnClear;
         private System.Windows.Forms.Button btnDone;
         private System.Windows.Forms.Button btnCancel;
+        private System.Windows.Forms.Label lblOff;
         private System.Windows.Forms.Label lblHelp;
     }
 }
