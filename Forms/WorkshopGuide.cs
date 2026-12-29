@@ -6,6 +6,7 @@ namespace ModTether.Forms
     internal static class WorkshopGuide
     {
         public const string Words = "What the words mean";
+        public const string Weapons = "Changing a weapon";
         public const string Files = "Which file do I change?";
 
         public static readonly List<KeyValuePair<string, string>> Pages = new List<KeyValuePair<string, string>>
@@ -57,6 +58,41 @@ Which textures a model uses. If your new texture doesn't show, a material may po
 
 # Plugin
 Not a look but a fact, such as an item's name, or how much damage a gun does. FO4Edit opens these."),
+
+            Page(Weapons, @"
+# What you can change
+On the Workshop page, press Easy edits. Click a weapon, type over its name, damage, value or weight, and press Save this change. Then put the project in the game to try it.
+
+# Where does the change go?
+In a small plugin in your project. The game's own files and other people's mods are only read, and never changed. Take your project out, and the weapon is as it was.
+
+# Finding a weapon
+The game's names are short. The 10mm pistol is just 10mm, laser guns are just Laser, and pipe guns are just Pipe. The game adds the rest from the parts that are on the gun.
+
+# Why does the game show another number?
+What you type is for the plain weapon. Perks, legendary effects and the parts on a gun go on top of that, and the Pip-Boy shows what comes out at the end.
+
+# Making something lighter or cheaper
+The parts on a gun add a percentage to its weight and value, not a set amount. So if you make the gun lighter or cheaper, its parts get lighter and cheaper with it.
+Take a 10mm pistol with its ordinary parts:
+- With a weight of 3, the game shows 3.5. With a weight of 1, it shows 1.1.
+- With a value of 45, the game shows 50. With a value of 180, it shows 200.
+Better parts add more, so the same gun with a scope and a big magazine weighs more than a plain one. To end up at a certain number, type one that's a little lower.
+
+# Why does the name have more words in it?
+The game puts words in front or behind for the parts on a gun, such as Automatic, Scoped or Pistol. It does that with your name too.
+
+# Two sorts of damage
+Bullets and blows are one sort. Lasers have energy damage instead, and plasma guns have both. Others have poison or radiation. Enemies resist each sort separately.
+
+# Grenades, mines and launchers
+Most of their damage is from the explosion, and that can't be changed here yet.
+
+# Does it work on weapons I already have?
+Yes. It changes every one of that weapon in the game, and enemies use it too, so be careful with a gun that they can fire back at you.
+
+# Does another mod change the same weapon?
+Easy edits starts from the version that your game uses now, so that mod's changes are kept. Your mod then needs that one to work, and the page tells you so."),
 
             Page("Saving a texture", @"
 # Keep the name and the folder

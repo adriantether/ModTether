@@ -1,0 +1,404 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Globalization;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using ModTether.Core.EasyEdits;
+
+namespace ModTether.Forms
+{
+    /// <summary>Changes a weapon's name, damage, value and weight in plain boxes. All the work is done by the IEasyEdits it is given.</summary>
+    public partial class EasyEditsForm : Form
+    {
+        private readonly IEasyEdits _edits;
+        private readonly Theme _theme;
+        private readonly HelpLine _help;
+        private List<EasyItem> _items = new List<EasyItem>();
+        private EasyItem _item; // The one in the boxes.
+        private bool _working = true;
+        private bool _filling;
+
+        internal EasyEditsForm(IEasyEdits edits, string project, Theme theme)
+        {
+            _edits = edits;
+            _theme = theme;
+            InitializeComponent();
+            AppFonts.ApplyTo(this);
+            lblAbout.Text = "Change what weapons are called and what they do, in " + project;
+            _help = new HelpLine(this, lblHelp, toolTip, WhatNext, WhyOff);
+            ApplyTheme();
+            ShowItem(null);
+        }
+
+        protected override async void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            ApplyTheme(); // Again now the window exists, for the title bar.
+            lblStatus.Text = "Reading the game's weapons...";
+            string problem = null;
+            try
+            {
+                List<EasyItem> items = await Task.Run(_edits.Load);
+                if (IsDisposed)
+                    return;
+                _items = items;
+            }
+            catch (EasyEditsException ex)
+            {
+                problem = ex.Message;
+            }
+            if (IsDisposed)
+                return;
+            _working = false;
+            FillChoices();
+            ShowItems();
+            ShowState();
+            if (problem != null)
+                ThemedMessage.Show(this, "The game's weapons could not be read." + Lines + problem, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            txtFind.Focus();
+        }
+
+        private static string Lines
+        {
+            get { return Environment.NewLine + Environment.NewLine; }
+        }
+
+        // ---------------------------------------------------------------- the list
+
+        private void FillChoices()
+        {
+            int chosen = Math.Max(0, cboShow.SelectedIndex);
+            _filling = true;
+            cboShow.Items.Clear();
+            cboShow.Items.Add("Weapons you can use (" + _items.Count(i => i.IsUsual || i.IsChanged) + ")");
+            cboShow.Items.Add("Changed in this project (" + _items.Count(i => i.IsChanged) + ")");
+            cboShow.Items.Add("Everything (" + _items.Count + ")");
+            cboShow.SelectedIndex = chosen;
+            _filling = false;
+        }
+
+        private void ShowItems()
+        {
+            string[] words = txtFind.Text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            List<EasyItem> shown = _items.Where(i => cboShow.SelectedIndex == 2 || i.IsChanged || (cboShow.SelectedIndex == 0 && i.IsUsual))
+                .ToList();
+            List<EasyItem> fitting = shown.Where(i => words.All(w => Has(i, w))).ToList();
+            // The 10mm pistol is just 10mm in here, so if not all the words fit, one will do.
+            shown = fitting.Count > 0 ? fitting : shown.Where(i => words.Any(w => Has(i, w))).ToList();
+            _filling = true;
+            listItems.BeginUpdate();
+            listItems.Items.Clear();
+            foreach (EasyItem item in shown)
+                listItems.Items.Add(new ListViewItem(TextsOf(item)) { Tag = item, ForeColor = ColourOf(item), Selected = item == _item });
+            listItems.EndUpdate();
+            _filling = false;
+            FitColumns();
+            ShowState();
+        }
+
+        private static bool Has(EasyItem item, string word)
+        {
+            return (item.Now.Name + " " + item.Before.Name + " " + item.InsideName).IndexOf(word, StringComparison.CurrentCultureIgnoreCase) >= 0;
+        }
+
+        private static string[] TextsOf(EasyItem item)
+        {
+            ItemValues now = item.Now;
+            string damage = item.ExtraName == null ? now.Damage.ToString("N0")
+                : (now.Damage == 0 ? "" : now.Damage.ToString("N0") + " + ") + now.Extra?.ToString("N0") + " " + item.ExtraName.ToLowerInvariant();
+            return new[] { now.Name, damage, now.Value.ToString("N0"), Write(now.Weight), item.Kind, item.FromName };
+        }
+
+        private Color ColourOf(EasyItem item)
+        {
+            return item.IsChanged ? _theme.Installed : item.IsUsual ? _theme.Text : _theme.Muted;
+        }
+
+        /// <summary>After a change, with the list and the place in it left alone.</summary>
+        private void RefreshRow(EasyItem item)
+        {
+            ListViewItem row = listItems.Items.Cast<ListViewItem>().FirstOrDefault(r => r.Tag == item);
+            if (row == null)
+                return;
+            string[] texts = TextsOf(item);
+            for (int i = 0; i < texts.Length; i++)
+                row.SubItems[i].Text = texts[i];
+            row.ForeColor = ColourOf(item);
+            listItems.Invalidate();
+        }
+
+        private void filter_Changed(object sender, EventArgs e)
+        {
+            if (!_filling)
+                ShowItems();
+        }
+
+        private void listItems_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            // Moving from one to another first says that nothing is selected.
+            if (_filling || listItems.SelectedItems.Count == 0 || listItems.SelectedItems[0].Tag == _item)
+                return;
+            var next = (EasyItem)listItems.SelectedItems[0].Tag;
+            if (LeaveItem())
+                ShowItem(next);
+            else
+                SelectRow(_item);
+        }
+
+        private void SelectRow(EasyItem item)
+        {
+            _filling = true;
+            foreach (ListViewItem row in listItems.Items)
+                row.Selected = row.Tag == item;
+            _filling = false;
+        }
+
+        // ---------------------------------------------------------------- the boxes
+
+        private void ShowItem(EasyItem item)
+        {
+            _item = item;
+            _filling = true;
+            lblItem.Text = item == null ? "Click a weapon to change it" : item.Now.Name;
+            lblInside.Text = item == null ? "" : item.FromName + ", where it's called " + item.InsideName;
+            txtName.Text = item?.Now.Name ?? "";
+            txtDamage.Text = item?.Now.Damage.ToString() ?? "";
+            txtExtra.Text = item?.Now.Extra?.ToString() ?? "";
+            txtValue.Text = item?.Now.Value.ToString() ?? "";
+            txtWeight.Text = item == null ? "" : Write(item.Now.Weight);
+            lblExtra.Text = (item?.ExtraName ?? "Energy") + " damage";
+            _filling = false;
+            ShowState();
+        }
+
+        private void ShowState()
+        {
+            bool canType = _item != null && !_working;
+            txtName.Enabled = txtDamage.Enabled = txtValue.Enabled = txtWeight.Enabled = canType;
+            txtExtra.Enabled = canType && _item.ExtraName != null;
+            txtFind.Enabled = cboShow.Enabled = !_working;
+            string problem = null;
+            ItemValues typed = canType ? ReadBoxes(out problem) : null;
+            bool isDifferent = canType && (typed == null || !typed.IsSame(_item.Now));
+            lblProblem.Text = problem ?? "";
+            btnSave.Enabled = isDifferent && problem == null;
+            btnUndo.Enabled = canType && (_item.IsChanged || isDifferent);
+
+            ItemValues before = _item?.Before;
+            lblNameWas.Text = before == null || txtName.Text.Trim() == before.Name ? "" : "was " + before.Name;
+            ShowWas(lblDamageWas, txtDamage, before?.Damage.ToString());
+            ShowWas(lblExtraWas, txtExtra, _item == null ? null : _item.ExtraName == null ? "" : before.Extra?.ToString());
+            ShowWas(lblValueWas, txtValue, before?.Value.ToString());
+            ShowWas(lblWeightWas, txtWeight, before == null ? null : Write(before.Weight));
+            if (_item != null && _item.ExtraName == null)
+                lblExtraWas.Text = "it has none";
+            lblNote.Text = _item == null ? "" : NoteFor(_item);
+            if (!_working)
+            {
+                int changed = _items.Count(i => i.IsChanged);
+                lblStatus.Text = changed == 0 ? listItems.Items.Count + (listItems.Items.Count == 1 ? " weapon" : " weapons") : (changed == 1 ? "1 weapon" : changed + " weapons") + " changed, in " + _edits.PluginName;
+            }
+            _help.Show();
+        }
+
+        private static void ShowWas(Label label, TextBox box, string before)
+        {
+            label.Text = before == null || before == box.Text.Trim() ? "" : "was " + before;
+        }
+
+        private string NoteFor(EasyItem item)
+        {
+            var notes = new List<string>();
+            if (item.Explodes)
+                notes.Add("Most of this one's damage is from the explosion, and that can't be changed here yet. The number above is only for being hit by it.");
+            if (!item.From.StartsWith("Fallout4", StringComparison.OrdinalIgnoreCase))
+                notes.Add("This one is from " + item.FromName + ". Anybody who uses your mod needs that too.");
+            if (_edits.Unread.Count > 0)
+                notes.Add("These plugins could not be read, so what they change isn't here: " + string.Join(", ", _edits.Unread) + ".");
+            return string.Join(Lines, notes);
+        }
+
+        private static string Write(float number)
+        {
+            return Math.Round(number, 3).ToString(CultureInfo.CurrentCulture);
+        }
+
+        /// <summary>Null if something in the boxes can't be used.</summary>
+        private ItemValues ReadBoxes(out string problem)
+        {
+            problem = !int.TryParse(txtDamage.Text.Trim(), out int damage) ? "Damage has to be a whole number, such as 25."
+                : !int.TryParse(_item.ExtraName == null ? "0" : txtExtra.Text.Trim(), out int extra) ? lblExtra.Text + " has to be a whole number, such as 25."
+                : !int.TryParse(txtValue.Text.Trim(), out int value) ? "Value has to be a whole number of caps, such as 50."
+                : null;
+            // With a dot or a comma, whichever the user is used to.
+            if (problem == null && !float.TryParse(txtWeight.Text.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out _))
+                problem = "Weight has to be a number, such as 3.5.";
+            if (problem != null)
+                return null;
+            var values = new ItemValues
+            {
+                Name = txtName.Text.Trim(),
+                Damage = int.Parse(txtDamage.Text.Trim()),
+                Extra = _item.ExtraName == null ? (int?)null : int.Parse(txtExtra.Text.Trim()),
+                Value = int.Parse(txtValue.Text.Trim()),
+                // What is on the screen may be rounded, so it only counts if it was changed.
+                Weight = txtWeight.Text.Trim() == Write(_item.Now.Weight) ? _item.Now.Weight : float.Parse(txtWeight.Text.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture)
+            };
+            problem = _edits.Check(values);
+            return problem == null ? values : null;
+        }
+
+        private void value_Changed(object sender, EventArgs e)
+        {
+            if (!_filling)
+                ShowState();
+        }
+
+        // ---------------------------------------------------------------- doing things
+
+        private void btnSave_Click(object sender, EventArgs e)
+        {
+            SaveItem();
+        }
+
+        private bool SaveItem()
+        {
+            ItemValues values = ReadBoxes(out string problem);
+            if (values == null || !Attempt("That change could not be saved.", () => _edits.Save(_item, values)))
+                return false;
+            // With everything as it was, there's nothing to keep.
+            if (values.IsSame(_item.Before))
+                Attempt("The weapon could not be put back.", () => _edits.Undo(_item));
+            ShowChange();
+            return true;
+        }
+
+        private void btnUndo_Click(object sender, EventArgs e)
+        {
+            if (!_item.IsChanged || Attempt("The weapon could not be put back.", () => _edits.Undo(_item)))
+                ShowChange();
+        }
+
+        private void ShowChange()
+        {
+            RefreshRow(_item);
+            FillChoices();
+            ShowItem(_item);
+        }
+
+        private bool Attempt(string problem, Action job)
+        {
+            try
+            {
+                job();
+                return true;
+            }
+            catch (EasyEditsException ex)
+            {
+                ThemedMessage.Show(this, problem + Lines + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        /// <summary>Asks about a change that isn't saved yet. False to stay with this one.</summary>
+        private bool LeaveItem()
+        {
+            if (_item == null || _working)
+                return true;
+            ItemValues typed = ReadBoxes(out string problem);
+            if (typed != null && typed.IsSame(_item.Now))
+                return true;
+            if (typed == null)
+                return ThemedMessage.Confirm(this, "Your change to " + _item.Now.Name + " can't be saved as it is." + Lines + problem, Text, "Leave it out", "Go back to it");
+            return !ThemedMessage.Confirm(this, "Save your change to " + _item.Now.Name + "?", Text, "Save it", "Leave it out") || SaveItem();
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (!LeaveItem())
+                e.Cancel = true;
+            base.OnFormClosing(e);
+        }
+
+        private void btnGuide_Click(object sender, EventArgs e)
+        {
+            using (var form = new WorkshopGuideForm(_theme, WorkshopGuide.Weapons))
+                form.ShowDialog(this);
+        }
+
+        // ---------------------------------------------------------------- help
+
+        /// <summary>What the user can do next.</summary>
+        private string WhatNext()
+        {
+            return _working ? "One moment..."
+                : _items.Count == 0 ? "There's nothing to change here, as the game's weapons could not be read."
+                : listItems.Items.Count == 0 ? (cboShow.SelectedIndex == 1 && txtFind.Text.Trim() == "" ? "You haven't changed anything yet. Choose Weapons you can use, and click one."
+                    : "No weapon has that in its name. Try one short word: the game calls the 10mm pistol just 10mm, and laser guns just Laser.")
+                : _item == null ? "Click a weapon in the list. Its name and numbers then show on the right, for you to change."
+                : lblProblem.Text != "" ? "Something in the boxes can't be used yet. The red words say what."
+                : btnSave.Enabled ? "Next: press Save this change. It goes in your project, not in the game yet."
+                : _item.IsChanged ? "Saved in your project. Change some more, or close this and press Put in the game, or Update the test if it's there already."
+                : "Type over any of the boxes on the right. Your game and other people's mods stay as they are.";
+        }
+
+        private string WhyOff(Control control)
+        {
+            return _working ? "ModTether is still reading."
+                : _item == null ? "no weapon is selected. Click one in the list first."
+                : control == txtExtra ? "this weapon doesn't have a second sort of damage."
+                : control == btnSave ? (lblProblem.Text != "" ? "something in the boxes can't be used yet." : "you haven't changed anything since the last time.")
+                : control == btnUndo ? "you haven't changed this weapon." : null;
+        }
+
+        // ---------------------------------------------------------------- looks
+
+        private void ApplyTheme()
+        {
+            _theme.Apply(this);
+            _theme.Apply(toolTip);
+            _help.UseTheme(_theme);
+            Blueprint.ApplyTo(pnlHeader, lblTitle, lblAbout);
+            lblItem.Font = new Font(Font.FontFamily, 12, FontStyle.Bold);
+            foreach (Label label in new[] { lblInside, lblNameWas, lblDamageWas, lblExtraWas, lblValueWas, lblWeightWas, lblStatus, lblNote })
+                label.ForeColor = _theme.Muted;
+            lblProblem.ForeColor = _theme.Missing;
+        }
+
+        private void listItems_DrawColumnHeader(object sender, DrawListViewColumnHeaderEventArgs e)
+        {
+            _theme.DrawHeading(e);
+        }
+
+        private void listItems_DrawSubItem(object sender, DrawListViewSubItemEventArgs e)
+        {
+            _theme.DrawCell(e);
+        }
+
+        private void listItems_Resize(object sender, EventArgs e)
+        {
+            FitColumns();
+        }
+
+        /// <summary>The weapon's name takes up whatever the other columns leave.</summary>
+        private void FitColumns()
+        {
+            int others = listItems.Columns.Cast<ColumnHeader>().Where(c => c != colName).Sum(c => c.Width);
+            int width = Math.Max(150, listItems.Width - SystemInformation.VerticalScrollBarWidth - 4 - others);
+            if (colName.Width != width)
+                colName.Width = width;
+        }
+
+        private void pnlHeader_Paint(object sender, PaintEventArgs e)
+        {
+            Blueprint.DrawHeader(e.Graphics, pnlHeader.ClientRectangle);
+        }
+
+        private void pnlHeader_Resize(object sender, EventArgs e)
+        {
+            pnlHeader.Invalidate();
+        }
+    }
+}

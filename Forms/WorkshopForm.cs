@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using ModTether.Core.EasyEdits;
 using ModTether.Core.Workshop;
 
 namespace ModTether.Forms
@@ -117,7 +118,7 @@ namespace ModTether.Forms
         private void ShowProject()
         {
             ModProject project = Project;
-            btnLook.Enabled = btnTest.Enabled = btnPack.Enabled = btnDelete.Enabled = btnOpenProject.Enabled = btnDetails.Enabled = project != null;
+            btnLook.Enabled = btnEasy.Enabled = btnTest.Enabled = btnPack.Enabled = btnDelete.Enabled = btnOpenProject.Enabled = btnDetails.Enabled = project != null;
             bool isInGame = project != null && _host.IsInGame(project);
             _hasFiles = project != null && project.HasFiles();
             _isInGame = isInGame;
@@ -177,6 +178,17 @@ namespace ModTether.Forms
         private async void btnLook_Click(object sender, EventArgs e)
         {
             using (var form = new ProjectFilesForm(_workshop, _host, Project, _theme))
+                form.ShowDialog(this);
+            await ShowProjectsAsync();
+        }
+
+        private async void btnEasy_Click(object sender, EventArgs e)
+        {
+            ModProject project = Project;
+            IEasyEdits edits = _host.EasyEdits(project);
+            if (edits == null)
+                return;
+            using (var form = new EasyEditsForm(edits, project.Details.Name, _theme))
                 form.ShowDialog(this);
             await ShowProjectsAsync();
         }
@@ -261,9 +273,9 @@ namespace ModTether.Forms
             }
             ModProject project = Project;
             return project == null ? "Start here: press New project to make your first mod, or How it works for the steps."
-                : !_hasFiles ? "Next: this project is empty. Press Look inside to put something in it."
+                : !_hasFiles ? "Next: this project is empty. Press Look inside to change how something looks, or Easy edits to change a weapon."
                 : _isInGame ? "Your mod is in the game now, so start Fallout 4 and have a look. Close the game before you press Update the test or Take out of the game."
-                : "Next: press Look inside to change your files, or Put in the game to try them. When you're happy with it, press Pack it up.";
+                : "Next: press Look inside or Easy edits to change some more, or Put in the game to try them. When you're happy with it, press Pack it up.";
         }
 
         private string WhyOff(Control button)

@@ -46,6 +46,7 @@ namespace ModTether.Forms
             this.pnlProjects = new System.Windows.Forms.FlowLayoutPanel();
             this.btnNew = new System.Windows.Forms.Button();
             this.btnLook = new System.Windows.Forms.Button();
+            this.btnEasy = new System.Windows.Forms.Button();
             this.btnTest = new System.Windows.Forms.Button();
             this.btnTakeOut = new System.Windows.Forms.Button();
             this.btnPack = new System.Windows.Forms.Button();
@@ -220,6 +221,7 @@ namespace ModTether.Forms
             this.pnlProjects.AutoSize = true;
             this.pnlProjects.Controls.Add(this.btnNew);
             this.pnlProjects.Controls.Add(this.btnLook);
+            this.pnlProjects.Controls.Add(this.btnEasy);
             this.pnlProjects.Controls.Add(this.btnTest);
             this.pnlProjects.Controls.Add(this.btnTakeOut);
             this.pnlProjects.Controls.Add(this.btnPack);
@@ -251,6 +253,17 @@ namespace ModTether.Forms
             this.btnLook.Click += new System.EventHandler(this.btnLook_Click);
             this.toolTip.SetToolTip(this.btnLook, "Shows the files in this project. This is where you add files, see what each one is, and open them to change them.");
             this.btnLook.Name = "btnLook";
+            // 
+            // btnEasy
+            // 
+            this.btnEasy.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
+            this.btnEasy.Size = new System.Drawing.Size(120, 32);
+            this.btnEasy.TabIndex = 1;
+            this.btnEasy.Text = "Easy edits...";
+            this.btnEasy.UseVisualStyleBackColor = true;
+            this.btnEasy.Click += new System.EventHandler(this.btnEasy_Click);
+            this.toolTip.SetToolTip(this.btnEasy, "Changes a weapon's name, damage, value or weight, in plain boxes. You don't need any other program for it.");
+            this.btnEasy.Name = "btnEasy";
             // 
             // btnTest
             // 
@@ -536,6 +549,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.FlowLayoutPanel pnlProjects;
         private System.Windows.Forms.Button btnNew;
         private System.Windows.Forms.Button btnLook;
+        private System.Windows.Forms.Button btnEasy;
         private System.Windows.Forms.Button btnTest;
         private System.Windows.Forms.Button btnTakeOut;
         private System.Windows.Forms.Button btnPack;

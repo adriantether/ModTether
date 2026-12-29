@@ -1,0 +1,586 @@
+namespace ModTether.Forms
+{
+    partial class EasyEditsForm
+    {
+        /// <summary>
+        /// Required designer variable.
+        /// </summary>
+        private System.ComponentModel.IContainer components = null;
+
+        /// <summary>
+        /// Clean up any resources being used.
+        /// </summary>
+        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        #region Windows Form Designer generated code
+
+        /// <summary>
+        /// Required method for Designer support - do not modify
+        /// the contents of this method with the code editor.
+        /// </summary>
+        private void InitializeComponent()
+        {
+            this.components = new System.ComponentModel.Container();
+            this.toolTip = new System.Windows.Forms.ToolTip(this.components);
+            this.pnlHeader = new System.Windows.Forms.Panel();
+            this.lblTitle = new System.Windows.Forms.Label();
+            this.lblAbout = new System.Windows.Forms.Label();
+            this.pnlTop = new System.Windows.Forms.FlowLayoutPanel();
+            this.lblFind = new System.Windows.Forms.Label();
+            this.txtFind = new System.Windows.Forms.TextBox();
+            this.cboShow = new System.Windows.Forms.ComboBox();
+            this.btnGuide = new System.Windows.Forms.Button();
+            this.listItems = new System.Windows.Forms.ListView();
+            this.colName = new System.Windows.Forms.ColumnHeader();
+            this.colDamage = new System.Windows.Forms.ColumnHeader();
+            this.colValue = new System.Windows.Forms.ColumnHeader();
+            this.colWeight = new System.Windows.Forms.ColumnHeader();
+            this.colFrom = new System.Windows.Forms.ColumnHeader();
+            this.colKind = new System.Windows.Forms.ColumnHeader();
+            this.pnlEdit = new System.Windows.Forms.Panel();
+            this.lblItem = new System.Windows.Forms.Label();
+            this.lblInside = new System.Windows.Forms.Label();
+            this.lblName = new System.Windows.Forms.Label();
+            this.txtName = new System.Windows.Forms.TextBox();
+            this.lblNameWas = new System.Windows.Forms.Label();
+            this.lblDamage = new System.Windows.Forms.Label();
+            this.txtDamage = new System.Windows.Forms.TextBox();
+            this.lblDamageWas = new System.Windows.Forms.Label();
+            this.lblExtra = new System.Windows.Forms.Label();
+            this.txtExtra = new System.Windows.Forms.TextBox();
+            this.lblExtraWas = new System.Windows.Forms.Label();
+            this.lblValue = new System.Windows.Forms.Label();
+            this.txtValue = new System.Windows.Forms.TextBox();
+            this.lblValueWas = new System.Windows.Forms.Label();
+            this.lblWeight = new System.Windows.Forms.Label();
+            this.txtWeight = new System.Windows.Forms.TextBox();
+            this.lblWeightWas = new System.Windows.Forms.Label();
+            this.lblProblem = new System.Windows.Forms.Label();
+            this.btnSave = new System.Windows.Forms.Button();
+            this.btnUndo = new System.Windows.Forms.Button();
+            this.lblNote = new System.Windows.Forms.Label();
+            this.pnlBottom = new System.Windows.Forms.Panel();
+            this.lblStatus = new System.Windows.Forms.Label();
+            this.btnClose = new System.Windows.Forms.Button();
+            this.lblHelp = new System.Windows.Forms.Label();
+            this.pnlHeader.SuspendLayout();
+            this.pnlTop.SuspendLayout();
+            this.pnlEdit.SuspendLayout();
+            this.pnlBottom.SuspendLayout();
+            this.SuspendLayout();
+            // 
+            // pnlHeader
+            // 
+            this.pnlHeader.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlHeader.Location = new System.Drawing.Point(0, 0);
+            this.pnlHeader.Size = new System.Drawing.Size(1070, 66);
+            this.pnlHeader.TabIndex = 0;
+            this.pnlHeader.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlHeader_Paint);
+            this.pnlHeader.Resize += new System.EventHandler(this.pnlHeader_Resize);
+            this.pnlHeader.Controls.Add(this.lblTitle);
+            this.pnlHeader.Controls.Add(this.lblAbout);
+            this.pnlHeader.Name = "pnlHeader";
+            // 
+            // lblTitle
+            // 
+            this.lblTitle.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right));
+            this.lblTitle.Location = new System.Drawing.Point(12, 8);
+            this.lblTitle.Size = new System.Drawing.Size(1046, 28);
+            this.lblTitle.TabIndex = 0;
+            this.lblTitle.Text = "Easy edits";
+            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 14.25F, System.Drawing.FontStyle.Bold);
+            this.lblTitle.Name = "lblTitle";
+            // 
+            // lblAbout
+            // 
+            this.lblAbout.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right));
+            this.lblAbout.Location = new System.Drawing.Point(14, 38);
+            this.lblAbout.Size = new System.Drawing.Size(1044, 22);
+            this.lblAbout.TabIndex = 1;
+            this.lblAbout.Text = "";
+            this.lblAbout.AutoEllipsis = true;
+            this.lblAbout.UseMnemonic = false;
+            this.lblAbout.Name = "lblAbout";
+            // 
+            // pnlTop
+            // 
+            this.pnlTop.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlTop.Size = new System.Drawing.Size(920, 50);
+            this.pnlTop.TabIndex = 1;
+            this.pnlTop.Padding = new System.Windows.Forms.Padding(8, 9, 8, 4);
+            this.pnlTop.AutoSize = true;
+            this.pnlTop.Controls.Add(this.lblFind);
+            this.pnlTop.Controls.Add(this.txtFind);
+            this.pnlTop.Controls.Add(this.cboShow);
+            this.pnlTop.Controls.Add(this.btnGuide);
+            this.pnlTop.Name = "pnlTop";
+            // 
+            // lblFind
+            // 
+            this.lblFind.Margin = new System.Windows.Forms.Padding(4, 8, 6, 0);
+            this.lblFind.TabIndex = 0;
+            this.lblFind.Text = "Find";
+            this.lblFind.AutoSize = true;
+            this.lblFind.Name = "lblFind";
+            // 
+            // txtFind
+            // 
+            this.txtFind.Margin = new System.Windows.Forms.Padding(0, 4, 10, 4);
+            this.txtFind.Size = new System.Drawing.Size(200, 23);
+            this.txtFind.TabIndex = 1;
+            this.txtFind.TextChanged += new System.EventHandler(this.filter_Changed);
+            this.toolTip.SetToolTip(this.txtFind, "Type part of a weapon's name, such as 10mm or laser.");
+            this.txtFind.Name = "txtFind";
+            // 
+            // cboShow
+            // 
+            this.cboShow.Margin = new System.Windows.Forms.Padding(0, 4, 10, 4);
+            this.cboShow.Size = new System.Drawing.Size(230, 23);
+            this.cboShow.TabIndex = 2;
+            this.cboShow.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboShow.SelectedIndexChanged += new System.EventHandler(this.filter_Changed);
+            this.toolTip.SetToolTip(this.cboShow, "Chooses which weapons are listed. Everything has ones too that players don't normally get, such as those left from testing the game.");
+            this.cboShow.Name = "cboShow";
+            // 
+            // btnGuide
+            // 
+            this.btnGuide.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
+            this.btnGuide.Size = new System.Drawing.Size(120, 32);
+            this.btnGuide.TabIndex = 3;
+            this.btnGuide.Text = "How it works...";
+            this.btnGuide.UseVisualStyleBackColor = true;
+            this.btnGuide.Click += new System.EventHandler(this.btnGuide_Click);
+            this.toolTip.SetToolTip(this.btnGuide, "Explains changing a weapon in plain words: what each number does, and why the game may show something else.");
+            this.btnGuide.Name = "btnGuide";
+            // 
+            // listItems
+            // 
+            this.listItems.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.listItems.Size = new System.Drawing.Size(560, 440);
+            this.listItems.TabIndex = 2;
+            this.listItems.FullRowSelect = true;
+            this.listItems.HeaderStyle = System.Windows.Forms.ColumnHeaderStyle.Nonclickable;
+            this.listItems.HideSelection = false;
+            this.listItems.MultiSelect = false;
+            this.listItems.OwnerDraw = true;
+            this.listItems.ShowItemToolTips = true;
+            this.listItems.UseCompatibleStateImageBehavior = false;
+            this.listItems.View = System.Windows.Forms.View.Details;
+            this.listItems.DrawColumnHeader += new System.Windows.Forms.DrawListViewColumnHeaderEventHandler(this.listItems_DrawColumnHeader);
+            this.listItems.DrawSubItem += new System.Windows.Forms.DrawListViewSubItemEventHandler(this.listItems_DrawSubItem);
+            this.listItems.SelectedIndexChanged += new System.EventHandler(this.listItems_SelectedIndexChanged);
+            this.listItems.Resize += new System.EventHandler(this.listItems_Resize);
+            this.listItems.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
+            this.colName,
+            this.colDamage,
+            this.colValue,
+            this.colWeight,
+            this.colKind,
+            this.colFrom});
+            this.listItems.Name = "listItems";
+            // 
+            // colName
+            // 
+            this.colName.Text = "Weapon";
+            this.colName.Width = 210;
+            // 
+            // colDamage
+            // 
+            this.colDamage.Text = "Damage";
+            this.colDamage.Width = 130;
+            // 
+            // colValue
+            // 
+            this.colValue.Text = "Value";
+            this.colValue.Width = 60;
+            // 
+            // colWeight
+            // 
+            this.colWeight.Text = "Weight";
+            this.colWeight.Width = 60;
+            // 
+            // colKind
+            // 
+            this.colKind.Text = "Kind";
+            this.colKind.Width = 90;
+            // 
+            // colFrom
+            // 
+            this.colFrom.Text = "From";
+            this.colFrom.Width = 150;
+            // 
+            // pnlEdit
+            // 
+            this.pnlEdit.Dock = System.Windows.Forms.DockStyle.Right;
+            this.pnlEdit.Size = new System.Drawing.Size(360, 440);
+            this.pnlEdit.TabIndex = 3;
+            this.pnlEdit.Controls.Add(this.lblItem);
+            this.pnlEdit.Controls.Add(this.lblInside);
+            this.pnlEdit.Controls.Add(this.lblName);
+            this.pnlEdit.Controls.Add(this.txtName);
+            this.pnlEdit.Controls.Add(this.lblNameWas);
+            this.pnlEdit.Controls.Add(this.lblDamage);
+            this.pnlEdit.Controls.Add(this.txtDamage);
+            this.pnlEdit.Controls.Add(this.lblDamageWas);
+            this.pnlEdit.Controls.Add(this.lblExtra);
+            this.pnlEdit.Controls.Add(this.txtExtra);
+            this.pnlEdit.Controls.Add(this.lblExtraWas);
+            this.pnlEdit.Controls.Add(this.lblValue);
+            this.pnlEdit.Controls.Add(this.txtValue);
+            this.pnlEdit.Controls.Add(this.lblValueWas);
+            this.pnlEdit.Controls.Add(this.lblWeight);
+            this.pnlEdit.Controls.Add(this.txtWeight);
+            this.pnlEdit.Controls.Add(this.lblWeightWas);
+            this.pnlEdit.Controls.Add(this.lblProblem);
+            this.pnlEdit.Controls.Add(this.btnSave);
+            this.pnlEdit.Controls.Add(this.btnUndo);
+            this.pnlEdit.Controls.Add(this.lblNote);
+            this.pnlEdit.Name = "pnlEdit";
+            // 
+            // lblItem
+            // 
+            this.lblItem.Location = new System.Drawing.Point(12, 8);
+            this.lblItem.Size = new System.Drawing.Size(336, 26);
+            this.lblItem.TabIndex = 0;
+            this.lblItem.Text = "";
+            this.lblItem.UseMnemonic = false;
+            this.lblItem.AutoEllipsis = true;
+            this.lblItem.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left));
+            this.lblItem.Name = "lblItem";
+            // 
+            // lblInside
+            // 
+            this.lblInside.Location = new System.Drawing.Point(12, 34);
+            this.lblInside.Size = new System.Drawing.Size(336, 20);
+            this.lblInside.TabIndex = 0;
+            this.lblInside.Text = "";
+            this.lblInside.UseMnemonic = false;
+            this.lblInside.AutoEllipsis = true;
+            this.lblInside.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left));
+            this.lblInside.Name = "lblInside";
+            // 
+            // lblName
+            // 
+            this.lblName.Location = new System.Drawing.Point(12, 67);
+            this.lblName.Size = new System.Drawing.Size(112, 20);
+            this.lblName.TabIndex = 0;
+            this.lblName.Text = "Name";
+            this.lblName.UseMnemonic = false;
+            this.lblName.AutoEllipsis = true;
+            this.lblName.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left));
+            this.lblName.Name = "lblName";
+            // 
+            // txtName
+            // 
+            this.txtName.Location = new System.Drawing.Point(126, 64);
+            this.txtName.Size = new System.Drawing.Size(222, 23);
+            this.txtName.TabIndex = 74;
+            this.txtName.TextChanged += new System.EventHandler(this.value_Changed);
+            this.toolTip.SetToolTip(this.txtName, "What the weapon is called. The game may add words to it, such as Automatic or Pistol, for the parts that are on it.");
+            this.txtName.Name = "txtName";
+            // 
+            // lblNameWas
+            // 
+            this.lblNameWas.Location = new System.Drawing.Point(126, 89);
+            this.lblNameWas.Size = new System.Drawing.Size(222, 20);
+            this.lblNameWas.TabIndex = 0;
+            this.lblNameWas.Text = "";
+            this.lblNameWas.UseMnemonic = false;
+            this.lblNameWas.AutoEllipsis = true;
+            this.lblNameWas.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left));
+            this.lblNameWas.Name = "lblNameWas";
+            // 
+            // lblDamage
+            // 
+            this.lblDamage.Location = new System.Drawing.Point(12, 119);
+            this.lblDamage.Size = new System.Drawing.Size(112, 20);
+            this.lblDamage.TabIndex = 0;
+            this.lblDamage.Text = "Damage";
+            this.lblDamage.UseMnemonic = false;
+            this.lblDamage.AutoEllipsis = true;
+            this.lblDamage.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left));
+            this.lblDamage.Name = "lblDamage";
+            // 
+            // txtDamage
+            // 
+            this.txtDamage.Location = new System.Drawing.Point(126, 116);
+            this.txtDamage.Size = new System.Drawing.Size(90, 23);
+            this.txtDamage.TabIndex = 126;
+            this.txtDamage.TextChanged += new System.EventHandler(this.value_Changed);
+            this.toolTip.SetToolTip(this.txtDamage, "How much each hit does before perks and attachments. A higher number does more damage. Most pistols are about 20 and the Gauss Rifle is 110.");
+            this.txtDamage.Name = "txtDamage";
+            // 
+            // lblDamageWas
+            // 
+            this.lblDamageWas.Location = new System.Drawing.Point(224, 119);
+            this.lblDamageWas.Size = new System.Drawing.Size(124, 20);
+            this.lblDamageWas.TabIndex = 0;
+            this.lblDamageWas.Text = "";
+            this.lblDamageWas.UseMnemonic = false;
+            this.lblDamageWas.AutoEllipsis = true;
+            this.lblDamageWas.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left));
+            this.lblDamageWas.Name = "lblDamageWas";
+            // 
+            // lblExtra
+            // 
+            this.lblExtra.Location = new System.Drawing.Point(12, 153);
+            this.lblExtra.Size = new System.Drawing.Size(112, 20);
+            this.lblExtra.TabIndex = 0;
+            this.lblExtra.Text = "Energy damage";
+            this.lblExtra.UseMnemonic = false;
+            this.lblExtra.AutoEllipsis = true;
+            this.lblExtra.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left));
+            this.lblExtra.Name = "lblExtra";
+            // 
+            // txtExtra
+            // 
+            this.txtExtra.Location = new System.Drawing.Point(126, 150);
+            this.txtExtra.Size = new System.Drawing.Size(90, 23);
+            this.txtExtra.TabIndex = 160;
+            this.txtExtra.TextChanged += new System.EventHandler(this.value_Changed);
+            this.toolTip.SetToolTip(this.txtExtra, "A second sort of damage, on top of the first. Laser weapons only have this one. Enemies resist each sort separately.");
+            this.txtExtra.Name = "txtExtra";
+            // 
+            // lblExtraWas
+            // 
+            this.lblExtraWas.Location = new System.Drawing.Point(224, 153);
+            this.lblExtraWas.Size = new System.Drawing.Size(124, 20);
+            this.lblExtraWas.TabIndex = 0;
+            this.lblExtraWas.Text = "";
+            this.lblExtraWas.UseMnemonic = false;
+            this.lblExtraWas.AutoEllipsis = true;
+            this.lblExtraWas.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left));
+            this.lblExtraWas.Name = "lblExtraWas";
+            // 
+            // lblValue
+            // 
+            this.lblValue.Location = new System.Drawing.Point(12, 187);
+            this.lblValue.Size = new System.Drawing.Size(112, 20);
+            this.lblValue.TabIndex = 0;
+            this.lblValue.Text = "Value";
+            this.lblValue.UseMnemonic = false;
+            this.lblValue.AutoEllipsis = true;
+            this.lblValue.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left));
+            this.lblValue.Name = "lblValue";
+            // 
+            // txtValue
+            // 
+            this.txtValue.Location = new System.Drawing.Point(126, 184);
+            this.txtValue.Size = new System.Drawing.Size(90, 23);
+            this.txtValue.TabIndex = 194;
+            this.txtValue.TextChanged += new System.EventHandler(this.value_Changed);
+            this.toolTip.SetToolTip(this.txtValue, "What it's worth in caps. The parts on a gun add a bit more, as a percentage, and traders and your Charisma change the price.");
+            this.txtValue.Name = "txtValue";
+            // 
+            // lblValueWas
+            // 
+            this.lblValueWas.Location = new System.Drawing.Point(224, 187);
+            this.lblValueWas.Size = new System.Drawing.Size(124, 20);
+            this.lblValueWas.TabIndex = 0;
+            this.lblValueWas.Text = "";
+            this.lblValueWas.UseMnemonic = false;
+            this.lblValueWas.AutoEllipsis = true;
+            this.lblValueWas.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left));
+            this.lblValueWas.Name = "lblValueWas";
+            // 
+            // lblWeight
+            // 
+            this.lblWeight.Location = new System.Drawing.Point(12, 221);
+            this.lblWeight.Size = new System.Drawing.Size(112, 20);
+            this.lblWeight.TabIndex = 0;
+            this.lblWeight.Text = "Weight";
+            this.lblWeight.UseMnemonic = false;
+            this.lblWeight.AutoEllipsis = true;
+            this.lblWeight.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left));
+            this.lblWeight.Name = "lblWeight";
+            // 
+            // txtWeight
+            // 
+            this.txtWeight.Location = new System.Drawing.Point(126, 218);
+            this.txtWeight.Size = new System.Drawing.Size(90, 23);
+            this.txtWeight.TabIndex = 228;
+            this.txtWeight.TextChanged += new System.EventHandler(this.value_Changed);
+            this.toolTip.SetToolTip(this.txtWeight, "How much of your carry weight it takes up. The parts on a gun add a bit more, as a percentage. Part numbers such as 3.5 are fine.");
+            this.txtWeight.Name = "txtWeight";
+            // 
+            // lblWeightWas
+            // 
+            this.lblWeightWas.Location = new System.Drawing.Point(224, 221);
+            this.lblWeightWas.Size = new System.Drawing.Size(124, 20);
+            this.lblWeightWas.TabIndex = 0;
+            this.lblWeightWas.Text = "";
+            this.lblWeightWas.UseMnemonic = false;
+            this.lblWeightWas.AutoEllipsis = true;
+            this.lblWeightWas.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left));
+            this.lblWeightWas.Name = "lblWeightWas";
+            // 
+            // lblProblem
+            // 
+            this.lblProblem.Location = new System.Drawing.Point(12, 248);
+            this.lblProblem.Size = new System.Drawing.Size(336, 36);
+            this.lblProblem.TabIndex = 0;
+            this.lblProblem.Text = "";
+            this.lblProblem.UseMnemonic = false;
+            this.lblProblem.AutoEllipsis = true;
+            this.lblProblem.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left));
+            this.lblProblem.Name = "lblProblem";
+            // 
+            // btnSave
+            // 
+            this.btnSave.Location = new System.Drawing.Point(12, 288);
+            this.btnSave.Size = new System.Drawing.Size(160, 32);
+            this.btnSave.TabIndex = 300;
+            this.btnSave.Text = "Save this change";
+            this.btnSave.UseVisualStyleBackColor = true;
+            this.btnSave.Click += new System.EventHandler(this.btnSave_Click);
+            this.toolTip.SetToolTip(this.btnSave, "Puts the change in your project. Nothing in the game changes until you put the project in the game.");
+            this.btnSave.Name = "btnSave";
+            // 
+            // btnUndo
+            // 
+            this.btnUndo.Location = new System.Drawing.Point(180, 288);
+            this.btnUndo.Size = new System.Drawing.Size(168, 32);
+            this.btnUndo.TabIndex = 301;
+            this.btnUndo.Text = "Put it back as it was";
+            this.btnUndo.UseVisualStyleBackColor = true;
+            this.btnUndo.Click += new System.EventHandler(this.btnUndo_Click);
+            this.toolTip.SetToolTip(this.btnUndo, "Takes your changes to this weapon out of the project. Your changes to other weapons stay.");
+            this.btnUndo.Name = "btnUndo";
+            // 
+            // lblNote
+            // 
+            this.lblNote.Location = new System.Drawing.Point(12, 330);
+            this.lblNote.Size = new System.Drawing.Size(336, 106);
+            this.lblNote.TabIndex = 0;
+            this.lblNote.Text = "";
+            this.lblNote.UseMnemonic = false;
+            this.lblNote.AutoEllipsis = true;
+            this.lblNote.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Bottom));
+            this.lblNote.Name = "lblNote";
+            // 
+            // pnlBottom
+            // 
+            this.pnlBottom.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlBottom.Size = new System.Drawing.Size(1070, 46);
+            this.pnlBottom.TabIndex = 4;
+            this.pnlBottom.Controls.Add(this.lblStatus);
+            this.pnlBottom.Controls.Add(this.btnClose);
+            this.pnlBottom.Name = "pnlBottom";
+            // 
+            // lblStatus
+            // 
+            this.lblStatus.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right));
+            this.lblStatus.Location = new System.Drawing.Point(12, 10);
+            this.lblStatus.Size = new System.Drawing.Size(934, 22);
+            this.lblStatus.TabIndex = 0;
+            this.lblStatus.AutoEllipsis = true;
+            this.lblStatus.UseMnemonic = false;
+            this.lblStatus.Name = "lblStatus";
+            // 
+            // btnClose
+            // 
+            this.btnClose.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right));
+            this.btnClose.Location = new System.Drawing.Point(958, 4);
+            this.btnClose.Size = new System.Drawing.Size(100, 32);
+            this.btnClose.TabIndex = 1;
+            this.btnClose.Text = "Close";
+            this.btnClose.DialogResult = System.Windows.Forms.DialogResult.Cancel;
+            this.btnClose.UseVisualStyleBackColor = true;
+            this.btnClose.Name = "btnClose";
+            // 
+            // lblHelp
+            // 
+            this.lblHelp.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lblHelp.Size = new System.Drawing.Size(920, 44);
+            this.lblHelp.TabIndex = 90;
+            this.lblHelp.Padding = new System.Windows.Forms.Padding(12, 0, 12, 0);
+            this.lblHelp.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblHelp.AutoEllipsis = true;
+            this.lblHelp.UseMnemonic = false;
+            this.lblHelp.Name = "lblHelp";
+            // 
+            // EasyEditsForm
+            // 
+            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.CancelButton = this.btnClose;
+            this.ClientSize = new System.Drawing.Size(1070, 660);
+            this.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.MinimizeBox = false;
+            this.MinimumSize = new System.Drawing.Size(760, 600);
+            this.ShowInTaskbar = false;
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+            this.Text = "Workshop";
+            this.Controls.Add(this.listItems);
+            this.Controls.Add(this.pnlEdit);
+            this.Controls.Add(this.lblHelp);
+            this.Controls.Add(this.pnlBottom);
+            this.Controls.Add(this.pnlTop);
+            this.Controls.Add(this.pnlHeader);
+            this.Name = "EasyEditsForm";
+            this.pnlHeader.ResumeLayout(false);
+            this.pnlHeader.PerformLayout();
+            this.pnlTop.ResumeLayout(false);
+            this.pnlTop.PerformLayout();
+            this.pnlEdit.ResumeLayout(false);
+            this.pnlEdit.PerformLayout();
+            this.pnlBottom.ResumeLayout(false);
+            this.pnlBottom.PerformLayout();
+            this.ResumeLayout(false);
+            this.PerformLayout();
+        }
+
+        #endregion
+
+        private System.Windows.Forms.ToolTip toolTip;
+        private System.Windows.Forms.Panel pnlHeader;
+        private System.Windows.Forms.Label lblTitle;
+        private System.Windows.Forms.Label lblAbout;
+        private System.Windows.Forms.FlowLayoutPanel pnlTop;
+        private System.Windows.Forms.Label lblFind;
+        private System.Windows.Forms.TextBox txtFind;
+        private System.Windows.Forms.ComboBox cboShow;
+        private System.Windows.Forms.Button btnGuide;
+        private System.Windows.Forms.ListView listItems;
+        private System.Windows.Forms.ColumnHeader colName;
+        private System.Windows.Forms.ColumnHeader colDamage;
+        private System.Windows.Forms.ColumnHeader colValue;
+        private System.Windows.Forms.ColumnHeader colWeight;
+        private System.Windows.Forms.ColumnHeader colKind;
+        private System.Windows.Forms.ColumnHeader colFrom;
+        private System.Windows.Forms.Panel pnlEdit;
+        private System.Windows.Forms.Label lblItem;
+        private System.Windows.Forms.Label lblInside;
+        private System.Windows.Forms.Label lblName;
+        private System.Windows.Forms.TextBox txtName;
+        private System.Windows.Forms.Label lblNameWas;
+        private System.Windows.Forms.Label lblDamage;
+        private System.Windows.Forms.TextBox txtDamage;
+        private System.Windows.Forms.Label lblDamageWas;
+        private System.Windows.Forms.Label lblExtra;
+        private System.Windows.Forms.TextBox txtExtra;
+        private System.Windows.Forms.Label lblExtraWas;
+        private System.Windows.Forms.Label lblValue;
+        private System.Windows.Forms.TextBox txtValue;
+        private System.Windows.Forms.Label lblValueWas;
+        private System.Windows.Forms.Label lblWeight;
+        private System.Windows.Forms.TextBox txtWeight;
+        private System.Windows.Forms.Label lblWeightWas;
+        private System.Windows.Forms.Label lblProblem;
+        private System.Windows.Forms.Button btnSave;
+        private System.Windows.Forms.Button btnUndo;
+        private System.Windows.Forms.Label lblNote;
+        private System.Windows.Forms.Panel pnlBottom;
+        private System.Windows.Forms.Label lblStatus;
+        private System.Windows.Forms.Button btnClose;
+        private System.Windows.Forms.Label lblHelp;
+    }
+}

@@ -245,7 +245,7 @@ Everything that reads saves is in `Core/SavedGames`, and uses nothing else from 
 
 ## Workshop: making mods
 
-**Workbench > Workshop (make mods)**, or Ctrl+K. It's in progress. So far it has projects, looking inside them, testing them in the game, packing them up, and the tools.
+**Workbench > Workshop (make mods)**, or Ctrl+K. It's in progress. So far it has projects, looking inside them, easy edits to weapons, testing them in the game, packing them up, and the tools.
 
 ### Help on every page
 
@@ -296,6 +296,18 @@ Double-click a project, or press **Look inside**.
 
 To take this part out of ModTether, delete `GameLibrary.cs` and `GameFilesForm`, its two methods in `IWorkshop`, `WorkshopGuard` and `WorkshopEngine`, its entries in `ModTether.csproj`, and `btnFromGame` in `ProjectFilesForm`.
 
+### Easy edits: changing weapons
+
+- **Easy edits** changes a weapon's name, damage, value and weight in plain boxes. You don't need FO4Edit for it.
+- The changes go in a small plugin in the project, with only the weapons you changed in it. The game's files and other people's mods are only read, never changed.
+- It starts from the version of a weapon that your game uses now, so what other mods did to it is kept. If that comes from a mod or an add-on, your mod needs that too, and the page says so.
+- Lasers, plasma and some others have a second sort of damage, such as energy, with a box of its own.
+- The numbers are for the plain weapon. Perks, attachments and legendary effects go on top, and the game may add words to the name.
+- The parts on a gun add a percentage to its weight and value. A 10mm with a weight of 3 shows as 3.5 in the game, and with a weight of 1 as 1.1.
+- Most of the damage of grenades, mines and launchers is from the explosion, and that can't be changed here yet.
+- One project can have weapons from the main game and from one add-on or mod. For another add-on, make another project.
+- The plugin is a light one (ESPFE), so it doesn't use up one of the 254 places for full plugins.
+
 ### Testing it in the game
 
 - **Put in the game** installs the project like any other mod, on top of the ones you have. It's in your mod list as **(testing)**. If it's a copy of a mod that is installed too, yours is the one the game uses.
@@ -313,6 +325,21 @@ To take this part out of ModTether, delete `GameLibrary.cs` and `GameFilesForm`,
 - Files that are only of use to you are left out, such as Paint.NET, GIMP and Blender ones, and backups.
 - Is the project in the game, and did you change something there? Press **Update the test** first, so that it comes along.
 - Before you share something, make sure it's yours to share. If it started as a copy of a mod, ask its author.
+
+### Changing the Easy edits code
+
+Everything is in `Core/EasyEdits`, and uses nothing else from the app. The rest of the app only sees `IEasyEdits`, and gets it from `EasyEditsFactory`. Any error comes out as an `EasyEditsException`, through `EasyEditsGuard`. The app lends it one thing, an `IGameSource` with where the plugins are and in what order.
+
+| To change | Edit |
+|---|---|
+| Which editor is used | `EasyEditsFactory.cs`: return your own `IEasyEdits` |
+| What can be changed about a weapon, and where that is in a plugin | `WeaponRecord.cs`. For another type of item, make another one like it |
+| Finding the version that counts, and keeping the user's plugin | `EasyEditsEngine.cs` |
+| Reading and writing plugins | `PluginFile.cs`. The layout is from the source code of FO4Edit |
+| The names of items, which the game keeps in files of their own | `TextTable.cs` and `PluginText.cs` |
+| The names of the add-ons | `PluginNames.cs` |
+| The page | `EasyEditsForm`, in `Forms` |
+| Which plugins it's told about | `MainForm.EasyEdits.cs`, in `Forms` |
 
 ### Changing the Workshop code
 

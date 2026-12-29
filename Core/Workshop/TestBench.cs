@@ -132,7 +132,7 @@ namespace ModTether.Core.Workshop
 
         private static bool IsSame(TestFile one, TestFile other)
         {
-            return one.Size == other.Size && one.Time == other.Time;
+            return one.Size == other.Size && Math.Abs((one.Time - other.Time).TotalSeconds) < 0.01; // Saving a time can round it a little.
         }
 
         private static TestChange Describe(string path, long size, bool isNew, bool alsoHere)

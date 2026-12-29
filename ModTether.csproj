@@ -186,6 +186,10 @@
       <SubType>Code</SubType>
       <DependentUpon>MainForm.cs</DependentUpon>
     </Compile>
+    <Compile Update="Forms\MainForm.EasyEdits.cs">
+      <SubType>Code</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
     <Compile Update="Forms\WorkshopForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -212,6 +216,15 @@
     </Compile>
     <EmbeddedResource Update="Forms\TestChangesForm.resx">
       <DependentUpon>TestChangesForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Forms\EasyEditsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\EasyEditsForm.Designer.cs">
+      <DependentUpon>EasyEditsForm.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Forms\EasyEditsForm.resx">
+      <DependentUpon>EasyEditsForm.cs</DependentUpon>
     </EmbeddedResource>
     <Compile Update="Forms\WorkshopGuideForm.cs">
       <SubType>Form</SubType>

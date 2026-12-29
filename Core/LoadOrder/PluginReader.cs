@@ -29,6 +29,14 @@ namespace ModTether.Core.LoadOrder
             return Official.Contains(name, StringComparer.OrdinalIgnoreCase) || Regex.IsMatch(name, @"^cc[a-z]{3}fo4\d+", RegexOptions.IgnoreCase);
         }
 
+        /// <summary>The official ones that the game loads, in its own order: the game, its add-ons, and then the Creation Club list in the game's folder.</summary>
+        public static List<string> OfficialIn(string gameFolder)
+        {
+            string list = Path.Combine(gameFolder, "Fallout4.ccc");
+            IEnumerable<string> club = File.Exists(list) ? File.ReadAllLines(list).Select(l => l.Trim()).Where(l => l != "") : Enumerable.Empty<string>();
+            return Official.Concat(club).Distinct(StringComparer.OrdinalIgnoreCase).Where(p => File.Exists(Path.Combine(gameFolder, "Data", p))).ToList();
+        }
+
         public static bool IsPlugin(string name)
         {
             return new[] { ".esp", ".esm", ".esl" }.Contains(Path.GetExtension(name), StringComparer.OrdinalIgnoreCase);

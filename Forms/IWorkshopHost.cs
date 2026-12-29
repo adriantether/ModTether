@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using ModTether.Core.EasyEdits;
 using ModTether.Core.Workshop;
 
 namespace ModTether.Forms
@@ -16,6 +17,9 @@ namespace ModTether.Forms
         /// is done. Null if the user cancels, or if it went wrong, which the user has then been told.
         /// </summary>
         Task<ModProject> CopyAsync(string modId, Func<IModSource, IProgress<int>, ModProject> copy);
+
+        /// <summary>For changing weapons in a project. Null if the game hasn't been found, which the user has then been told.</summary>
+        IEasyEdits EasyEdits(ModProject project);
 
         /// <summary>True if this project's files are in the game now.</summary>
         bool IsInGame(ModProject project);

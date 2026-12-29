@@ -137,6 +137,22 @@ namespace ModTether.Core.Workshop
             return file;
         }
 
+        /// <summary>What is in one file, or null if the archive doesn't have it.</summary>
+        /// <param name="name">Its place in the Data folder, with forward slashes. Capitals don't matter.</param>
+        public static byte[] Read(string archive, string name)
+        {
+            ArchivedFile file = List(archive).Find(f => f.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+            if (file == null)
+                return null;
+            using (FileStream source = Open(archive))
+            using (var output = new MemoryStream())
+            {
+                foreach (ArchivedPart part in file.Parts)
+                    Unpack(source, part, output);
+                return output.ToArray();
+            }
+        }
+
         /// <summary>Takes one file out. Nothing is left behind if it goes wrong, and a file that is already there is never replaced.</summary>
         public static void Extract(string archive, ArchivedFile file, string target)
         {
