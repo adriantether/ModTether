@@ -101,6 +101,14 @@ namespace ModTether.Core.EasyEdits
             return Groups.Where(g => g.Records != null && g.Type == type).SelectMany(g => g.Records);
         }
 
+        /// <summary>The same thing has a different number in each plugin, so this goes by the plugin that it was made in.</summary>
+        /// <param name="plugin">The file name of this one.</param>
+        public string KeyOf(string plugin, uint id)
+        {
+            int master = (int)(id >> 24);
+            return (master < Masters.Count ? Masters[master] : plugin).ToLowerInvariant() + "|" + (id & 0xFFFFFF).ToString("X6");
+        }
+
         // ---------------------------------------------------------------- reading
 
         /// <param name="types">The types to look into.</param>

@@ -67,6 +67,15 @@ namespace ModTether.Forms
             this.lblRadiation = new System.Windows.Forms.Label();
             this.txtRadiation = new System.Windows.Forms.TextBox();
             this.lblRadiationWas = new System.Windows.Forms.Label();
+            this.lblBlastDamage = new System.Windows.Forms.Label();
+            this.txtBlastDamage = new System.Windows.Forms.TextBox();
+            this.lblBlastDamageWas = new System.Windows.Forms.Label();
+            this.lblBlastFull = new System.Windows.Forms.Label();
+            this.txtBlastFull = new System.Windows.Forms.TextBox();
+            this.lblBlastFullWas = new System.Windows.Forms.Label();
+            this.lblBlastReach = new System.Windows.Forms.Label();
+            this.txtBlastReach = new System.Windows.Forms.TextBox();
+            this.lblBlastReachWas = new System.Windows.Forms.Label();
             this.lblProblem = new System.Windows.Forms.Label();
             this.btnSave = new System.Windows.Forms.Button();
             this.btnUndo = new System.Windows.Forms.Button();
@@ -240,7 +249,8 @@ namespace ModTether.Forms
             // pnlEdit
             // 
             this.pnlEdit.Dock = System.Windows.Forms.DockStyle.Right;
-            this.pnlEdit.Size = new System.Drawing.Size(360, 514);
+            this.pnlEdit.Size = new System.Drawing.Size(380, 514);
+            this.pnlEdit.AutoScroll = true;
             this.pnlEdit.TabIndex = 3;
             this.pnlEdit.Controls.Add(this.lblItem);
             this.pnlEdit.Controls.Add(this.lblInside);
@@ -262,6 +272,15 @@ namespace ModTether.Forms
             this.pnlEdit.Controls.Add(this.lblRadiation);
             this.pnlEdit.Controls.Add(this.txtRadiation);
             this.pnlEdit.Controls.Add(this.lblRadiationWas);
+            this.pnlEdit.Controls.Add(this.lblBlastDamage);
+            this.pnlEdit.Controls.Add(this.txtBlastDamage);
+            this.pnlEdit.Controls.Add(this.lblBlastDamageWas);
+            this.pnlEdit.Controls.Add(this.lblBlastFull);
+            this.pnlEdit.Controls.Add(this.txtBlastFull);
+            this.pnlEdit.Controls.Add(this.lblBlastFullWas);
+            this.pnlEdit.Controls.Add(this.lblBlastReach);
+            this.pnlEdit.Controls.Add(this.txtBlastReach);
+            this.pnlEdit.Controls.Add(this.lblBlastReachWas);
             this.pnlEdit.Controls.Add(this.lblProblem);
             this.pnlEdit.Controls.Add(this.btnSave);
             this.pnlEdit.Controls.Add(this.btnUndo);
@@ -477,6 +496,102 @@ namespace ModTether.Forms
             this.lblRadiationWas.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left));
             this.lblRadiationWas.Name = "lblRadiationWas";
             // 
+            // lblBlastDamage
+            // 
+            this.lblBlastDamage.Location = new System.Drawing.Point(12, 235);
+            this.lblBlastDamage.Size = new System.Drawing.Size(136, 20);
+            this.lblBlastDamage.TabIndex = 0;
+            this.lblBlastDamage.Text = "Explosion damage";
+            this.lblBlastDamage.UseMnemonic = false;
+            this.lblBlastDamage.AutoEllipsis = true;
+            this.lblBlastDamage.Visible = false;
+            this.lblBlastDamage.Name = "lblBlastDamage";
+            // 
+            // txtBlastDamage
+            // 
+            this.txtBlastDamage.Location = new System.Drawing.Point(150, 232);
+            this.txtBlastDamage.Size = new System.Drawing.Size(78, 23);
+            this.txtBlastDamage.TabIndex = 240;
+            this.txtBlastDamage.TextChanged += new System.EventHandler(this.value_Changed);
+            this.toolTip.SetToolTip(this.txtBlastDamage, "How much the explosion does to everything close to it. A frag grenade has 150, and a Fat Man 450. Perks go on top.");
+            this.txtBlastDamage.Visible = false;
+            this.txtBlastDamage.Name = "txtBlastDamage";
+            // 
+            // lblBlastDamageWas
+            // 
+            this.lblBlastDamageWas.Location = new System.Drawing.Point(234, 235);
+            this.lblBlastDamageWas.Size = new System.Drawing.Size(114, 20);
+            this.lblBlastDamageWas.TabIndex = 0;
+            this.lblBlastDamageWas.Text = "";
+            this.lblBlastDamageWas.UseMnemonic = false;
+            this.lblBlastDamageWas.AutoEllipsis = true;
+            this.lblBlastDamageWas.Visible = false;
+            this.lblBlastDamageWas.Name = "lblBlastDamageWas";
+            // 
+            // lblBlastFull
+            // 
+            this.lblBlastFull.Location = new System.Drawing.Point(12, 265);
+            this.lblBlastFull.Size = new System.Drawing.Size(136, 20);
+            this.lblBlastFull.TabIndex = 1;
+            this.lblBlastFull.Text = "Full damage within";
+            this.lblBlastFull.UseMnemonic = false;
+            this.lblBlastFull.AutoEllipsis = true;
+            this.lblBlastFull.Visible = false;
+            this.lblBlastFull.Name = "lblBlastFull";
+            // 
+            // txtBlastFull
+            // 
+            this.txtBlastFull.Location = new System.Drawing.Point(150, 262);
+            this.txtBlastFull.Size = new System.Drawing.Size(78, 23);
+            this.txtBlastFull.TabIndex = 241;
+            this.txtBlastFull.TextChanged += new System.EventHandler(this.value_Changed);
+            this.toolTip.SetToolTip(this.txtBlastFull, "In metres. Everything this close gets all of the explosion damage. Farther away it gets less and less.");
+            this.txtBlastFull.Visible = false;
+            this.txtBlastFull.Name = "txtBlastFull";
+            // 
+            // lblBlastFullWas
+            // 
+            this.lblBlastFullWas.Location = new System.Drawing.Point(234, 265);
+            this.lblBlastFullWas.Size = new System.Drawing.Size(114, 20);
+            this.lblBlastFullWas.TabIndex = 1;
+            this.lblBlastFullWas.Text = "";
+            this.lblBlastFullWas.UseMnemonic = false;
+            this.lblBlastFullWas.AutoEllipsis = true;
+            this.lblBlastFullWas.Visible = false;
+            this.lblBlastFullWas.Name = "lblBlastFullWas";
+            // 
+            // lblBlastReach
+            // 
+            this.lblBlastReach.Location = new System.Drawing.Point(12, 295);
+            this.lblBlastReach.Size = new System.Drawing.Size(136, 20);
+            this.lblBlastReach.TabIndex = 2;
+            this.lblBlastReach.Text = "Reaches";
+            this.lblBlastReach.UseMnemonic = false;
+            this.lblBlastReach.AutoEllipsis = true;
+            this.lblBlastReach.Visible = false;
+            this.lblBlastReach.Name = "lblBlastReach";
+            // 
+            // txtBlastReach
+            // 
+            this.txtBlastReach.Location = new System.Drawing.Point(150, 292);
+            this.txtBlastReach.Size = new System.Drawing.Size(78, 23);
+            this.txtBlastReach.TabIndex = 242;
+            this.txtBlastReach.TextChanged += new System.EventHandler(this.value_Changed);
+            this.toolTip.SetToolTip(this.txtBlastReach, "In metres. How far from the middle the explosion still does some damage. You can get hurt by it too, so be careful with a big one.");
+            this.txtBlastReach.Visible = false;
+            this.txtBlastReach.Name = "txtBlastReach";
+            // 
+            // lblBlastReachWas
+            // 
+            this.lblBlastReachWas.Location = new System.Drawing.Point(234, 295);
+            this.lblBlastReachWas.Size = new System.Drawing.Size(114, 20);
+            this.lblBlastReachWas.TabIndex = 2;
+            this.lblBlastReachWas.Text = "";
+            this.lblBlastReachWas.UseMnemonic = false;
+            this.lblBlastReachWas.AutoEllipsis = true;
+            this.lblBlastReachWas.Visible = false;
+            this.lblBlastReachWas.Name = "lblBlastReachWas";
+            // 
             // lblProblem
             // 
             this.lblProblem.Location = new System.Drawing.Point(12, 260);
@@ -525,11 +640,13 @@ namespace ModTether.Forms
             // 
             this.lblNote.Location = new System.Drawing.Point(12, 376);
             this.lblNote.Size = new System.Drawing.Size(336, 134);
+            this.lblNote.MaximumSize = new System.Drawing.Size(336, 0);
+            this.lblNote.AutoSize = true;
+            this.lblNote.Padding = new System.Windows.Forms.Padding(0, 0, 0, 8);
             this.lblNote.TabIndex = 0;
             this.lblNote.Text = "";
             this.lblNote.UseMnemonic = false;
-            this.lblNote.AutoEllipsis = true;
-            this.lblNote.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Bottom));
+            this.lblNote.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left));
             this.lblNote.Name = "lblNote";
             // 
             // pnlBottom
@@ -589,7 +706,7 @@ namespace ModTether.Forms
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.btnClose;
-            this.ClientSize = new System.Drawing.Size(1160, 734);
+            this.ClientSize = new System.Drawing.Size(1160, 800);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.MinimizeBox = false;
             this.MinimumSize = new System.Drawing.Size(760, 640);
@@ -656,6 +773,15 @@ namespace ModTether.Forms
         private System.Windows.Forms.Label lblRadiation;
         private System.Windows.Forms.TextBox txtRadiation;
         private System.Windows.Forms.Label lblRadiationWas;
+        private System.Windows.Forms.Label lblBlastDamage;
+        private System.Windows.Forms.TextBox txtBlastDamage;
+        private System.Windows.Forms.Label lblBlastDamageWas;
+        private System.Windows.Forms.Label lblBlastFull;
+        private System.Windows.Forms.TextBox txtBlastFull;
+        private System.Windows.Forms.Label lblBlastFullWas;
+        private System.Windows.Forms.Label lblBlastReach;
+        private System.Windows.Forms.TextBox txtBlastReach;
+        private System.Windows.Forms.Label lblBlastReachWas;
         private System.Windows.Forms.Label lblProblem;
         private System.Windows.Forms.Button btnSave;
         private System.Windows.Forms.Button btnUndo;

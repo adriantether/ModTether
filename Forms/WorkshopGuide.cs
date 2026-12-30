@@ -110,7 +110,14 @@ The game puts words in front or behind for the parts on a gun, such as Automatic
 Bullets and blows are one sort. Lasers have energy damage instead, and plasma guns have both. Others have poison or radiation. Enemies resist each sort separately.
 
 # Grenades, mines and launchers
-Most of their damage is from the explosion, and that can't be changed here yet.
+Most of their damage is from the explosion. These have three more boxes for it:
+- Explosion damage is what it does to everything close to it.
+- Full damage within says how close that is, in metres. Farther away, it does less and less.
+- Reaches says where it stops. You can get hurt by your own, so be careful with a big one.
+The first damage box is only for being hit by the grenade or missile itself.
+Some explosions are shared, such as the one of the Nuka Grenade and the Nuke Mine. If you change the original, it changes for all of them, and the page says which. Your own version always has an explosion of its own.
+Fire, cold and radiation come on top of that, and stay as they are. A Molotov does most of its harm that way. Some grenades, such as Pulse Grenades, only have an effect like that, so they don't have these boxes.
+The flash and smoke that you see may stay the same size when you make it reach farther.
 
 # Does it work on weapons I already have?
 Yes. It changes every one of that weapon in the game, and enemies use it too, so be careful with a gun that they can fire back at you.

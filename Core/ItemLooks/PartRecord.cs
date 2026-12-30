@@ -95,6 +95,23 @@ namespace ModTether.Core.ItemLooks
             return PlacesIn(data).Properties.Where(p => PartList.IsProperty(data, p, property)).ToList();
         }
 
+        /// <summary>The number of the record that a part puts in a property of the item, or 0. A part that can't be read counts as not having it.</summary>
+        public static uint RecordIn(PluginRecord part, ushort property)
+        {
+            byte[] data = part.Find("DATA")?.Data;
+            if (data == null)
+                return 0;
+            try
+            {
+                int at = PlacesIn(data).Properties.Where(p => (data[p] == PartList.RecordNumber || data[p] == PartList.RecordNumberToo) && PartList.IsProperty(data, p, property)).DefaultIfEmpty(-1).Last();
+                return at < 0 ? 0 : BitConverter.ToUInt32(data, at + PartList.ValueAt);
+            }
+            catch (EasyEditsException)
+            {
+                return 0;
+            }
+        }
+
         /// <summary>True if it brings a list of materials with it, such as paint.</summary>
         public static bool IsPaint(PluginRecord part, ushort property)
         {

@@ -85,6 +85,15 @@ namespace ModTether.Forms
             this.btnTextures = new System.Windows.Forms.Button();
             this.lblNoColour = new System.Windows.Forms.Label();
             this.lblLook = new System.Windows.Forms.Label();
+            this.lblBlastDamage = new System.Windows.Forms.Label();
+            this.txtBlastDamage = new System.Windows.Forms.TextBox();
+            this.lblBlastDamageWas = new System.Windows.Forms.Label();
+            this.lblBlastFull = new System.Windows.Forms.Label();
+            this.txtBlastFull = new System.Windows.Forms.TextBox();
+            this.lblBlastFullWas = new System.Windows.Forms.Label();
+            this.lblBlastReach = new System.Windows.Forms.Label();
+            this.txtBlastReach = new System.Windows.Forms.TextBox();
+            this.lblBlastReachWas = new System.Windows.Forms.Label();
             this.lblProblem = new System.Windows.Forms.Label();
             this.btnMake = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
@@ -637,6 +646,102 @@ namespace ModTether.Forms
             this.lblLook.UseMnemonic = false;
             this.lblLook.Name = "lblLook";
             // 
+            // lblBlastDamage
+            // 
+            this.lblBlastDamage.Location = new System.Drawing.Point(15, 305);
+            this.lblBlastDamage.Size = new System.Drawing.Size(143, 20);
+            this.lblBlastDamage.TabIndex = 0;
+            this.lblBlastDamage.Text = "Explosion damage";
+            this.lblBlastDamage.UseMnemonic = false;
+            this.lblBlastDamage.AutoEllipsis = true;
+            this.lblBlastDamage.Visible = false;
+            this.lblBlastDamage.Name = "lblBlastDamage";
+            // 
+            // txtBlastDamage
+            // 
+            this.txtBlastDamage.Location = new System.Drawing.Point(160, 302);
+            this.txtBlastDamage.Size = new System.Drawing.Size(90, 23);
+            this.txtBlastDamage.TabIndex = 20;
+            this.txtBlastDamage.TextChanged += new System.EventHandler(this.value_Changed);
+            this.toolTip.SetToolTip(this.txtBlastDamage, "How much the explosion does to everything close to it. A frag grenade has 150, and a Fat Man 450. Perks go on top.");
+            this.txtBlastDamage.Visible = false;
+            this.txtBlastDamage.Name = "txtBlastDamage";
+            // 
+            // lblBlastDamageWas
+            // 
+            this.lblBlastDamageWas.Location = new System.Drawing.Point(258, 305);
+            this.lblBlastDamageWas.Size = new System.Drawing.Size(122, 20);
+            this.lblBlastDamageWas.TabIndex = 0;
+            this.lblBlastDamageWas.Text = "";
+            this.lblBlastDamageWas.UseMnemonic = false;
+            this.lblBlastDamageWas.AutoEllipsis = true;
+            this.lblBlastDamageWas.Visible = false;
+            this.lblBlastDamageWas.Name = "lblBlastDamageWas";
+            // 
+            // lblBlastFull
+            // 
+            this.lblBlastFull.Location = new System.Drawing.Point(15, 335);
+            this.lblBlastFull.Size = new System.Drawing.Size(143, 20);
+            this.lblBlastFull.TabIndex = 1;
+            this.lblBlastFull.Text = "Full damage within";
+            this.lblBlastFull.UseMnemonic = false;
+            this.lblBlastFull.AutoEllipsis = true;
+            this.lblBlastFull.Visible = false;
+            this.lblBlastFull.Name = "lblBlastFull";
+            // 
+            // txtBlastFull
+            // 
+            this.txtBlastFull.Location = new System.Drawing.Point(160, 332);
+            this.txtBlastFull.Size = new System.Drawing.Size(90, 23);
+            this.txtBlastFull.TabIndex = 21;
+            this.txtBlastFull.TextChanged += new System.EventHandler(this.value_Changed);
+            this.toolTip.SetToolTip(this.txtBlastFull, "In metres. Everything this close gets all of the explosion damage. Farther away it gets less and less.");
+            this.txtBlastFull.Visible = false;
+            this.txtBlastFull.Name = "txtBlastFull";
+            // 
+            // lblBlastFullWas
+            // 
+            this.lblBlastFullWas.Location = new System.Drawing.Point(258, 335);
+            this.lblBlastFullWas.Size = new System.Drawing.Size(122, 20);
+            this.lblBlastFullWas.TabIndex = 1;
+            this.lblBlastFullWas.Text = "";
+            this.lblBlastFullWas.UseMnemonic = false;
+            this.lblBlastFullWas.AutoEllipsis = true;
+            this.lblBlastFullWas.Visible = false;
+            this.lblBlastFullWas.Name = "lblBlastFullWas";
+            // 
+            // lblBlastReach
+            // 
+            this.lblBlastReach.Location = new System.Drawing.Point(15, 365);
+            this.lblBlastReach.Size = new System.Drawing.Size(143, 20);
+            this.lblBlastReach.TabIndex = 2;
+            this.lblBlastReach.Text = "Reaches";
+            this.lblBlastReach.UseMnemonic = false;
+            this.lblBlastReach.AutoEllipsis = true;
+            this.lblBlastReach.Visible = false;
+            this.lblBlastReach.Name = "lblBlastReach";
+            // 
+            // txtBlastReach
+            // 
+            this.txtBlastReach.Location = new System.Drawing.Point(160, 362);
+            this.txtBlastReach.Size = new System.Drawing.Size(90, 23);
+            this.txtBlastReach.TabIndex = 22;
+            this.txtBlastReach.TextChanged += new System.EventHandler(this.value_Changed);
+            this.toolTip.SetToolTip(this.txtBlastReach, "In metres. How far from the middle the explosion still does some damage. You can get hurt by it too, so be careful with a big one.");
+            this.txtBlastReach.Visible = false;
+            this.txtBlastReach.Name = "txtBlastReach";
+            // 
+            // lblBlastReachWas
+            // 
+            this.lblBlastReachWas.Location = new System.Drawing.Point(258, 365);
+            this.lblBlastReachWas.Size = new System.Drawing.Size(122, 20);
+            this.lblBlastReachWas.TabIndex = 2;
+            this.lblBlastReachWas.Text = "";
+            this.lblBlastReachWas.UseMnemonic = false;
+            this.lblBlastReachWas.AutoEllipsis = true;
+            this.lblBlastReachWas.Visible = false;
+            this.lblBlastReachWas.Name = "lblBlastReachWas";
+            // 
             // lblProblem
             // 
             this.lblProblem.Anchor = ((System.Windows.Forms.AnchorStyles)(System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left));
@@ -749,6 +854,15 @@ namespace ModTether.Forms
             this.Controls.Add(this.btnTextures);
             this.Controls.Add(this.lblNoColour);
             this.Controls.Add(this.lblLook);
+            this.Controls.Add(this.lblBlastDamage);
+            this.Controls.Add(this.txtBlastDamage);
+            this.Controls.Add(this.lblBlastDamageWas);
+            this.Controls.Add(this.lblBlastFull);
+            this.Controls.Add(this.txtBlastFull);
+            this.Controls.Add(this.lblBlastFullWas);
+            this.Controls.Add(this.lblBlastReach);
+            this.Controls.Add(this.txtBlastReach);
+            this.Controls.Add(this.lblBlastReachWas);
             this.Controls.Add(this.lblProblem);
             this.Controls.Add(this.btnMake);
             this.Controls.Add(this.btnCancel);
@@ -821,6 +935,15 @@ namespace ModTether.Forms
         private System.Windows.Forms.Button btnTextures;
         private System.Windows.Forms.Label lblNoColour;
         private System.Windows.Forms.Label lblLook;
+        private System.Windows.Forms.Label lblBlastDamage;
+        private System.Windows.Forms.TextBox txtBlastDamage;
+        private System.Windows.Forms.Label lblBlastDamageWas;
+        private System.Windows.Forms.Label lblBlastFull;
+        private System.Windows.Forms.TextBox txtBlastFull;
+        private System.Windows.Forms.Label lblBlastFullWas;
+        private System.Windows.Forms.Label lblBlastReach;
+        private System.Windows.Forms.TextBox txtBlastReach;
+        private System.Windows.Forms.Label lblBlastReachWas;
         private System.Windows.Forms.Label lblProblem;
         private System.Windows.Forms.Button btnMake;
         private System.Windows.Forms.Button btnCancel;

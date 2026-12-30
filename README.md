@@ -343,7 +343,10 @@ To take this part out of ModTether, delete `GameLibrary.cs` and `GameFilesForm`,
 - Lasers, plasma and some others have a second sort of damage, such as energy, with a box of its own.
 - The numbers are for the plain weapon. Perks, attachments and legendary effects go on top, and the game may add words to the name.
 - The parts on a gun add a percentage to its weight and value. A 10mm with a weight of 3 shows as 3.5 in the game, and with a weight of 1 as 1.1.
-- Most of the damage of grenades, mines and launchers is from the explosion, and that can't be changed here yet.
+- **Grenades, mines and launchers** have three more boxes, for the explosion: its damage, how close you get all of it, and how far it reaches, in metres. The first damage box is only for being hit by the thing itself.
+- Some explosions are shared, such as the one of the Nuka Grenade and the Nuke Mine, or of the Missile Launcher and the turrets that fire missiles. Changing the original changes it for all of them, and the page says which. Your own version always gets an explosion of its own.
+- Some upgrades make a weapon fire something else, such as the MIRV Launcher on a Fat Man. The page says so, as your numbers don't count with one of those fitted.
+- Fire, cold, radiation and other effects of an explosion stay as they are. One that only has those, such as a Pulse Grenade, has no boxes for it.
 - **One project, one add-on.** A project can have things from the main game and from one add-on or mod, so nobody needs an add-on that they don't have. The first thing you use from an add-on decides which one it's for. The page says so, and shows what belongs in another project in grey. **Made for**, in the list of projects, says which one each is for.
 - The plugin is a light one (ESPFE), so it doesn't use up one of the 254 places for full plugins.
 
@@ -397,6 +400,7 @@ Everything is in `Core/EasyEdits`, and uses nothing else from the app. The rest 
 | How a weapon does | `Core/WeaponLooks`, from `WeaponLooksFactory` |
 | Reading what those two have in common: templates, parts and lists of materials | `Core/ItemLooks`. Armour and weapons only meet there, behind `IItemLooks`. For another type of item, make another one of those, and add it to the list in `EasyEditsEngine.cs` |
 | The drawings in the header of Make your own version | `BlueprintPictures.cs`, in `Forms` |
+| Reading and changing explosions, and which weapons share one | `Core/Explosions`: `ExplosionsFactory.cs`, to return your own `IExplosions`, or `NoExplosions` to leave them out, and `ExplosionsEngine.cs` |
 | Finding the version that counts, and keeping the user's plugin | `EasyEditsEngine.cs` |
 | Reading and writing plugins | `PluginFile.cs`. The layout is from the source code of FO4Edit |
 | The names of items, which the game keeps in files of their own | `TextTable.cs` and `PluginText.cs` |

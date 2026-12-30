@@ -49,6 +49,7 @@ namespace ModTether.Forms
         private int _view; // Which of its models is shown.
         private int _round; // Goes up with every change, to know when a picture is no longer the one that's wanted.
         private bool _looking, _making, _filling;
+        private readonly int _aboutTop;
 
         /// <summary>A line in the list of what to start from.</summary>
         private class Start
@@ -79,7 +80,8 @@ namespace ModTether.Forms
             _theme = theme;
             InitializeComponent();
             AppFonts.ApplyTo(this);
-            _boxes = new ItemBoxes(edits) { Name = txtName, Damage = txtDamage, Extra = txtExtra, Radiation = txtRadiation, Value = txtValue, Weight = txtWeight, DamageLabel = lblDamage, ExtraLabel = lblExtra };
+            _boxes = new ItemBoxes(edits) { Name = txtName, Damage = txtDamage, Extra = txtExtra, Radiation = txtRadiation, Value = txtValue, Weight = txtWeight, BlastDamage = txtBlastDamage, BlastFull = txtBlastFull, BlastReach = txtBlastReach, DamageLabel = lblDamage, ExtraLabel = lblExtra };
+            _aboutTop = lblAboutIt.Top;
             _brush = new ColourRow(pnlColours, btnRed, ShowState);
             _canvas = new PieceCanvas(picYours, picNow, looks, _brush, () => Colours, ShowState);
             // One of the user's own is a copy already, so this starts from what that was copied from.
@@ -181,13 +183,20 @@ namespace ModTether.Forms
             int top = isArmour ? txtRadiation.Top : txtExtra.Top, row = txtExtra.Top - txtDamage.Top;
             MoveRow(top + row, lblValue, txtValue, lblValueWas);
             MoveRow(top + row * 2, lblWeight, txtWeight, lblWeightWas);
+            bool explodes = _item?.Now.Blast != null;
+            foreach (Control control in new Control[] { lblBlastDamage, txtBlastDamage, lblBlastDamageWas, lblBlastFull, txtBlastFull, lblBlastFullWas, lblBlastReach, txtBlastReach, lblBlastReachWas })
+                control.Visible = explodes;
+            // They're only there for weapons, which have a row less than armour above them.
+            int aboutTop = explodes ? txtBlastReach.Bottom + row / 3 : _aboutTop;
+            lblAboutIt.SetBounds(lblAboutIt.Left, aboutTop, lblAboutIt.Width, lblProblem.Top - aboutTop);
             _filling = false;
 
             _picture = _item == null ? null : BlueprintPictures.For(_item);
             pnlHeader.Invalidate();
             lblKind.Text = _item == null ? "" : "[" + Describe(_item.Kind).ToUpper() + "]";
             lblAbout.Text = _item == null ? "" : "A new one, copied from " + _item.Now.Name;
-            lblAboutIt.Text = _item == null ? "" : _item.Now.Name + " stays as it is. Yours is a new one beside it, so enemies don't get it."
+            lblAboutIt.Text = _item == null ? "" : _item.Now.Name + " stays as it is. Yours is a new one beside it, so enemies don't get it." + (_item.Now.Blast == null ? "" : " The explosion is yours too.")
+                + (_item.Now.Blast == null || _item.BlastNotWith.Count == 0 ? "" : " But with " + string.Join(" or ", _item.BlastNotWith) + " fitted, it makes another one.")
                 + Lines + "To get one in the game, go to a chemistry station and look under Utility. It takes " + _edits.RecipeCost(_item) + "."
                 + (_item.From.StartsWith("Fallout4", StringComparison.OrdinalIgnoreCase) ? "" : Lines + "It's from " + _item.FromName + ", so anybody who uses your mod needs that. One project can have things from the main game and one add-on.")
                 + Lines + "It's only there while your mod is. Take the mod out, and yours disappears from your saved games.";
@@ -244,6 +253,9 @@ namespace ModTether.Forms
             ShowWas(lblRadiationWas, txtRadiation, before?.Radiation?.ToString());
             ShowWas(lblValueWas, txtValue, before?.Value.ToString());
             ShowWas(lblWeightWas, txtWeight, before == null ? null : ItemBoxes.Write(before.Weight));
+            ShowWas(lblBlastDamageWas, txtBlastDamage, before?.Blast?.Damage.ToString());
+            ShowWas(lblBlastFullWas, txtBlastFull, before?.Blast == null ? null : ItemBoxes.WriteMetres(before.Blast.Full), " metres");
+            ShowWas(lblBlastReachWas, txtBlastReach, before?.Blast == null ? null : ItemBoxes.WriteMetres(before.Blast.Reach), " metres");
             if (_item != null && _item.ExtraName == null)
                 lblExtraWas.Text = "it has none";
 
@@ -283,9 +295,10 @@ namespace ModTether.Forms
             _help.Show();
         }
 
-        private static void ShowWas(Label label, TextBox box, string before)
+        /// <param name="unit">What to put after the number, also when it's the same.</param>
+        private static void ShowWas(Label label, TextBox box, string before, string unit = "")
         {
-            label.Text = before == null || before == box.Text.Trim() ? "" : "original has " + before;
+            label.Text = before == null || before == box.Text.Trim() ? unit.Trim() : "original has " + before + (unit == "" ? "" : " m");
         }
 
         // ---------------------------------------------------------------- the colour
@@ -601,7 +614,7 @@ namespace ModTether.Forms
             lblLook.ForeColor = _theme.Text;
             lblNoColour.BackColor = _theme.NoticeBack;
             lblNoColour.ForeColor = _theme.NoticeText;
-            foreach (Label label in new[] { lblDamageWas, lblExtraWas, lblRadiationWas, lblValueWas, lblWeightWas })
+            foreach (Label label in new[] { lblDamageWas, lblExtraWas, lblRadiationWas, lblValueWas, lblWeightWas, lblBlastDamageWas, lblBlastFullWas, lblBlastReachWas })
                 label.ForeColor = _theme.Muted;
             picNow.BackColor = picYours.BackColor = _theme.Surface;
             // Right after the title, which is as wide as its letters turn out.

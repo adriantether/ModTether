@@ -38,8 +38,7 @@ namespace ModTether.Core.ItemLooks
         /// <summary>The same thing has a different number in each plugin, so this goes by the plugin that it was made in.</summary>
         private static string KeyOf(PluginFile file, string plugin, uint id)
         {
-            int master = (int)(id >> 24);
-            return (master < file.Masters.Count ? file.Masters[master] : plugin).ToLowerInvariant() + "|" + (id & 0xFFFFFF).ToString("X6");
+            return file.KeyOf(plugin, id);
         }
 
         /// <summary>The last version of a record, or null if there's none.</summary>

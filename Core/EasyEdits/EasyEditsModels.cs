@@ -16,6 +16,25 @@ namespace ModTether.Core.EasyEdits
         Armour
     }
 
+    /// <summary>The explosion of a grenade, mine or launcher. The distances are in the game's own units.</summary>
+    public class ItemBlast
+    {
+        /// <summary>How many of the game's units there are to a metre, more or less.</summary>
+        public const float UnitsPerMetre = 70;
+        public const float FarthestReach = 200 * UnitsPerMetre;
+
+        public int Damage { get; set; }
+        /// <summary>Everything this close gets all of the damage.</summary>
+        public float Full { get; set; }
+        /// <summary>From there it gets less and less, up to here.</summary>
+        public float Reach { get; set; }
+
+        public bool IsSame(ItemBlast other)
+        {
+            return other != null && Damage == other.Damage && Full == other.Full && Reach == other.Reach;
+        }
+    }
+
     /// <summary>What the user can change about an item.</summary>
     public class ItemValues
     {
@@ -30,6 +49,8 @@ namespace ModTether.Core.EasyEdits
         public int? Radiation { get; set; }
         public int Value { get; set; }
         public float Weight { get; set; }
+        /// <summary>Null for something that doesn't explode, or where that does no damage by itself.</summary>
+        public ItemBlast Blast { get; set; }
 
         public ItemValues Copy(string name)
         {
@@ -39,6 +60,12 @@ namespace ModTether.Core.EasyEdits
         }
 
         public bool IsSame(ItemValues other)
+        {
+            return HasSameItem(other) && (Blast == null ? other.Blast == null : Blast.IsSame(other.Blast));
+        }
+
+        /// <summary>The same, not counting the explosion.</summary>
+        internal bool HasSameItem(ItemValues other)
         {
             return Name == other.Name && Damage == other.Damage && Extra == other.Extra && Radiation == other.Radiation && Value == other.Value && Weight == other.Weight;
         }
@@ -94,9 +121,15 @@ namespace ModTether.Core.EasyEdits
         public string CopyOf { get; set; }
         /// <summary>False for ones that players don't normally get, such as those left from testing the game.</summary>
         public bool IsUsual { get; set; }
-        /// <summary>True for something that explodes. The explosion's damage is kept somewhere else, and isn't changed here.</summary>
+        /// <summary>True for something that explodes. If it has no Blast, all it does comes from an effect.</summary>
         public bool Explodes { get; set; }
+        /// <summary>What else uses the same explosion, in words. If that's changed for one of them, it's changed for all.</summary>
+        public IReadOnlyList<string> BlastSharedWith { get; set; } = new string[0];
+        /// <summary>Upgrades that make it fire something else, with an explosion that isn't this one.</summary>
+        public IReadOnlyList<string> BlastNotWith { get; set; } = new string[0];
 
         internal string Key;
+        internal string BlastKey;
+        internal bool IsItemChanged; // Apart from its explosion.
     }
 }

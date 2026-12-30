@@ -21,6 +21,7 @@ namespace ModTether.Forms
         private EasyItem _item; // The one in the boxes.
         private bool _working = true;
         private bool _filling;
+        private bool? _hasBlastBoxes;
 
         internal EasyEditsForm(IEasyEdits edits, ILooks looks, string project, Theme theme)
         {
@@ -28,11 +29,12 @@ namespace ModTether.Forms
             _looks = looks;
             _theme = theme;
             InitializeComponent();
-            _boxes = new ItemBoxes(edits) { Name = txtName, Damage = txtDamage, Extra = txtExtra, Radiation = txtRadiation, Value = txtValue, Weight = txtWeight, DamageLabel = lblDamage, ExtraLabel = lblExtra };
+            _boxes = new ItemBoxes(edits) { Name = txtName, Damage = txtDamage, Extra = txtExtra, Radiation = txtRadiation, Value = txtValue, Weight = txtWeight, BlastDamage = txtBlastDamage, BlastFull = txtBlastFull, BlastReach = txtBlastReach, DamageLabel = lblDamage, ExtraLabel = lblExtra };
             AppFonts.ApplyTo(this);
             lblAbout.Text = "Change weapons, armour and clothing, or make your own, in " + project;
             _help = new HelpLine(this, lblHelp, toolTip, WhatNext, WhyOff, lblOff);
             ApplyTheme();
+            _hasBlastBoxes = false; // They're under the other boxes, where the problem and the buttons are now.
             _filling = true;
             cboType.SelectedIndex = 0;
             _filling = false;
@@ -79,6 +81,19 @@ namespace ModTether.Forms
             ShowItems();
         }
 
+        /// <summary>Only things that explode have these boxes, so what's under them moves up for the others.</summary>
+        private void ShowBlastBoxes(bool isOn)
+        {
+            if (_hasBlastBoxes == isOn)
+                return;
+            _hasBlastBoxes = isOn;
+            foreach (Control control in new Control[] { lblBlastDamage, txtBlastDamage, lblBlastDamageWas, lblBlastFull, txtBlastFull, lblBlastFullWas, lblBlastReach, txtBlastReach, lblBlastReachWas })
+                control.Visible = isOn;
+            int rows = (txtBlastFull.Top - txtBlastDamage.Top) * (isOn ? 3 : -3);
+            foreach (Control control in new Control[] { lblProblem, btnSave, btnUndo, btnMake, lblNote })
+                control.Top += rows;
+        }
+
         private static void MoveRow(int top, Label label, TextBox box, Label was)
         {
             box.Top = top;
@@ -88,6 +103,7 @@ namespace ModTether.Forms
         /// <summary>Armour has the same boxes, but they mean something else, and there's one more.</summary>
         private void ShowType()
         {
+            pnlEdit.AutoScrollPosition = Point.Empty; // The places of the boxes below count from the top.
             lblDamage.Text = IsArmour ? "Damage protection" : "Damage";
             lblRadiation.Visible = txtRadiation.Visible = lblRadiationWas.Visible = IsArmour;
             btnMake.Text = IsArmour ? "Make my own version, and paint it..." : "Make my own version...";
@@ -180,6 +196,7 @@ namespace ModTether.Forms
         {
             ItemValues now = item.Now;
             string damage = item.Type == ItemType.Armour ? now.Damage.ToString("N0") + (now.Extra > 0 ? " + " + now.Extra.Value.ToString("N0") + " energy" : "") + (now.Radiation > 0 ? " + " + now.Radiation.Value.ToString("N0") + " rad" : "")
+                : now.Blast != null ? (now.Damage == 0 ? "" : now.Damage.ToString("N0") + " + ") + (now.Extra > 0 ? now.Extra.Value.ToString("N0") + " " + item.ExtraName.ToLowerInvariant() + " + " : "") + now.Blast.Damage.ToString("N0") + " explosion"
                 : item.ExtraName == null ? now.Damage.ToString("N0")
                 : (now.Damage == 0 ? "" : now.Damage.ToString("N0") + " + ") + now.Extra?.ToString("N0") + " " + item.ExtraName.ToLowerInvariant();
             return new[] { now.Name, damage, now.Value.ToString("N0"), ItemBoxes.Write(now.Weight), item.Kind, item.FromName };
@@ -191,15 +208,18 @@ namespace ModTether.Forms
         }
 
         /// <summary>After a change, with the list and the place in it left alone.</summary>
-        private void RefreshRow(EasyItem item)
+        private void RefreshRows()
         {
-            ListViewItem row = listItems.Items.Cast<ListViewItem>().FirstOrDefault(r => r.Tag == item);
-            if (row == null)
-                return;
-            string[] texts = TextsOf(item);
-            for (int i = 0; i < texts.Length; i++)
-                row.SubItems[i].Text = texts[i];
-            row.ForeColor = ColourOf(item);
+            foreach (ListViewItem row in listItems.Items)
+            {
+                string[] texts = TextsOf((EasyItem)row.Tag);
+                for (int i = 0; i < texts.Length; i++)
+                {
+                    if (row.SubItems[i].Text != texts[i])
+                        row.SubItems[i].Text = texts[i];
+                }
+                row.ForeColor = ColourOf((EasyItem)row.Tag);
+            }
             listItems.Invalidate();
         }
 
@@ -234,10 +254,12 @@ namespace ModTether.Forms
         private void ShowItem(EasyItem item)
         {
             _item = item;
+            pnlEdit.AutoScrollPosition = Point.Empty; // It scrolls if the notes don't fit.
             _filling = true;
             lblItem.Text = item == null ? "Click " + (IsArmour ? "an item" : "a weapon") + " to change it" : item.Now.Name;
             lblInside.Text = item == null ? "" : item.IsOwn ? (item.CopyOf == null ? "Made by you" : "Made by you, from " + item.CopyOf) : item.FromName + ", where it's called " + item.InsideName;
             _boxes.Fill(item?.Now);
+            ShowBlastBoxes(item?.Now.Blast != null);
             lblExtra.Text = (item?.ExtraName ?? "Energy") + (IsArmour ? " protection" : " damage");
             btnUndo.Text = item != null && item.IsOwn ? "Delete my version" : "Put it back as it was";
             toolTip.SetToolTip(btnUndo, item != null && item.IsOwn ? "Takes this one and its recipe out of the project. The one it was copied from stays."
@@ -251,6 +273,7 @@ namespace ModTether.Forms
             string clash = _item == null || _working ? null : _edits.WhyNotHere(_item);
             bool canType = _item != null && !_working && clash == null;
             txtName.Enabled = txtDamage.Enabled = txtValue.Enabled = txtWeight.Enabled = txtRadiation.Enabled = canType;
+            txtBlastDamage.Enabled = txtBlastFull.Enabled = txtBlastReach.Enabled = canType;
             txtExtra.Enabled = canType && _item.ExtraName != null;
             txtFind.Enabled = cboShow.Enabled = cboType.Enabled = !_working;
             string problem = null;
@@ -268,6 +291,9 @@ namespace ModTether.Forms
             ShowWas(lblValueWas, txtValue, before?.Value.ToString());
             ShowWas(lblWeightWas, txtWeight, before == null ? null : ItemBoxes.Write(before.Weight));
             ShowWas(lblRadiationWas, txtRadiation, before?.Radiation?.ToString());
+            ShowWas(lblBlastDamageWas, txtBlastDamage, before?.Blast?.Damage.ToString(), "");
+            ShowWas(lblBlastFullWas, txtBlastFull, before?.Blast == null ? null : ItemBoxes.WriteMetres(before.Blast.Full), " metres");
+            ShowWas(lblBlastReachWas, txtBlastReach, before?.Blast == null ? null : ItemBoxes.WriteMetres(before.Blast.Reach), " metres");
             if (_item != null && _item.ExtraName == null)
                 lblExtraWas.Text = "it has none";
             lblNote.Text = _working ? "" : NoteFor(_item);
@@ -285,14 +311,19 @@ namespace ModTether.Forms
             return items.ToString("N0") + " " + Thing + (items == 1 ? "" : "s");
         }
 
-        private void ShowWas(Label label, TextBox box, string before)
+        /// <param name="unit">What to put after the number, also when it's as it was.</param>
+        private void ShowWas(Label label, TextBox box, string before, string unit = "")
         {
-            label.Text = before == null || before == box.Text.Trim() ? "" : (_item.IsOwn ? "original has " : "was ") + before;
+            label.Text = before == null || before == box.Text.Trim() ? unit.Trim() : (_item.IsOwn ? "original has " : "was ") + before + (unit == "" ? "" : " m");
         }
 
         private string NoteFor(EasyItem item)
         {
             var notes = new List<string>();
+            if (item?.Now.Blast != null)
+                notes.AddRange(BlastNotes(item));
+            else if (item != null && item.Explodes)
+                notes.Add("What this one does when it goes off can't be changed here. The damage above is only for being hit by it.");
             if (item == null || !item.IsOwn)
                 notes.Add(RuleFor(item));
             if (item == null)
@@ -302,13 +333,21 @@ namespace ModTether.Forms
                 notes.Add("To get it in the game, make it at a chemistry station, under Utility. It takes " + _edits.RecipeCost(item) + ".");
                 notes.Add("Or in the console, type  help \"" + item.Now.Name + "\" 4 " + (item.Type == ItemType.Armour ? "ARMO" : "WEAP") + "  to see its code. Then type  player.additem CODE 1  with that in place of CODE.");
             }
-            if (item.Explodes)
-                notes.Add("Most of this one's damage is from the explosion, and that can't be changed here yet. The number above is only for being hit by it.");
             if (!item.IsOwn && item.Kind == "Power armour")
                 notes.Add("How much a piece of power armour can take before it breaks stays as it is. That can't be changed here yet.");
             if (_edits.Unread.Count > 0)
                 notes.Add("These plugins could not be read, so what they change isn't here: " + string.Join(", ", _edits.Unread) + ".");
             return string.Join(Lines, notes);
+        }
+
+        private static IEnumerable<string> BlastNotes(EasyItem item)
+        {
+            if (item.IsOwn)
+                yield return "It has an explosion of its own, so the original and enemies keep theirs.";
+            else if (item.BlastSharedWith.Count > 0)
+                yield return "This explosion is also used by: " + string.Join(", ", item.BlastSharedWith) + ". Save this change changes it for all of them. Make my own version leaves them alone.";
+            if (item.BlastNotWith.Count > 0)
+                yield return "With " + string.Join(" or ", item.BlastNotWith) + " fitted at a workbench, it makes another explosion, and these numbers don't count.";
         }
 
         /// <summary>A project is for the main game and one add-on. This says which that is, before the user runs into it.</summary>
@@ -407,9 +446,7 @@ namespace ModTether.Forms
 
         private void ShowChange()
         {
-            foreach (ListViewItem row in listItems.Items)
-                row.ForeColor = ColourOf((EasyItem)row.Tag); // The first thing from an add-on decides about the others.
-            RefreshRow(_item);
+            RefreshRows(); // All of them, as the first thing from an add-on decides about the others, and an explosion can be shared.
             FillChoices();
             ShowItem(_item);
         }
@@ -494,7 +531,7 @@ namespace ModTether.Forms
             _help.UseTheme(_theme);
             Blueprint.ApplyTo(pnlHeader, lblTitle, lblAbout);
             lblItem.Font = new Font(Font.FontFamily, 12, FontStyle.Bold);
-            foreach (Label label in new[] { lblInside, lblNameWas, lblDamageWas, lblExtraWas, lblValueWas, lblWeightWas, lblRadiationWas, lblStatus, lblNote })
+            foreach (Label label in new[] { lblInside, lblNameWas, lblDamageWas, lblExtraWas, lblValueWas, lblWeightWas, lblRadiationWas, lblBlastDamageWas, lblBlastFullWas, lblBlastReachWas, lblStatus, lblNote })
                 label.ForeColor = _theme.Muted;
             lblProblem.ForeColor = _theme.Missing;
         }
