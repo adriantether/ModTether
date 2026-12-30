@@ -195,7 +195,7 @@ namespace ModTether.Forms
             pnlHeader.Invalidate();
             lblKind.Text = _item == null ? "" : "[" + Describe(_item.Kind).ToUpper() + "]";
             lblAbout.Text = _item == null ? "" : "A new one, copied from " + _item.Now.Name;
-            lblAboutIt.Text = _item == null ? "" : _item.Now.Name + " stays as it is. Yours is a new one beside it, so enemies don't get it." + (_item.Now.Blast == null ? "" : " The explosion is yours too.")
+            lblAboutIt.Text = _item == null ? "" : _item.Now.Name + " stays as it is. Yours is a new one beside it, so enemies don't get it, unless you choose that afterwards." + (_item.Now.Blast == null ? "" : " The explosion is yours too.")
                 + (_item.Now.Blast == null || _item.BlastNotWith.Count == 0 ? "" : " But with " + string.Join(" or ", _item.BlastNotWith) + " fitted, it makes another one.")
                 + Lines + "To get one in the game, go to a chemistry station and look under Utility. It takes " + _edits.RecipeCost(_item) + "."
                 + (_item.From.StartsWith("Fallout4", StringComparison.OrdinalIgnoreCase) ? "" : Lines + "It's from " + _item.FromName + ", so anybody who uses your mod needs that. One project can have things from the main game and one add-on.")

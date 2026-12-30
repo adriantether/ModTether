@@ -40,6 +40,12 @@ namespace ModTether.Core.EasyEdits
         /// <summary>Why an item can't go in this project, as it's from another add-on, or null if it can.</summary>
         string WhyNotHere(EasyItem item);
 
+        /// <summary>
+        /// In how many of the game's lists an item is, or for one that the user made, the original of it. Those are what enemies, shops and loot get their
+        /// things from. With 0, nobody else can have it. Null if this can't be changed at all.
+        /// </summary>
+        int? PlacesFor(EasyItem item);
+
         /// <summary>What it takes to make a copy of this one at the chemistry station, in words.</summary>
         string RecipeCost(EasyItem item);
 

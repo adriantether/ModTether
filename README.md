@@ -270,7 +270,7 @@ Everything that reads saves is in `Core/SavedGames`, and uses nothing else from 
 | `project.json` | The name, version, author and description, and the mod it started from |
 | `test.json` | Only there while the project is in the game: what was put in, and what was there before |
 
-**Delete** sends a project's whole folder to the Recycle Bin, after asking. It has to be out of the game first. Mods you packed from it stay in your mod folder.
+**Delete** sends a project's whole folder to the Recycle Bin, after asking. It has to be out of the game first. Mods you packed from it stay in your mod folder. It warns you about saved games too: one that you made with the mod in it can crash the game without it, or lose things. Use a save from before, or keep a packed copy of the mod installed.
 
 ### Looking inside a project
 
@@ -328,7 +328,7 @@ To take this part out of ModTether, delete `GameLibrary.cs` and `GameFilesForm`,
 
 - **Easy edits** changes a weapon's name, damage, value and weight in plain boxes. You don't need FO4Edit for it.
 - For armour and clothing it changes the name, value and weight, and the protection against damage, energy and radiation. Something without energy or radiation protection can be given it. How much power armour can take before it breaks stays as it is.
-- **Make my own version** adds a new weapon or piece of armour that is a copy of one in the game, with your own name, numbers and colour. It's all on one page: the type, what to start from, the name, the numbers and the colour. The original stays as it is, so enemies don't get yours. It takes the same ammo and parts.
+- **Make my own version** adds a new weapon or piece of armour that is a copy of one in the game, with your own name, numbers and colour. It's all on one page: the type, what to start from, the name, the numbers and the colour. The original stays as it is, and enemies only get yours if you choose that. It takes the same ammo and parts.
 - **Paint it piece by piece, in 3D.** Yours is on the page in 3D, with the original beside it. Turn it around, pick a colour, and click a piece, such as a grip, a hose or a boot. Each can have a colour of its own, or press **Paint all of it**. The folds, scratches and dirt stay.
 - **Just this patch** is for what is only painted on, such as a pocket, and isn't a piece of the model. It paints the spot of the same colour that you click.
 - **2D options** shows the flat textures, with a main colour and a second one for belts, trim and other smaller bits. ModTether finds those by their colour on the original. On bare metal, such as power armour, the only other colour is rust, so there it comes out in blotches.
@@ -338,6 +338,9 @@ To take this part out of ModTether, delete `GameLibrary.cs` and `GameFilesForm`,
 - **Weapons work the same.** You see one put together from the parts it has when it's new. The paint is a part of its own, in the slot that the game has for weapon paint, so it stays on when you fit another barrel or scope. Parts with textures of their own come in their normal colours.
 - The recoloured textures are copies in the project, in `textures\ModTether` and `materials\ModTether`. Deleting your version deletes those too. They're as large as the game's own, so with the high resolution pack each can be 10 to 20 MB.
 - To get your own in the game, make it at a chemistry station, under Utility, or use the console. It's only there while the mod is: take the mod out, and it disappears from saved games.
+- **Enemies and loot** lets others have it too. Click one of your own, pick rarely (1 in 10), sometimes (1 in 4) or often (1 in 2), and press **Save this change**. **Explain**, beside it, opens a page with all there is to know. It then turns up wherever the original does: on enemies, in shops and in loot, from the same level. Places you've been to already stay as they are until they start afresh.
+- The game has no setting for that on an item. It has lists that it picks from, so ModTether puts yours in the lists that the original is in. What's only for one character or one quest isn't touched, so something like the Deliverer can't have it, and the page says so.
+- Only one mod can decide what's in a list, and that's the last one in the load order. Lists that another mod or add-on changed are left alone, unless the project is for that one. If yours never turns up, another mod may have the same list.
 - The changes go in a small plugin in the project, with only the weapons you changed in it. The game's files and other people's mods are only read, never changed.
 - It starts from the version of a weapon that your game uses now, so what other mods did to it is kept. If that comes from a mod or an add-on, your mod needs that too, and the page says so.
 - Lasers, plasma and some others have a second sort of damage, such as energy, with a box of its own.
@@ -367,7 +370,7 @@ To take this part out of ModTether, delete `GameLibrary.cs` and `GameFilesForm`,
 
 - **Put in the game** installs the project like any other mod, on top of the ones you have. It's in your mod list as **(testing)**. If it's a copy of a mod that is installed too, yours is the one the game uses.
 - After changing files in the project, press **Update the test** to put the new ones in.
-- **Take out of the game** uninstalls it, puts back whatever it replaced, and leaves the plugins switched on or off as they were.
+- **Take out of the game** uninstalls it, puts back whatever it replaced, and leaves the plugins switched on or off as they were. It asks first, as a save that you made with the mod in it can crash the game without it.
 - Did you change something in the game's own folder, with FO4Edit or the Creation Kit? Both of those buttons notice, list what was changed or made since, and ask what belongs in the project. New files that you keep move to the project. What the project had before goes in `Older versions`.
 - Other mods' files, and what the tools leave behind for themselves, aren't in that list. A new text file or picture is, but isn't ticked, as it's usually not part of the mod.
 - The game has to be closed for all of this, and it's best to close FO4Edit and the Creation Kit too. Use a save you don't mind losing for your tests.
@@ -414,6 +417,7 @@ Everything is in `Core/EasyEdits`, and uses nothing else from the app. The rest 
 | Reading what those two have in common: templates, parts and lists of materials | `Core/ItemLooks`. Armour and weapons only meet there, behind `IItemLooks`. For another type of item, make another one of those, and add it to the list in `EasyEditsEngine.cs` |
 | The drawings in the header of Make your own version | `BlueprintPictures.cs`, in `Forms` |
 | Reading and changing explosions, and which weapons share one | `Core/Explosions`: `ExplosionsFactory.cs`, to return your own `IExplosions`, or `NoExplosions` to leave them out, and `ExplosionsEngine.cs` |
+| Letting enemies, shops and loot have the user's items | `Core/Drops`: `DropsFactory.cs`, to return your own `IDrops`, or `NoDrops` to leave it out, `DropsEngine.cs`, and `ListRecord.cs` for how a list is kept in a plugin |
 | Finding the version that counts, and keeping the user's plugin | `EasyEditsEngine.cs` |
 | Reading and writing plugins | `PluginFile.cs`. The layout is from the source code of FO4Edit |
 | The names of items, which the game keeps in files of their own | `TextTable.cs` and `PluginText.cs` |

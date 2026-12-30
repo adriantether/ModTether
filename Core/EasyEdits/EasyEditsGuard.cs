@@ -33,6 +33,11 @@ namespace ModTether.Core.EasyEdits
             return Run(() => _edits.WhyNotHere(item));
         }
 
+        public int? PlacesFor(EasyItem item)
+        {
+            return Run(() => _edits.PlacesFor(item));
+        }
+
         public string RecipeCost(EasyItem item)
         {
             return Run(() => _edits.RecipeCost(item));

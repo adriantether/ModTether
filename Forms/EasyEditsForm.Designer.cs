@@ -76,6 +76,9 @@ namespace ModTether.Forms
             this.lblBlastReach = new System.Windows.Forms.Label();
             this.txtBlastReach = new System.Windows.Forms.TextBox();
             this.lblBlastReachWas = new System.Windows.Forms.Label();
+            this.lblChance = new System.Windows.Forms.Label();
+            this.cboChance = new System.Windows.Forms.ComboBox();
+            this.btnChance = new System.Windows.Forms.Button();
             this.lblProblem = new System.Windows.Forms.Label();
             this.btnSave = new System.Windows.Forms.Button();
             this.btnUndo = new System.Windows.Forms.Button();
@@ -281,6 +284,9 @@ namespace ModTether.Forms
             this.pnlEdit.Controls.Add(this.lblBlastReach);
             this.pnlEdit.Controls.Add(this.txtBlastReach);
             this.pnlEdit.Controls.Add(this.lblBlastReachWas);
+            this.pnlEdit.Controls.Add(this.lblChance);
+            this.pnlEdit.Controls.Add(this.cboChance);
+            this.pnlEdit.Controls.Add(this.btnChance);
             this.pnlEdit.Controls.Add(this.lblProblem);
             this.pnlEdit.Controls.Add(this.btnSave);
             this.pnlEdit.Controls.Add(this.btnUndo);
@@ -592,9 +598,45 @@ namespace ModTether.Forms
             this.lblBlastReachWas.Visible = false;
             this.lblBlastReachWas.Name = "lblBlastReachWas";
             // 
+            // lblChance
+            // 
+            this.lblChance.Location = new System.Drawing.Point(12, 265);
+            this.lblChance.Size = new System.Drawing.Size(136, 20);
+            this.lblChance.TabIndex = 0;
+            this.lblChance.Text = "Enemies and loot";
+            this.lblChance.UseMnemonic = false;
+            this.lblChance.AutoEllipsis = true;
+            this.lblChance.Name = "lblChance";
+            // 
+            // cboChance
+            // 
+            this.cboChance.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboChance.Items.AddRange(new object[] {
+            "Never, only you",
+            "Rarely: 1 in 10",
+            "Sometimes: 1 in 4",
+            "Often: 1 in 2"});
+            this.cboChance.Location = new System.Drawing.Point(150, 262);
+            this.cboChance.Size = new System.Drawing.Size(128, 23);
+            this.cboChance.TabIndex = 250;
+            this.cboChance.SelectedIndexChanged += new System.EventHandler(this.value_Changed);
+            this.toolTip.SetToolTip(this.cboChance, "How often enemies, shops and loot have yours in place of the original. It turns up in the same places, and from the same level.");
+            this.cboChance.Name = "cboChance";
+            // 
+            // btnChance
+            // 
+            this.btnChance.Location = new System.Drawing.Point(284, 260);
+            this.btnChance.Size = new System.Drawing.Size(64, 27);
+            this.btnChance.TabIndex = 251;
+            this.btnChance.Text = "Explain";
+            this.btnChance.UseVisualStyleBackColor = true;
+            this.btnChance.Click += new System.EventHandler(this.btnChance_Click);
+            this.toolTip.SetToolTip(this.btnChance, "Explains in plain words who gets it, how often, and what to do if you can't find it.");
+            this.btnChance.Name = "btnChance";
+            // 
             // lblProblem
             // 
-            this.lblProblem.Location = new System.Drawing.Point(12, 260);
+            this.lblProblem.Location = new System.Drawing.Point(12, 292);
             this.lblProblem.Size = new System.Drawing.Size(336, 34);
             this.lblProblem.TabIndex = 0;
             this.lblProblem.Text = "";
@@ -605,7 +647,7 @@ namespace ModTether.Forms
             // 
             // btnSave
             // 
-            this.btnSave.Location = new System.Drawing.Point(12, 298);
+            this.btnSave.Location = new System.Drawing.Point(12, 330);
             this.btnSave.Size = new System.Drawing.Size(160, 32);
             this.btnSave.TabIndex = 300;
             this.btnSave.Text = "Save this change";
@@ -616,7 +658,7 @@ namespace ModTether.Forms
             // 
             // btnUndo
             // 
-            this.btnUndo.Location = new System.Drawing.Point(180, 298);
+            this.btnUndo.Location = new System.Drawing.Point(180, 330);
             this.btnUndo.Size = new System.Drawing.Size(168, 32);
             this.btnUndo.TabIndex = 301;
             this.btnUndo.Text = "Put it back as it was";
@@ -627,18 +669,18 @@ namespace ModTether.Forms
             // 
             // btnMake
             // 
-            this.btnMake.Location = new System.Drawing.Point(12, 336);
+            this.btnMake.Location = new System.Drawing.Point(12, 368);
             this.btnMake.Size = new System.Drawing.Size(336, 32);
             this.btnMake.TabIndex = 302;
             this.btnMake.Text = "Make my own version...";
             this.btnMake.UseVisualStyleBackColor = true;
             this.btnMake.Click += new System.EventHandler(this.btnMake_Click);
-            this.toolTip.SetToolTip(this.btnMake, "Opens a page to make a new one of your own, with your name and numbers. You can paint it piece by piece, in 3D. The one it starts from stays as it is, so enemies don't get yours.");
+            this.toolTip.SetToolTip(this.btnMake, "Opens a page to make a new one of your own, with your name and numbers. You can paint it piece by piece, in 3D. The one it starts from stays as it is. Enemies only get yours if you choose that afterwards.");
             this.btnMake.Name = "btnMake";
             // 
             // lblNote
             // 
-            this.lblNote.Location = new System.Drawing.Point(12, 376);
+            this.lblNote.Location = new System.Drawing.Point(12, 408);
             this.lblNote.Size = new System.Drawing.Size(336, 134);
             this.lblNote.MaximumSize = new System.Drawing.Size(336, 0);
             this.lblNote.AutoSize = true;
@@ -782,6 +824,9 @@ namespace ModTether.Forms
         private System.Windows.Forms.Label lblBlastReach;
         private System.Windows.Forms.TextBox txtBlastReach;
         private System.Windows.Forms.Label lblBlastReachWas;
+        private System.Windows.Forms.Label lblChance;
+        private System.Windows.Forms.ComboBox cboChance;
+        private System.Windows.Forms.Button btnChance;
         private System.Windows.Forms.Label lblProblem;
         private System.Windows.Forms.Button btnSave;
         private System.Windows.Forms.Button btnUndo;

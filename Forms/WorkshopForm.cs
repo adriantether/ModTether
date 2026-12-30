@@ -245,7 +245,11 @@ namespace ModTether.Forms
         private async void btnTakeOut_Click(object sender, EventArgs e)
         {
             ModProject project = Project;
-            if (!_host.CanChangeGame() || !await BringBackAsync(project, false))
+            if (!_host.CanChangeGame())
+                return;
+            if (!ThemedMessage.Warn(this, SaveHeading, SaveWarning, "Take " + project.Details.Name + " out of the game?" + Lines + "The project itself stays, so you can put it back in at any time. Those saves should then work again." + Lines + "Not sure which saves are safe? Flashback has red words under the ones that miss a mod.", Text, "Take it out", "Leave it in"))
+                return;
+            if (!await BringBackAsync(project, false))
                 return;
             if (await _host.TakeOutOfGameAsync(project))
                 Attempt("The test could not be ended.", () => _workshop.EndTest(project));
@@ -365,6 +369,10 @@ namespace ModTether.Forms
                 _host.OpenTarget(folder);
         }
 
+        private const string SaveHeading = "THIS CAN CRASH YOUR SAVED GAMES!";
+        private const string SaveWarning = "If you saved your game with this mod in it, don't load that save without the mod. It can crash the game, or lose things.\r\n\r\n"
+            + "Load a save from before you put the mod in, or keep a packed copy of the mod installed.";
+
         private async void btnDelete_Click(object sender, EventArgs e)
         {
             ModProject project = Project;
@@ -373,8 +381,8 @@ namespace ModTether.Forms
                 ThemedMessage.Show(this, project.Details.Name + " is in the game for testing. Press Take out of the game first.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            if (!ThemedMessage.Confirm(this, "Delete the project " + project.Details.Name + "?" + Lines + "Its whole folder goes to the Recycle Bin, with your working files and older versions:" + Environment.NewLine
-                    + project.GetFolder() + Lines + "Mods you have packed from it stay in your mod folder.", Text, "Delete it", "Cancel"))
+            if (!ThemedMessage.Warn(this, SaveHeading, SaveWarning, "Delete the project " + project.Details.Name + "?" + Lines + "Its whole folder goes to the Recycle Bin, with your working files and older versions:" + Environment.NewLine
+                    + project.GetFolder() + Lines + "Mods you have packed from it stay in your mod folder." + Lines + "Not sure which saves are safe? Flashback has red words under the ones that miss a mod.", Text, "Delete it", "Keep it"))
                 return;
             Attempt("The project could not be deleted.", () => _workshop.Delete(project));
             await ShowProjectsAsync();

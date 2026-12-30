@@ -13,8 +13,13 @@ namespace ModTether.Forms
     {
         private const int WidestText = 520;
 
-        private readonly string _message;
+        private const int WarningHeading = 18, WarningText = 12; // The sizes of the letters.
+        // The same in every theme, so that nobody misses it.
+        private static readonly Color WarningBack = Color.FromArgb(0xC8, 0x14, 0x14), WarningInk = Color.White, WarningHeadingInk = Color.FromArgb(0xFF, 0xE6, 0x00);
+
+        private string _message;
         private readonly DialogResult _onClose;
+        private bool _hasWarning;
 
         private ThemedMessage(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)
         {
@@ -79,6 +84,49 @@ namespace ModTether.Forms
             }
         }
 
+        /// <summary>
+        /// Asks before something that can do real harm, with a bright red band across the top that says what. True to go ahead. Enter and Escape don't. Keep
+        /// this for when it matters, or people stop reading it.
+        /// </summary>
+        /// <param name="heading">A few words in large letters, such as OLD SAVES CAN CRASH.</param>
+        public static bool Warn(IWin32Window owner, string heading, string warning, string text, string caption, string go, string cancel = "Cancel")
+        {
+            using (var message = new ThemedMessage(text, caption, MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2))
+            {
+                message.btnFirst.Text = go;
+                message.btnSecond.Text = cancel;
+                message.ShowWarning(heading, warning);
+                SystemSounds.Exclamation.Play();
+                return message.ShowDialog(owner) == DialogResult.OK;
+            }
+        }
+
+        private void ShowWarning(string heading, string warning)
+        {
+            _message = heading + Environment.NewLine + warning + Environment.NewLine + Environment.NewLine + _message;
+            AccessibleDescription = _message;
+            picWarning.Image = SystemIcons.Warning.ToBitmap();
+            lblHeading.Text = heading;
+            lblWarning.Text = warning;
+            lblHeading.Font = AppFonts.CreateHeading(WarningHeading) ?? new Font(Font.FontFamily, WarningHeading, FontStyle.Bold); // Stencil lettering for Scrapyard.
+            lblWarning.Font = new Font(Font.FontFamily, WarningText);
+            pnlWarning.Visible = _hasWarning = true;
+            ApplyTheme();
+            FitToText();
+
+            int gap = lblHeading.Top, left = lblHeading.Left, width = Math.Max(ClientSize.Width, left + lblText.MaximumSize.Width + gap);
+            var room = new Size(width - left - gap, 0);
+            lblHeading.Size = lblHeading.GetPreferredSize(room);
+            lblWarning.Top = lblHeading.Bottom + gap / 2;
+            lblWarning.Size = lblWarning.GetPreferredSize(room);
+            pnlWarning.Height = lblWarning.Bottom + gap;
+            // What was at the top goes under it.
+            ClientSize = new Size(width, ClientSize.Height + pnlWarning.Height);
+            picIcon.Top += pnlWarning.Height;
+            pnlText.Top += pnlWarning.Height;
+            pnlText.Width = width - pnlText.Left - gap;
+        }
+
         private DialogResult PickAnswer(DialogResult result)
         {
             return result == DialogResult.Cancel || result == DialogResult.None ? _onClose : result;
@@ -106,6 +154,12 @@ namespace ModTether.Forms
         private void ApplyTheme()
         {
             Theme.Current.Apply(this);
+            if (_hasWarning)
+            {
+                pnlWarning.BackColor = picWarning.BackColor = lblHeading.BackColor = lblWarning.BackColor = WarningBack;
+                lblHeading.ForeColor = WarningHeadingInk;
+                lblWarning.ForeColor = WarningInk;
+            }
             // Outline the button that Enter will press.
             var main = (Button)AcceptButton;
             main.FlatAppearance.BorderColor = Theme.Current.IsDark ? Theme.Current.Installed : Theme.Current.Selection;

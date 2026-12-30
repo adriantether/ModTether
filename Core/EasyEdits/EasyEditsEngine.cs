@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using ModTether.Core.ArmourLooks;
+using ModTether.Core.Drops;
 using ModTether.Core.Explosions;
 using ModTether.Core.ItemLooks;
 using ModTether.Core.WeaponLooks;
@@ -20,6 +21,7 @@ namespace ModTether.Core.EasyEdits
         private const string Game = "Fallout4.esm";
         private static readonly ItemRecord[] Kinds = { new WeaponRecord(), new ArmorRecord() };
         private readonly IExplosions _explosions = ExplosionsFactory.Create();
+        private readonly IDrops _drops = DropsFactory.Create();
         private static readonly IItemLooks[] Looks = { WeaponLooksFactory.Create(), ArmourLooksFactory.Create() };
         private static readonly string[] LookTypes = Looks.SelectMany(l => l.UsedTypes).Distinct().ToArray();
         private readonly string[] _types, _ownTypes;
@@ -49,8 +51,8 @@ namespace ModTether.Core.EasyEdits
             _folder = folder;
             _name = name;
             _author = author;
-            _types = Kinds.Select(k => k.Type).Concat(new[] { ItemRecord.DamageTypes }).Concat(_explosions.UsedTypes).ToArray();
-            _ownTypes = Kinds.Select(k => k.Type).Concat(new[] { RecipeRecord.Type }).Concat(LookTypes).Concat(_explosions.OwnTypes).Distinct().ToArray();
+            _types = Kinds.Select(k => k.Type).Concat(new[] { ItemRecord.DamageTypes }).Concat(_explosions.UsedTypes).Concat(_drops.UsedTypes).ToArray();
+            _ownTypes = Kinds.Select(k => k.Type).Concat(new[] { RecipeRecord.Type }).Concat(LookTypes).Concat(_explosions.OwnTypes).Concat(_drops.OwnTypes).Distinct().ToArray();
         }
 
         public List<string> Unread { get; private set; } = new List<string>();
@@ -68,6 +70,7 @@ namespace ModTether.Core.EasyEdits
             var damages = new Dictionary<string, string>();
             Unread = new List<string>();
             _explosions.Clear();
+            _drops.Clear();
             string own = PluginName;
             foreach (string plugin in _game.Plugins.Where(p => !p.Equals(own, StringComparison.OrdinalIgnoreCase)))
             {
@@ -127,6 +130,7 @@ namespace ModTether.Core.EasyEdits
                 found[key] = canEdit ? new Source { Plugin = plugin, File = file, Record = record } : null;
             }
             _explosions.Read(plugin, file, TextsOf);
+            _drops.Read(plugin, file);
             foreach (KeyValuePair<string, Source> item in found)
             {
                 if (item.Value == null)
@@ -177,6 +181,7 @@ namespace ModTether.Core.EasyEdits
             EasyItem item = Describe(KeyOf(mine, own, record.Id), source, new Dictionary<string, PluginRecord>(), damages, null);
             Explosion explosion = item.Type != ItemType.Weapon ? null : _explosions.Find(Found(source), new FoundPlugin { Name = own, File = mine });
             item.Now.Blast = explosion?.Values;
+            item.Now.Chance = _drops.ChanceOf(mine, record);
             item.BlastKey = explosion?.Key;
             item.BlastNotWith = explosion == null ? new string[0] : _explosions.PartsFor(Found(source)).Where(p => p.Value != explosion.Key).Select(p => p.Key).Distinct().ToArray();
             Match name = OwnName.Match(item.InsideName);
@@ -279,6 +284,7 @@ namespace ModTether.Core.EasyEdits
                 : new[] { values.Damage, values.Extra ?? 0, values.Radiation ?? 0 }.Any(n => n < 0 || n > ItemValues.MostDamage) ? (values.Radiation == null ? "Damage goes" : "Protection goes") + " from 0 to " + ItemValues.MostDamage.ToString("N0") + "."
                 : values.Value < 0 || values.Value > ItemValues.MostValue ? "Value goes from 0 to " + ItemValues.MostValue.ToString("N0") + "."
                 : !(values.Weight >= 0 && values.Weight <= ItemValues.MostWeight) ? "Weight goes from 0 to " + ItemValues.MostWeight.ToString("N0") + "."
+                : values.Chance < 0 || values.Chance > 50 ? "How often it turns up goes from 0 to 50 out of 100."
                 : values.Blast == null ? null : Check(values.Blast);
         }
 
@@ -307,6 +313,8 @@ namespace ModTether.Core.EasyEdits
             }
             if (record != null)
                 KindOf(record).Change(record, values, _game.Language);
+            if (item.IsOwn && values.Chance != item.Now.Chance)
+                PutInWorld(mine, record, KeyOfOriginal(item), values.Chance);
             if (isBlastNew && item.IsOwn)
                 ChangeOwnBlast(mine, own, record, values);
             else if (isBlastNew)
@@ -317,6 +325,37 @@ namespace ModTether.Core.EasyEdits
             item.IsChanged = true;
             if (isBlastNew && !item.IsOwn)
                 ShowBlast(item.BlastKey, values.Blast);
+        }
+
+        // ---------------------------------------------------------------- the world
+
+        public int? PlacesFor(EasyItem item)
+        {
+            string key = item.IsOwn ? KeyOfOriginal(item) : item.Key;
+            if (key == null || !_sources.TryGetValue(key, out Source source))
+                return _drops.CountPlaces("", r => false);
+            List<string> needs = Needs(source);
+            return _drops.CountPlaces(key, FitsIn(needs.Count > _masters.Count ? needs : _masters));
+        }
+
+        /// <summary>
+        /// Only for lists that the plugin can have as they are now. One that another mod or add-on changed is left alone, as an older version of it would
+        /// undo what that did.
+        /// </summary>
+        private static Func<FoundRecord, bool> FitsIn(List<string> masters)
+        {
+            return record => Needs(record) is List<string> needed && needed.Count <= masters.Count && Clash(masters, needed) == null;
+        }
+
+        /// <param name="original">The key of what it was copied from.</param>
+        private void PutInWorld(PluginFile mine, PluginRecord item, string original, int chance)
+        {
+            List<Drop> drops = _drops.Take(mine);
+            drops.RemoveAll(d => d.Item == item);
+            drops.Add(new Drop { Item = item, Original = original, Chance = chance });
+            _drops.Put(mine, drops, FitsIn(mine.Masters));
+            if (_drops.ChanceOf(mine, item) != chance)
+                throw new EasyEditsException("The original isn't in any list that this project can change, so enemies and loot can't have yours.");
         }
 
         /// <summary>Changes one of the game's own explosions, for everything that uses it.</summary>
@@ -402,6 +441,8 @@ namespace ModTether.Core.EasyEdits
             KindOf(record).Change(record, values, _game.Language);
             mine.GroupFor(record.Type).Records.Add(record);
             mine.GroupFor(RecipeRecord.Type).Records.Add(RecipeRecord.New(mine.TakeNewId(), game, record.Id, "co_" + inside, KindOf(record).CostOf(original.Kind).Parts));
+            if (values.Chance > 0)
+                PutInWorld(mine, record, from, values.Chance);
             if (copy != null)
                 _explosions.Add(copy, mine, record, before, PluginText.Encode(values.Name, _game.Language), values.Blast);
 
@@ -487,6 +528,7 @@ namespace ModTether.Core.EasyEdits
                 throw new EasyEditsException(char.ToUpperInvariant(clash[0]) + clash.Substring(1));
             if (needed.Count <= mine.Masters.Count)
                 return;
+            List<Drop> drops = _drops.Take(mine); // They go back in once everything has its new number.
             // Numbers of new things start with how many masters there are, so those move along. That's only safe for the ones made here.
             List<PluginRecord> items = ItemsIn(mine).Where(r => mine.IsNew(r.Id)).ToList();
             List<PluginRecord> recipes = mine.Records(RecipeRecord.Type).Where(r => mine.IsNew(r.Id)).ToList();
@@ -500,7 +542,7 @@ namespace ModTether.Core.EasyEdits
                 foreach (uint id in LooksOf(item).MadeFor(mine, item))
                     made[id] = LooksOf(item);
             }
-            if (mine.Groups.Any(g => g.Records == null) || looks.Any(l => !made.ContainsKey(l.Id)) || blasts.Any(b => !madeBlasts.Contains(b.Id)) || !items.All(i => OwnName.IsMatch(ItemRecord.InsideName(i))) || !recipes.All(r => items.Any(i => i.Id == RecipeRecord.Makes(r))))
+            if (mine.Groups.Any(g => g.Records == null) || _drops.HasOthers(mine) || looks.Any(l => !made.ContainsKey(l.Id)) || blasts.Any(b => !madeBlasts.Contains(b.Id)) || !items.All(i => OwnName.IsMatch(ItemRecord.InsideName(i))) || !recipes.All(r => items.Any(i => i.Id == RecipeRecord.Makes(r))))
                 throw new EasyEditsException("Something new was added to this plugin with another tool, so things from " + PluginNames.Describe(needed.Last()) + " can't be added to it here. Make another project for those.");
             uint first = (uint)needed.Count << 24;
             foreach (PluginRecord recipe in recipes)
@@ -512,6 +554,7 @@ namespace ModTether.Core.EasyEdits
             foreach (PluginRecord record in items.Concat(recipes).Concat(looks).Concat(blasts))
                 record.Id = first | (record.Id & 0xFFFFFF);
             mine.Masters = needed;
+            _drops.Put(mine, drops, FitsIn(needed));
         }
 
         public void Undo(EasyItem item)
@@ -524,9 +567,11 @@ namespace ModTether.Core.EasyEdits
                 HashSet<uint> looks = item.IsOwn && gone != null ? LooksOf(gone).MadeFor(mine, gone) : new HashSet<uint>();
                 if (item.IsOwn && gone != null)
                     looks.UnionWith(_explosions.MadeFor(mine, gone));
+                List<Drop> drops = item.IsOwn && gone != null ? _drops.Take(mine) : new List<Drop>();
                 // For one that the user made, its recipe, its looks and its explosion go as well.
                 TakeOut(mine, r => looks.Contains(r.Id) || KeyOf(mine, Path.GetFileName(path), r.Id) == item.Key || (!item.IsOwn && item.BlastKey != null && KeyOf(mine, Path.GetFileName(path), r.Id) == item.BlastKey)
                     || (item.IsOwn && r.Type == RecipeRecord.Type && KeyOf(mine, Path.GetFileName(path), RecipeRecord.Makes(r)) == item.Key));
+                _drops.Put(mine, drops.Where(d => d.Item != gone), FitsIn(mine.Masters));
                 if (mine.Groups.Count == 0)
                 {
                     File.Delete(path);
@@ -605,6 +650,7 @@ namespace ModTether.Core.EasyEdits
                 return null;
             ItemValues values = KindOf(record.Record).Read(record.Record);
             values.Blast = record.Record.Type != "WEAP" ? null : _explosions.Find(record, new FoundPlugin { Name = own, File = file })?.Values;
+            values.Chance = mine == null ? 0 : _drops.ChanceOf(file, mine);
             return values;
         }
 

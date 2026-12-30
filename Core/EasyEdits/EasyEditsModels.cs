@@ -51,6 +51,8 @@ namespace ModTether.Core.EasyEdits
         public float Weight { get; set; }
         /// <summary>Null for something that doesn't explode, or where that does no damage by itself.</summary>
         public ItemBlast Blast { get; set; }
+        /// <summary>Only for one that the user made: how often enemies, shops and loot have it in place of the original, out of 100. 0 for never.</summary>
+        public int Chance { get; set; }
 
         public ItemValues Copy(string name)
         {
@@ -61,10 +63,10 @@ namespace ModTether.Core.EasyEdits
 
         public bool IsSame(ItemValues other)
         {
-            return HasSameItem(other) && (Blast == null ? other.Blast == null : Blast.IsSame(other.Blast));
+            return HasSameItem(other) && Chance == other.Chance && (Blast == null ? other.Blast == null : Blast.IsSame(other.Blast));
         }
 
-        /// <summary>The same, not counting the explosion.</summary>
+        /// <summary>The same, not counting the explosion and who else has it.</summary>
         internal bool HasSameItem(ItemValues other)
         {
             return Name == other.Name && Damage == other.Damage && Extra == other.Extra && Radiation == other.Radiation && Value == other.Value && Weight == other.Weight;

@@ -12,6 +12,7 @@ namespace ModTether.Forms
     /// <summary>Changes weapons, armour and clothing in plain boxes, and makes new ones. All the work is done by the IEasyEdits and ILooks it is given.</summary>
     public partial class EasyEditsForm : Form
     {
+        private static readonly int[] Chances = { 0, 10, 25, 50 }; // Out of 100, in the order of the list.
         private readonly IEasyEdits _edits;
         private readonly ILooks _looks;
         private readonly ItemBoxes _boxes;
@@ -22,6 +23,7 @@ namespace ModTether.Forms
         private bool _working = true;
         private bool _filling;
         private bool? _hasBlastBoxes;
+        private int? _places = 0; // In how many of the game's lists the one in the boxes is. Null if that can't be changed.
 
         internal EasyEditsForm(IEasyEdits edits, ILooks looks, string project, Theme theme)
         {
@@ -90,7 +92,7 @@ namespace ModTether.Forms
             foreach (Control control in new Control[] { lblBlastDamage, txtBlastDamage, lblBlastDamageWas, lblBlastFull, txtBlastFull, lblBlastFullWas, lblBlastReach, txtBlastReach, lblBlastReachWas })
                 control.Visible = isOn;
             int rows = (txtBlastFull.Top - txtBlastDamage.Top) * (isOn ? 3 : -3);
-            foreach (Control control in new Control[] { lblProblem, btnSave, btnUndo, btnMake, lblNote })
+            foreach (Control control in new Control[] { lblChance, cboChance, btnChance, lblProblem, btnSave, btnUndo, btnMake, lblNote })
                 control.Top += rows;
         }
 
@@ -259,6 +261,9 @@ namespace ModTether.Forms
             lblItem.Text = item == null ? "Click " + (IsArmour ? "an item" : "a weapon") + " to change it" : item.Now.Name;
             lblInside.Text = item == null ? "" : item.IsOwn ? (item.CopyOf == null ? "Made by you" : "Made by you, from " + item.CopyOf) : item.FromName + ", where it's called " + item.InsideName;
             _boxes.Fill(item?.Now);
+            cboChance.SelectedIndex = item == null || !item.IsOwn ? -1 : Array.IndexOf(Chances, Chances.OrderBy(c => Math.Abs(c - item.Now.Chance)).First());
+            _places = item == null ? 0 : _edits.PlacesFor(item);
+            lblChance.Visible = cboChance.Visible = btnChance.Visible = _places != null;
             ShowBlastBoxes(item?.Now.Blast != null);
             lblExtra.Text = (item?.ExtraName ?? "Energy") + (IsArmour ? " protection" : " damage");
             btnUndo.Text = item != null && item.IsOwn ? "Delete my version" : "Put it back as it was";
@@ -275,6 +280,7 @@ namespace ModTether.Forms
             txtName.Enabled = txtDamage.Enabled = txtValue.Enabled = txtWeight.Enabled = txtRadiation.Enabled = canType;
             txtBlastDamage.Enabled = txtBlastFull.Enabled = txtBlastReach.Enabled = canType;
             txtExtra.Enabled = canType && _item.ExtraName != null;
+            cboChance.Enabled = canType && _item.IsOwn && (_places > 0 || _item.Now.Chance > 0);
             txtFind.Enabled = cboShow.Enabled = cboType.Enabled = !_working;
             string problem = null;
             ItemValues typed = canType ? ReadBoxes(out problem) : null;
@@ -324,12 +330,16 @@ namespace ModTether.Forms
                 notes.AddRange(BlastNotes(item));
             else if (item != null && item.Explodes)
                 notes.Add("What this one does when it goes off can't be changed here. The damage above is only for being hit by it.");
+            if (item != null && !item.IsOwn && _places > 0)
+                notes.Add("Enemies and loot is for ones of your own. Press Make my own version first, and then you can have it turn up wherever this one does.");
             if (item == null || !item.IsOwn)
                 notes.Add(RuleFor(item));
             if (item == null)
                 return notes[0];
             if (item.IsOwn)
             {
+                if (_places != null)
+                    notes.Insert(0, WorldNote(item));
                 notes.Add("To get it in the game, make it at a chemistry station, under Utility. It takes " + _edits.RecipeCost(item) + ".");
                 notes.Add("Or in the console, type  help \"" + item.Now.Name + "\" 4 " + (item.Type == ItemType.Armour ? "ARMO" : "WEAP") + "  to see its code. Then type  player.additem CODE 1  with that in place of CODE.");
             }
@@ -340,10 +350,19 @@ namespace ModTether.Forms
             return string.Join(Lines, notes);
         }
 
+        /// <summary>Who else can have it.</summary>
+        private string WorldNote(EasyItem item)
+        {
+            string original = "the original" + (item.CopyOf == null ? "" : ", " + item.CopyOf + ",");
+            return _places == 0 && item.Now.Chance == 0 ? "Enemies and loot can't have this one, as " + original + " isn't in any list that they get their things from."
+                : cboChance.SelectedIndex <= 0 ? "Pick something at Enemies and loot, and it also turns up on enemies, in shops and in loot, wherever " + original + " does."
+                : "It turns up wherever " + original + " does: on enemies, in shops and in loot. Try somewhere you haven't been yet, as what's there already stays as it is.";
+        }
+
         private static IEnumerable<string> BlastNotes(EasyItem item)
         {
             if (item.IsOwn)
-                yield return "It has an explosion of its own, so the original and enemies keep theirs.";
+                yield return "It has an explosion of its own, so the original keeps its own.";
             else if (item.BlastSharedWith.Count > 0)
                 yield return "This explosion is also used by: " + string.Join(", ", item.BlastSharedWith) + ". Save this change changes it for all of them. Make my own version leaves them alone.";
             if (item.BlastNotWith.Count > 0)
@@ -367,7 +386,14 @@ namespace ModTether.Forms
         /// <summary>Null if something in the boxes can't be used.</summary>
         private ItemValues ReadBoxes(out string problem)
         {
-            return _boxes.Read(_item, _item.Now, out problem);
+            ItemValues values = _boxes.Read(_item, _item.Now, out problem);
+            if (values != null)
+            {
+                // Another tool may have left a number in between. That only changes if the user picks another.
+                int chosen = cboChance.SelectedIndex, now = _item.Now.Chance;
+                values.Chance = chosen < 0 || Chances[chosen] == Chances.OrderBy(c => Math.Abs(c - now)).First() ? now : Chances[chosen];
+            }
+            return values;
         }
 
         private void value_Changed(object sender, EventArgs e)
@@ -485,6 +511,12 @@ namespace ModTether.Forms
             base.OnFormClosing(e);
         }
 
+        private void btnChance_Click(object sender, EventArgs e)
+        {
+            using (var form = new WorkshopGuideForm(_theme, WorkshopGuide.World))
+                form.ShowDialog(this);
+        }
+
         private void btnGuide_Click(object sender, EventArgs e)
         {
             using (var form = new WorkshopGuideForm(_theme, IsArmour ? WorkshopGuide.Armour : WorkshopGuide.Weapons))
@@ -506,6 +538,7 @@ namespace ModTether.Forms
                 : lblProblem.Text != "" ? "Something in the boxes can't be used yet. The red words say what."
                 : btnSave.Enabled && !_item.IsOwn ? "Next: Save this change alters it for everybody in the game, enemies too. Make my own version leaves it alone, and adds a new one with these numbers."
                 : btnSave.Enabled ? "Next: press Save this change. It goes in your project, not in the game yet."
+                : _item.IsOwn && _places > 0 && _item.Now.Chance == 0 ? "This one is yours. Want enemies to use it, or to find it? Pick how often at Enemies and loot. Or close this and press Put in the game."
                 : _item.IsOwn ? "This one is yours. Type over the boxes to change it, or close this and press Put in the game, or Update the test if it's there already."
                 : _item.IsChanged ? "Saved in your project. Change some more, or close this and press Put in the game, or Update the test if it's there already."
                 : "Type over the boxes on the right to change this one, or press Make my own version to add a new one beside it.";
@@ -517,6 +550,7 @@ namespace ModTether.Forms
                 : _item != null && _edits.WhyNotHere(_item) != null ? _edits.WhyNotHere(_item)
                 : control == btnMake ? (_items.Count == 0 ? "there's nothing to make one from." : "something in the boxes can't be used yet. The red words say what.")
                 : _item == null ? "nothing is selected. Click one in the list first."
+                : control == cboChance ? (_item.IsOwn ? "the original isn't in any list that enemies and loot get their things from." : "this one is the game's own. Press Make my own version, and then enemies and loot can have yours.")
                 : control == txtExtra ? "this weapon doesn't have a second sort of damage."
                 : control == btnSave ? (lblProblem.Text != "" ? "something in the boxes can't be used yet. The red words say what." : "you haven't changed anything in the boxes yet.")
                 : control == btnUndo ? "this one hasn't been changed." : null;

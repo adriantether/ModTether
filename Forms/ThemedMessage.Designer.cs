@@ -29,6 +29,10 @@ namespace ModTether.Forms
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            this.pnlWarning = new System.Windows.Forms.Panel();
+            this.picWarning = new System.Windows.Forms.PictureBox();
+            this.lblHeading = new System.Windows.Forms.Label();
+            this.lblWarning = new System.Windows.Forms.Label();
             this.picIcon = new System.Windows.Forms.PictureBox();
             this.pnlText = new System.Windows.Forms.Panel();
             this.lblText = new System.Windows.Forms.Label();
@@ -37,9 +41,52 @@ namespace ModTether.Forms
             this.btnSecond = new System.Windows.Forms.Button();
             this.btnThird = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.picIcon)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picWarning)).BeginInit();
+            this.pnlWarning.SuspendLayout();
             this.pnlText.SuspendLayout();
             this.pnlButtons.SuspendLayout();
             this.SuspendLayout();
+            // 
+            // pnlWarning
+            // 
+            this.pnlWarning.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlWarning.Location = new System.Drawing.Point(0, 0);
+            this.pnlWarning.Size = new System.Drawing.Size(484, 120);
+            this.pnlWarning.TabIndex = 2;
+            this.pnlWarning.Visible = false;
+            this.pnlWarning.Name = "pnlWarning";
+            this.pnlWarning.Controls.Add(this.picWarning);
+            this.pnlWarning.Controls.Add(this.lblHeading);
+            this.pnlWarning.Controls.Add(this.lblWarning);
+            // 
+            // picWarning
+            // 
+            this.picWarning.Location = new System.Drawing.Point(16, 14);
+            this.picWarning.Size = new System.Drawing.Size(40, 40);
+            this.picWarning.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picWarning.TabIndex = 0;
+            this.picWarning.TabStop = false;
+            this.picWarning.Name = "picWarning";
+            // 
+            // lblHeading
+            // 
+            this.lblHeading.AutoSize = false;
+            this.lblHeading.Location = new System.Drawing.Point(68, 14);
+            this.lblHeading.Size = new System.Drawing.Size(400, 40);
+            this.lblHeading.TabIndex = 1;
+            this.lblHeading.Text = "WARNING";
+            this.lblHeading.UseMnemonic = false;
+            this.lblHeading.Name = "lblHeading";
+            // 
+            // lblWarning
+            // 
+            this.lblWarning.AutoSize = false;
+            this.lblWarning.Location = new System.Drawing.Point(68, 60);
+            this.lblWarning.Size = new System.Drawing.Size(400, 50);
+            this.lblWarning.TabIndex = 2;
+            this.lblWarning.Text = "";
+            this.lblWarning.UseMnemonic = false;
+            this.lblWarning.Name = "lblWarning";
             // 
             // picIcon
             // 
@@ -118,6 +165,7 @@ namespace ModTether.Forms
             this.Controls.Add(this.pnlText);
             this.Controls.Add(this.picIcon);
             this.Controls.Add(this.pnlButtons);
+            this.Controls.Add(this.pnlWarning);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             this.KeyPreview = true;
@@ -129,6 +177,8 @@ namespace ModTether.Forms
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Message";
             ((System.ComponentModel.ISupportInitialize)(this.picIcon)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picWarning)).EndInit();
+            this.pnlWarning.ResumeLayout(false);
             this.pnlText.ResumeLayout(false);
             this.pnlButtons.ResumeLayout(false);
             this.ResumeLayout(false);
@@ -136,6 +186,10 @@ namespace ModTether.Forms
 
         #endregion
 
+        private System.Windows.Forms.Panel pnlWarning;
+        private System.Windows.Forms.PictureBox picWarning;
+        private System.Windows.Forms.Label lblHeading;
+        private System.Windows.Forms.Label lblWarning;
         private System.Windows.Forms.PictureBox picIcon;
         private System.Windows.Forms.Panel pnlText;
         private System.Windows.Forms.Label lblText;

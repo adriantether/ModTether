@@ -8,6 +8,7 @@ namespace ModTether.Forms
         public const string Words = "What the words mean";
         public const string Weapons = "Changing a weapon";
         public const string Armour = "Changing armour and clothes";
+        public const string World = "Enemies and loot";
         public const string Creatures = "Changing creatures";
         public const string Files = "Which file do I change?";
 
@@ -31,7 +32,7 @@ In Paint.NET, Adjustments > Invert Colors is a quick way to make a change you ca
 Press Put in the game, start Fallout 4, and go and look. Use a save you don't mind losing.
 
 # 5. Take it out, or change it some more
-Close the game first. Take out of the game puts everything back as it was. If you'd rather change something, do that and press Update the test.
+Close the game first. Take out of the game puts everything back as it was, apart from your saved games. A save that you made with the mod in it can crash the game without it, or lose things, so go back to one from before. If you'd rather change something, do that and press Update the test.
 
 # 6. Finish it
 Press Pack it up. That makes one file that installs like any other mod, and it's the one to share."),
@@ -72,6 +73,9 @@ Make my own version leaves that one alone, and adds a new weapon beside it with 
 # How do I get my own weapon in the game?
 Make it at a chemistry station, under Utility. It takes a bit of scrap.
 For a quick test, use the console, with the key under Esc. Type help, the name between quotes, 4 and WEAP, as in: help ""Pocket Cannon"" 4 WEAP. It shows a code. Then type player.additem CODE 1, with that in place of CODE.
+
+# Can enemies use it, and can I find it?
+Yes, if you want. Pick how often at Enemies and loot. There's a page about that in the list on the left.
 
 # If I take my mod out
 A weapon you only changed goes back to normal. One you made disappears, from your saved games too, as the game doesn't know what it is any more. If you share a mod with your own weapon in it, tell people that.
@@ -183,7 +187,34 @@ Make it at a chemistry station, under Utility. It takes a bit of cloth, leather 
 In the console it's the same as for a weapon, but with ARMO in place of WEAP, as in: help ""Battle Dress"" 4 ARMO.
 
 # Do enemies get it too?
-If you change a piece, yes, everybody who wears it does. If you make your own, only you have it."),
+If you change a piece, yes, everybody who wears it does. If you make your own, only you have it, unless you pick how often others get it at Enemies and loot. There's a page about that in the list on the left."),
+
+            Page(World, @"
+# What this does
+A weapon or armour that you made is only yours at first. With this, enemies can carry it, shops can sell it, and you can find it in boxes and on bodies.
+
+# How to use it
+In Easy edits, click one that you made. Pick how often at Enemies and loot, and press Save this change. Then close the page, and press Put in the game, or Update the test. For one of the game's own, press Make my own version first.
+
+# Where does it turn up?
+Wherever the one you copied does. A copy of the 10mm turns up with raiders and in weapon shops, and a copy of a leather chest piece on people who wear leather. If the original only comes at a higher level, so does yours.
+
+# What does 1 in 4 mean?
+One in every four times that the game would have picked the original, it picks yours. It isn't one in every four enemies, as most of them carry something else. For a rare weapon, even Often can take a while to see.
+
+# Be careful with a very strong one
+Enemies really use it. A gun that kills everything in one shot does that to you too.
+
+# I can't find it
+Try a place you haven't been yet. Enemies, shops and boxes that are there already keep what they have, until the area starts afresh after some days in the game.
+Look at your load order too. If another mod changes the same lists, the last one wins, so move yours further down.
+If a list is changed by an add-on or mod that your project isn't for, ModTether leaves that list alone, so that it doesn't undo what the other one did.
+
+# Why is it greyed out?
+Some things aren't in any list that enemies and loot get their things from. They belong to one character or one quest, such as the Deliverer or a wedding ring. A copy of those can only be yours.
+
+# Taking it out again
+Pick Never, only you, and press Save this change. Then press Update the test. What's already in your saved game stays there. If you take the whole mod out, it's gone from there too."),
 
             Page(Creatures, @"
 # What this does
@@ -215,6 +246,9 @@ Change its colours shows it in 3D. Pick a colour and press Paint all of it. Most
 
 # Why can't some have other colours?
 Robots are put together from a lot of separate parts, which can't be painted here. Others take their looks from another creature. The words on the right then say which one, and if you paint that one, all of them get those colours.
+
+# Why does it say Far Harbor for a Deathclaw?
+Add-ons can change things from the main game, and Far Harbor does that to the ordinary Deathclaw. The page starts from the version that your game uses, so a project with that Deathclaw needs Far Harbor, and so does anybody who uses your mod.
 
 # Nothing changed in the game
 Creatures that you've met already can keep their old numbers until the area starts afresh, which takes some days in the game. Try it somewhere you haven't been, or with the console."),
