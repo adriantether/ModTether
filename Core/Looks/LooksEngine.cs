@@ -17,6 +17,8 @@ namespace ModTether.Core.Looks
         private const string Wearer = "actors/character/";
         // Plain black and such, for holes and gaps. Lots of things use the same ones.
         private const string Shared = "shared/";
+        // What you see when a creature is blown apart. Until then it's hidden inside.
+        private const string Gore = "gore/";
 
         private readonly ILookSource _game;
         private readonly string _folder;
@@ -92,7 +94,7 @@ namespace ModTether.Core.Looks
         private void AddPart(ItemLook look, LookMaterial material)
         {
             string name = GameNames.Below(Materials, material.Name);
-            if (name.StartsWith(Wearer) || name.StartsWith(Shared))
+            if (name.StartsWith(Wearer) || name.StartsWith(Shared) || name.StartsWith(Gore))
                 return;
             byte[] data = _game.Read(Materials + "/" + name);
             if (data == null)

@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using ModTether.Core.Creatures;
 using ModTether.Core.EasyEdits;
 using ModTether.Core.Workshop;
 
@@ -29,6 +30,7 @@ namespace ModTether.Forms
             _theme = theme;
             _host = host;
             InitializeComponent();
+            btnCreatures.Visible = CreaturesFactory.IsOn;
             AppFonts.ApplyTo(this);
             _help = new HelpLine(this, lblHelp, toolTip, WhatNext, WhyOff, lblOff);
         }
@@ -137,7 +139,7 @@ namespace ModTether.Forms
         private void ShowProject()
         {
             ModProject project = Project;
-            btnLook.Enabled = btnEasy.Enabled = btnTest.Enabled = btnPack.Enabled = btnDelete.Enabled = btnOpenProject.Enabled = btnDetails.Enabled = project != null;
+            btnLook.Enabled = btnEasy.Enabled = btnCreatures.Enabled = btnTest.Enabled = btnPack.Enabled = btnDelete.Enabled = btnOpenProject.Enabled = btnDetails.Enabled = project != null;
             bool isInGame = project != null && _host.IsInGame(project);
             _hasFiles = project != null && project.HasFiles();
             _isInGame = isInGame;
@@ -210,6 +212,17 @@ namespace ModTether.Forms
             if (edits == null)
                 return;
             using (var form = new EasyEditsForm(edits, _host.Looks(project), project.Details.Name, _theme))
+                form.ShowDialog(this);
+            await ShowProjectsAsync();
+        }
+
+        private async void btnCreatures_Click(object sender, EventArgs e)
+        {
+            ModProject project = Project;
+            ICreatures creatures = _host.Creatures(project);
+            if (creatures == null)
+                return;
+            using (var form = new CreaturesForm(creatures, _host.Looks(project), project.Details.Name, _theme))
                 form.ShowDialog(this);
             await ShowProjectsAsync();
         }
@@ -294,9 +307,9 @@ namespace ModTether.Forms
             }
             ModProject project = Project;
             return project == null ? "Start here: press New project to make your first mod, or How it works for the steps."
-                : !_hasFiles ? "Next: this project is empty. Press Look inside to change how something looks, or Easy edits to change a weapon or armour."
+                : !_hasFiles ? "Next: this project is empty. Press Look inside to change how something looks, Easy edits to change a weapon or armour, or Creatures to change those."
                 : _isInGame ? "Your mod is in the game now, so start Fallout 4 and have a look. Close the game before you press Update the test or Take out of the game."
-                : "Next: press Look inside or Easy edits to change some more, or Put in the game to try them. When you're happy with it, press Pack it up.";
+                : "Next: change some more with the buttons above, or press Put in the game to try them. When you're happy with it, press Pack it up.";
         }
 
         private const string NotHere = "ModTether can't find this tool on your PC. Press Get it if you don't have it, or I have it here if you do.";

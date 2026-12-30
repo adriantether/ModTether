@@ -8,6 +8,7 @@ namespace ModTether.Forms
         public const string Words = "What the words mean";
         public const string Weapons = "Changing a weapon";
         public const string Armour = "Changing armour and clothes";
+        public const string Creatures = "Changing creatures";
         public const string Files = "Which file do I change?";
 
         public static readonly List<KeyValuePair<string, string>> Pages = new List<KeyValuePair<string, string>>
@@ -183,6 +184,40 @@ In the console it's the same as for a weapon, but with ARMO in place of WEAP, as
 
 # Do enemies get it too?
 If you change a piece, yes, everybody who wears it does. If you make your own, only you have it."),
+
+            Page(Creatures, @"
+# What this does
+Click a project on the Workshop page and press Creatures. You can change the numbers and colours of the creatures that are in the game already, and make copies of them. It doesn't put anything new in the world.
+
+# Change one that's in the game
+Click it in the list, type over the boxes, and press Save this change. That goes for every one of these in the game. Put it back as it was takes your changes out again.
+
+# Make my own version
+This adds a new creature with what's in the boxes, and leaves the original alone. It starts with the original's colours, and you can then give it a name and colours of its own.
+
+# See your own version in the game
+Save your game first. Open the console with the key left of the 1, and type help ""My Deathclaw"" 4 NPC_ with the name you gave it. That shows its code. Then type player.placeatme CODE 1 with that in place of CODE, and it appears in front of you.
+
+# Health
+How much damage it can take. A Radroach has 3 and a Deathclaw 510. The difficulty you play on changes how hard it is to bring down.
+
+# Melee damage
+What a hit with its claws, teeth or fists does. What it shoots or spits is a weapon of its own, and stays as it is. For turrets and some robots there's nothing to change here.
+
+# Protection
+Damage protection is against bullets and blows, and energy protection is against lasers. In the list, those are the two numbers under Protection.
+
+# Level
+A higher level gives more experience. If there's a + behind it in the list, it goes up along with yours, and the number is the lowest it can be.
+
+# Colours
+Change its colours shows it in 3D. Pick a colour and press Paint all of it. Most creatures are one large piece, so to paint only a part, tick Just this patch and click there. Parts that glow in the game keep their glow, and the heads of feral ghouls and super mutants keep their own colour.
+
+# Why can't some have other colours?
+Robots are put together from a lot of separate parts, which can't be painted here. Others take their looks from another creature. The words on the right then say which one, and if you paint that one, all of them get those colours.
+
+# Nothing changed in the game
+Creatures that you've met already can keep their old numbers until the area starts afresh, which takes some days in the game. Try it somewhere you haven't been, or with the console."),
 
             Page("Live view", @"
 # What it's for

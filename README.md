@@ -350,6 +350,19 @@ To take this part out of ModTether, delete `GameLibrary.cs` and `GameFilesForm`,
 - **One project, one add-on.** A project can have things from the main game and from one add-on or mod, so nobody needs an add-on that they don't have. The first thing you use from an add-on decides which one it's for. The page says so, and shows what belongs in another project in grey. **Made for**, in the list of projects, says which one each is for.
 - The plugin is a light one (ESPFE), so it doesn't use up one of the 254 places for full plugins.
 
+### Creatures: changing their numbers and colours, and making your own
+
+- Click a project and press **Creatures**. It lists the creatures that are in the game already, from Radroaches to Deathclaws, robots and turrets, with their level, health, damage and protection.
+- Type over the boxes and press **Save this change**. That goes for every one of these in the game. **Put it back as it was** takes it out again.
+- **Change its colours** shows it in 3D. Pick a colour and press **Paint all of it**, or click a piece. Most creatures are one large piece, so tick **Just this patch** to paint only a part of one.
+- **Make my own version** adds a new creature with your name and numbers, and later its own colours, and leaves the original alone. It isn't put in the world. To meet it, use the console: `help "My Deathclaw" 4 NPC_` shows its code, and `player.placeatme CODE 1` makes one appear. Save your game first.
+- The numbers are the whole of it: a creature's own, plus what its kind has. The game adds a bit for the difficulty and the level.
+- **Melee damage** is for claws, teeth and fists. What a creature shoots or spits is a weapon of its own, and stays as it is.
+- Many creatures share their numbers, such as an ordinary one and its legendary version. The page says which others change along with it.
+- Robots are put together from a lot of separate parts, so those can't be painted. Some others take their looks from another creature, and the page says which one to paint instead. The heads of feral ghouls and super mutants keep their own colour.
+- People, companions and characters from quests aren't in the list.
+- It goes in a small light plugin of its own, apart from the one for weapons and armour. The rule of one project for one add-on goes for both together. Far Harbor changes the ordinary Deathclaw, for one, so with that installed, a project that changes it is for Far Harbor.
+
 ### Testing it in the game
 
 - **Put in the game** installs the project like any other mod, on top of the ones you have. It's in your mod list as **(testing)**. If it's a copy of a mod that is installed too, yours is the one the game uses.
@@ -407,6 +420,20 @@ Everything is in `Core/EasyEdits`, and uses nothing else from the app. The rest 
 | The names of the add-ons | `PluginNames.cs` |
 | The page | `EasyEditsForm`, and `OwnWeaponForm` for making your own, in `Forms`. The boxes that both have are in `ItemBoxes.cs` |
 | Which plugins it's told about | `MainForm.EasyEdits.cs`, in `Forms` |
+
+### Changing the Creatures code
+
+Everything is in `Core/Creatures`. The rest of the app only sees `ICreatures`, and gets it from `CreaturesFactory`. Any error comes out as a `CreaturesException`, through `CreaturesGuard`. It reads and writes plugins with the classes of Easy edits.
+
+| To change | Edit |
+|---|---|
+| Whether the app has it at all | `IsOn` in `CreaturesFactory.cs`. With `false`, the button is gone |
+| What does the work | `Create` in `CreaturesFactory.cs`: return your own `ICreatures` |
+| Which creatures are listed, and the kinds | `CreaturesEngine.cs` |
+| Where the numbers are in a plugin | `CreatureRecord.cs` |
+| How a creature gets its looks | `CreatureSkin.cs` |
+| The pages | `CreaturesForm` and `CreatureColourForm`, in `Forms` |
+| Which plugins it's told about | `MainForm.Creatures.cs`, in `Forms` |
 
 ### Changing the Workshop code
 

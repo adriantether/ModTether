@@ -48,6 +48,7 @@ namespace ModTether.Forms
             this.btnNew = new System.Windows.Forms.Button();
             this.btnLook = new System.Windows.Forms.Button();
             this.btnEasy = new System.Windows.Forms.Button();
+            this.btnCreatures = new System.Windows.Forms.Button();
             this.btnTest = new System.Windows.Forms.Button();
             this.btnTakeOut = new System.Windows.Forms.Button();
             this.btnPack = new System.Windows.Forms.Button();
@@ -230,6 +231,7 @@ namespace ModTether.Forms
             this.pnlProjects.Controls.Add(this.btnNew);
             this.pnlProjects.Controls.Add(this.btnLook);
             this.pnlProjects.Controls.Add(this.btnEasy);
+            this.pnlProjects.Controls.Add(this.btnCreatures);
             this.pnlProjects.Controls.Add(this.btnTest);
             this.pnlProjects.Controls.Add(this.btnTakeOut);
             this.pnlProjects.Controls.Add(this.btnPack);
@@ -272,6 +274,17 @@ namespace ModTether.Forms
             this.btnEasy.Click += new System.EventHandler(this.btnEasy_Click);
             this.toolTip.SetToolTip(this.btnEasy, "Changes weapons, armour and clothing in plain boxes, or makes new ones of your own from them.");
             this.btnEasy.Name = "btnEasy";
+            // 
+            // btnCreatures
+            // 
+            this.btnCreatures.Margin = new System.Windows.Forms.Padding(0, 0, 8, 4);
+            this.btnCreatures.Size = new System.Drawing.Size(110, 32);
+            this.btnCreatures.TabIndex = 1;
+            this.btnCreatures.Text = "Creatures...";
+            this.btnCreatures.UseVisualStyleBackColor = true;
+            this.btnCreatures.Click += new System.EventHandler(this.btnCreatures_Click);
+            this.toolTip.SetToolTip(this.btnCreatures, "Changes the health, damage, level and colours of the game's creatures, or makes new ones of your own from them.");
+            this.btnCreatures.Name = "btnCreatures";
             // 
             // btnTest
             // 
@@ -572,6 +585,7 @@ namespace ModTether.Forms
         private System.Windows.Forms.Button btnNew;
         private System.Windows.Forms.Button btnLook;
         private System.Windows.Forms.Button btnEasy;
+        private System.Windows.Forms.Button btnCreatures;
         private System.Windows.Forms.Button btnTest;
         private System.Windows.Forms.Button btnTakeOut;
         private System.Windows.Forms.Button btnPack;

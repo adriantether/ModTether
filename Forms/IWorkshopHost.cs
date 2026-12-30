@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using ModTether.Core.Creatures;
 using ModTether.Core.EasyEdits;
 using ModTether.Core.Looks;
 using ModTether.Core.Workshop;
@@ -22,7 +23,10 @@ namespace ModTether.Forms
         /// <summary>For changing weapons in a project. Null if the game hasn't been found, which the user has then been told.</summary>
         IEasyEdits EasyEdits(ModProject project);
 
-        /// <summary>For giving the user's own armour a colour. Call this after EasyEdits.</summary>
+        /// <summary>For changing creatures in a project. Null if the game hasn't been found, which the user has then been told.</summary>
+        ICreatures Creatures(ModProject project);
+
+        /// <summary>For giving armour, weapons and creatures a colour. Call this after EasyEdits or Creatures.</summary>
         ILooks Looks(ModProject project);
 
         /// <summary>For seeing a project's textures in 3D. Null if the game hasn't been found, which the user has then been told.</summary>
